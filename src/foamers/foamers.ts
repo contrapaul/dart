@@ -871,7 +871,10 @@ export class FoamerSystem {
     // aimed at the end of the crouch, like the charge at the end of the
     // scrape).
     const leaping = f.state === "crouch" || f.state === "leaping";
-    if (f.state !== "stagger" && f.state !== "fall" && f.state !== "finish" && !charging && !leaping) {
+    // Paul, 2026-11-30: an idle Foamer has not noticed the player, so it
+    // keeps the way it was placed (a level's yaw); it turns once alert.
+    const idle = f.state === "idle";
+    if (f.state !== "stagger" && f.state !== "fall" && f.state !== "finish" && !charging && !leaping && !idle) {
       const dx = player.x - f.centre.x;
       const dz = player.z - f.centre.z;
       const wanted = Math.atan2(dx, dz);
