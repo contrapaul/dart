@@ -31,7 +31,11 @@ describe("drawSurface", () => {
       if (name === "plain") continue;
       const a = drawSurface(name)!;
       const b = drawSurface(name)!;
-      expect(a.data).toEqual(b.data);
+      // The first byte that differs, or -1. toEqual on the whole picture
+      // walked every byte through the deep equality and took 26 s on the
+      // CI runner, past the 20 s test timeout (2026-11-28 and 11-30).
+      expect(a.data.length, name).toBe(b.data.length);
+      expect(a.data.findIndex((v, i) => v !== b.data[i]), name).toBe(-1);
     }
   });
 });
