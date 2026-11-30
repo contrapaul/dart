@@ -36,6 +36,7 @@ import { triggerSummary } from "./trigger-text";
 import { buildLevelFields } from "./sky";
 import { deleteLevel, listLevels, pictureDue, putLevel } from "./store";
 import { TunePanel } from "./blaster-tune";
+import { modelDragPatch } from "./model-drag";
 import { buildMapsScreen } from "./maps-screen";
 import { acceptClose, playUrl } from "./play";
 import { capProblem, clipText, groupMembers, idsInRect, makeClip, pasteClip, pasteMove, readClip, type Clip } from "./clipboard";
@@ -2211,7 +2212,16 @@ window.addEventListener("keyup", (e) => {
 /** The document patch for one part (the handles' readback), one undo step.
  *  A light's patch writes its own XYZ rot; every other kind goes through
  *  the shared dragPatch. */
-function partPatch(part: NonNullable<typeof dragStart>["parts"][number], move: Vec3, turnY: number, ratio: Vec3): Record<string, unknown> | null {
+function partPatch(part: NonNullable<typeof dragStart>["parts"][number], move: Vec3, turnY: number, ratio: Vec3, turnAll?: Vec3, rotTo?: Vec3): Record<string, unknown> | null {
+  if (part.kind === "models") {
+    const model = doc.find<PlacedModel>("models", part.id);
+    if (!model) return null;
+    const patch = modelDragPatch(model, move, turnAll ?? [0, turnY, 0], ratio, snapOn ? GRID : 0, snapOn ? rotateSnap : 0, rotTo);
+    // A bigger model may carry more voxels than the cap: say so, as the
+    // inspector's scale boxes do.
+    if (patch?.scale) void voxelCapProblem(doc.level, { ...model, ...patch }).then((t) => setModelWarning(part.id, t));
+    return patch;
+  }
   if (part.kind !== "lights") return dragPatch(part, move, turnY, ratio, snapOn ? GRID : 0, rotateSnap);
   const patch: Record<string, unknown> = {};
   if (move.some((n) => Math.abs(n) > 1e-4)) {
@@ -2235,6 +2245,12 @@ const RAD = Math.PI / 180;
 function quatEulerDegrees(rot: Vec3): [number, number, number, number] {
   const q = new THREE.Quaternion().setFromEuler(new THREE.Euler(rot[0] * RAD, rot[1] * RAD, rot[2] * RAD, "XYZ"));
   return [q.x, q.y, q.z, q.w];
+}
+
+/** A rotation as the XYZ Euler degrees a prim or a model keeps. */
+function eulerDegrees(q: THREE.Quaternion): Vec3 {
+  const e = new THREE.Euler().setFromQuaternion(q, "XYZ");
+  return [e.x / RAD, e.y / RAD, e.z / RAD];
 }
 
 function quatYaw(radians: number): [number, number, number, number] {
@@ -2506,7 +2522,7 @@ function endHandleDrag() {
     const ratio: Vec3 = [scale[0] / (start.scale[0] || 1), scale[1] / (start.scale[1] || 1), scale[2] / (start.scale[2] || 1)];
     const byKind = new Map<EntryKind, { id: string; patch: Record<string, unknown> }[]>();
     for (const part of start.parts) {
-      const patch = partPatch(part, move, turn[1], ratio);
+      const patch = partPatch(part, move, turn[1], ratio, turn, start.parts.length === 1 ? eulerDegrees(view.proxyQuaternion()) : undefined);
       if (!patch) continue;
       if (part.kind === "start") doc.setStart(patch as never, "move the start");
       else if (part.kind === "exit") doc.setExit(patch as never, "move the exit");

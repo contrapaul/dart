@@ -14,6 +14,7 @@ import { EXIT_ID, START_ID, markerFor, type Marker } from "./markers";
 import { buildLights, sceneLights, type BuiltLights } from "../level/lights";
 import { applyLookEnvironment, applyLookToRenderer, resolveLook } from "../render/look";
 import { isUpright, yawOf } from "./group-transform";
+import { markerMode } from "./marker-mode";
 
 // ED-02 stage 2: everything the editor draws and the camera that flies over
 // it. The page (src/editor/main.ts) owns the document and the panels; this
@@ -515,12 +516,12 @@ export class EditorView {
     }
     const size: Vec3 = marker ? marker.size ?? [1, 1, 1] : prim ? prim.size : [1, 1, 1];
     this.proxy.scale.set(size[0], size[1], size[2]);
-    const isStart = marker?.kind === "start";
-    // ED-30 item 11: the player start turns by Y only (marquee turns are a
-    // Foamer's), so in rotate mode the X and Z rings are hidden and only the
-    // Y one is left.
-    const rotateOnlyY = isStart && mode === "rotate";
-    this.controls.setMode(marker && !marker.size && !isStart && objects.length === 1 ? "translate" : mode);
+    // ED-30 item 11: the player start turns by Y only, so in rotate mode the
+    // X and Z rings are hidden and only the Y one is left. Paul, 2026-11-30:
+    // the same for a Foamer, a prop and a door, which also only turn about Y.
+    const upright = isUpright(marker?.kind ?? "");
+    const rotateOnlyY = upright && mode === "rotate";
+    this.controls.setMode(objects.length === 1 && marker ? markerMode(marker.kind, marker.size !== null, mode) : mode);
     if (rotateOnlyY) {
       this.controls.showX = false;
       this.controls.showZ = false;

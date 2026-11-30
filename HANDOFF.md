@@ -94,6 +94,65 @@ pushed, waiting on review; the suite there is 1344 tests, 2 skipped.
 
 ## Log
 
+### 2026-11-30: rotate and scale handles for models and Foamers (Claude Opus 5.5)
+
+Asked (Paul): imported models need rotation and scale.
+
+Found: a placed model already had `rot` and `scale` (the inspector's boxes,
+and play applies them), but `src/editor/view.ts` gave any single selected
+thing without a size the Move handle in every mode, so a model, a Foamer
+or a prop could not be turned or scaled by its handles (`[` `]` turned a
+Foamer; nothing turned a single model). Two or more selected went through
+the group transform and did turn.
+
+Built:
+- `src/editor/marker-mode.ts`: the handle a single marker gets. A model
+  takes Rotate (all three rings) and Scale; the start, a Foamer, a prop
+  and a door take Rotate with the Y ring only; anything else only moves.
+- `src/editor/model-drag.ts`: a single model's drag patch. A ring drag
+  writes the handles' own final turn (XYZ degrees), since adding the
+  change per axis gave wrong angles past 90 degrees (seen: a Y turn wrote
+  X 165, Z 180). `[` and `]` add 15 degrees about Y and snap only that
+  axis. Scale multiplies the model's per-axis `scale` by the handles'
+  ratio (floor 0.01, as the inspector), and a scale re-checks the voxel
+  cap warning.
+- Tests: `tests/editor/model-drag.test.ts` (8).
+
+Seen in the browser pane: a single model's Rotate rings and Scale handles
+show; an X ring drag wrote `[345, 0, 0]`, an X scale drag `[2, 1, 1]`, a Y
+ring drag on the tipped model the combined turn, `]` then 15 degrees more
+about Y; a single Foamer's Y ring turned it to 60 degrees. The browser
+tool's drags press without hovering first, which the editor reads as a box
+select (it clears the selection); with a hover first, as a real mouse
+does, the selection stays. Not checked: a scaled and turned model in play
+(the arena's build already used `rot` and `scale`).
+
+Checks: `npm run check` green (1791 tests, 2 skipped), `npm run smoke`
+green.
+
+### 2026-11-30: placed Foamers keep their facing until alert (Claude Opus 5.5)
+
+Asked (Paul): Foamers placed in the Map Builder all point the same way,
+as the player start used to; they need to turn when placed.
+
+Found: the editor already turns a Foamer (the Rotate handle, `[` and `]`,
+and the yaw box, in radians) and the level keeps its yaw, and in play it
+spawns facing that yaw (checked in the browser pane: four Foamers at four
+yaws spawned at four facings). But `FoamerSystem.update` turned every
+Foamer toward the player each step, idle ones included, so within a second
+or two they all faced the player.
+
+Built: an idle Foamer (one that has not noticed the player) no longer
+turns; it keeps its placed facing, and turns to the player once alert, as
+the alert's telegraph already described (`src/foamers/foamers.ts`). Sight
+has no view cone (range and line of sight only), so facing does not change
+when a Foamer notices you. Test: `tests/foamers/placed-facing.test.ts`
+(failed before the fix, passes after).
+
+Checks: `npm run check` green (1783 tests, 2 skipped), `npm run smoke`
+green. Not seen in play with a real mouse (the pane cannot take the
+pointer lock); the test covers the rule.
+
 ### 2026-11-29: MENU-01, the retro title menu, Levels, About, loading and pause (Claude Opus 5.5)
 
 Asked (Paul): redo the landing page, loading screen and pause menu in a
