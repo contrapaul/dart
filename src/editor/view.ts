@@ -253,6 +253,7 @@ export class EditorView {
     this.controls.setRotationSnap(ROTATE_STEP * DEG);
     this.controls.setScaleSnap(GRID);
     this.controls.setSize(editorData.camera.handleSize);
+    styleUniformScale(this.controls);
     this.controls.enabled = false;
     this.scene.add(this.controls.getHelper());
     // Review fix: the click that ends a handle drag must not reselect what
@@ -261,6 +262,28 @@ export class EditorView {
     this.controls.addEventListener("dragging-changed", (e) => {
       if (e.value) this.beginFollow();
       else this.dragEndedAt = performance.now();
+    });
+    // Paul, 2026-11-30: the yellow middle cube scales every axis by how far
+    // the pointer has gone, right and up to grow, left and down to shrink:
+    // three.js's own ratio of distances from the middle makes no sense for
+    // a grab that starts in the middle (it jumped to the smallest size).
+    // Before follow(), so the selection follows the corrected scale.
+    const pointer = { x: 0, y: 0 };
+    const track = (e: PointerEvent) => { pointer.x = e.clientX; pointer.y = e.clientY; };
+    canvas.addEventListener("pointermove", track, true);
+    canvas.addEventListener("pointerdown", track, true);
+    let uniform: { x: number; y: number; scale: THREE.Vector3 } | null = null;
+    this.controls.addEventListener("mouseDown", () => {
+      uniform = this.controls.mode === "scale" && this.controls.axis === "XYZ"
+        ? { x: pointer.x, y: pointer.y, scale: this.proxy.scale.clone() }
+        : null;
+    });
+    this.controls.addEventListener("mouseUp", () => { uniform = null; });
+    this.controls.addEventListener("objectChange", () => {
+      if (!uniform) return;
+      const travel = (pointer.x - uniform.x) - (pointer.y - uniform.y);
+      const factor = 2 ** (travel / editorData.camera.uniformScaleHandle.pixelsToDouble);
+      this.proxy.scale.copy(uniform.scale).multiplyScalar(factor);
     });
     // The selection moves with the handles while they are dragged, not only
     // when the drag ends.
@@ -1091,4 +1114,40 @@ function disposeTree(node: THREE.Object3D) {
     if (Array.isArray(material)) material.forEach((m) => m.dispose());
     else material?.dispose();
   });
+}
+
+/** Paul, 2026-11-30: the scale handles' middle cube scales every axis at
+ *  once. three.js draws it small, white and see-through, inside the thing
+ *  being scaled, so it is made a bigger yellow cube with a bigger grab area
+ *  (data/editor.json camera.uniformScaleHandle). The handles pick the one
+ *  nearest the camera, and an arrow pointing at the camera sits in front of
+ *  the cube, so a pointer over the cube always takes the cube. */
+function styleUniformScale(controls: TransformControls): void {
+  const look = editorData.camera.uniformScaleHandle;
+  const gizmo = (controls as unknown as {
+    _gizmo: { gizmo: Record<string, THREE.Object3D>; picker: Record<string, THREE.Object3D> };
+  })._gizmo;
+  let cube: THREE.Mesh | null = null;
+  for (const [part, size] of [[gizmo.gizmo.scale, look.size], [gizmo.picker.scale, look.pickSize]] as const) {
+    part?.traverse((child) => {
+      const mesh = child as THREE.Mesh;
+      if (!mesh.isMesh || mesh.name !== "XYZ") return;
+      mesh.geometry = new THREE.BoxGeometry(size, size, size);
+      if (part === gizmo.picker.scale) cube = mesh;
+      if (part === gizmo.gizmo.scale) {
+        const material = (mesh.material as THREE.MeshBasicMaterial).clone();
+        material.color.set(look.colour);
+        material.opacity = 0.9;
+        mesh.material = material;
+      }
+    });
+  }
+  const ray = new THREE.Raycaster();
+  const hover = controls.pointerHover.bind(controls);
+  controls.pointerHover = (pointer) => {
+    hover(pointer);
+    if (!cube || !pointer || controls.mode !== "scale" || controls.dragging || !controls.object) return;
+    ray.setFromCamera(new THREE.Vector2(pointer.x, pointer.y), controls.camera);
+    if (ray.intersectObject(cube, false).length) controls.axis = "XYZ";
+  };
 }

@@ -94,6 +94,55 @@ pushed, waiting on review; the suite there is 1344 tests, 2 skipped.
 
 ## Log
 
+### 2026-11-30: model scale cube, breakable and voxel models, hollow colliders (Claude Opus 5.5)
+
+Asked (Paul): a yellow uniform node on the scale handles; a breakable
+model does not act like a breakable shape; voxel foam lags and shows no
+difference in play; the hollows of a model (made in Fusion, OBJ converted
+to GLB online) cannot be walked through.
+
+Found and built:
+- Scale cube: three.js already has a middle cube that scales every axis,
+  small, white and see-through inside the model, and its own maths (the
+  ratio of distances from the middle) shrank a model to the floor when
+  grabbed in the middle. It is now a bigger yellow cube with a bigger grab
+  area, it wins the pick over an arrow pointing at the camera, and it
+  scales by pointer travel: right and up grow, left and down shrink,
+  doubling every 150 px (`data/editor.json` camera.uniformScaleHandle,
+  `src/editor/view.ts`). Seen in the pane: a drag took a model from 3 to
+  4.485 on every axis.
+- Hollows: a model with no collider named was one convex hull, which
+  fills every hollow. The default is the exact mesh now (`hull` and `box`
+  stay as choices, with a tooltip saying what each does), for solid models
+  and breakable ones by hit points, which now show the collider choice too.
+  Paul's workflow was fine. Existing levels with no collider named change
+  to the mesh as well.
+- Voxel foam: the inside test was every voxel against every triangle on
+  the main thread (1.3 s for a 12000 triangle ball, far more for a CAD
+  export), and counted crossings, so where two bodies overlap (a Fusion
+  model of several bodies) it read as outside and filled little. It is one
+  ray per row now, triangles binned by row, with a winding count so an
+  overlap is inside (and the parity count kept for a file whose faces
+  point the wrong way): `insideCells` in `src/level/model-voxels.ts`. The
+  old per voxel test is gone. Over the 60000 voxel cap, or filling nothing
+  (a mesh that is not closed), the model breaks by hit points; filling
+  nothing used to leave it out of play altogether. The inspector says
+  which, under the tick ("Carves as 890 voxels of foam in play.").
+- Breakable: a model switched to breakable now starts as voxel foam, as a
+  breakable box is, with hit points as the fallback. In play the model
+  then shows as foam in its own colour and carves where it is hit (seen in
+  the pane: 890 voxels in the level's volume).
+
+Tests: `tests/level/models.test.ts` gained the hollow ring (mesh and hull),
+the hit point breakable's collider, two overlapping bodies (1500 voxels),
+the ring's tube and hole, a dense ball under 300 ms, and the empty fill
+falling back to hit points. `npm run check` green (1798 tests, 2 skipped),
+`npm run smoke` green.
+
+Not verified: Paul's own Fusion model (not in the repo); if it still
+fills little, the inspector line will say so. A voxel model's look in play
+is the foam colour, not the model's textures, as with a breakable box.
+
 ### 2026-11-30: rotate and scale handles for models and Foamers (Claude Opus 5.5)
 
 Asked (Paul): imported models need rotation and scale.

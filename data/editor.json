@@ -141,7 +141,8 @@
     "handleSize": 0.7,
     "openBack": 10,
     "openUp": 6,
-    "faceHandleSize": 0.018
+    "faceHandleSize": 0.018,
+    "uniformScaleHandle": { "size": 0.24, "pickSize": 0.36, "colour": "#ffd23f", "pixelsToDouble": 150 }
   },
   "textures": {
     "_note": "R3-04: caps for uploaded textures. maxCount: how many uploads a level may hold. maxSize: the side in pixels a side may be, after scaling down. maxBytes: the approximate size of one data: URL (a base64 image is three quarters its length).",

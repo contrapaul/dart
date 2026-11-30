@@ -514,8 +514,9 @@ export interface PlacedModel {
    *  `hitPoints`, then it shatters into foam chunks; with `voxel` it is
    *  filled with voxel foam and carves like any foam wall instead. */
   behaviour: "solid" | "decor" | "breakable";
-  /** box: its bounding box. hull: one convex hull. mesh: the exact
-   *  triangles (static only). Omitted: hull. */
+  /** box: its bounding box. hull: one convex hull (fills every hollow).
+   *  mesh: the exact triangles (static only). Omitted: mesh (it was hull
+   *  until 2026-11-30). */
   collider?: "box" | "hull" | "mesh";
   hitPoints?: number;
   voxel?: boolean;

@@ -156,14 +156,29 @@ export function modelMarker(level: Level, model: PlacedModel): THREE.Group {
  *  when it fits. Computing it loads the asset and counts, so it is asked on
  *  import and when the voxel tick or the scale changes, not every redraw. */
 export async function voxelCapProblem(level: Level, model: PlacedModel): Promise<string | null> {
+  const fill = await voxelFill(level, model);
+  if (!fill?.capped) return null;
+  return `${model.id}: over ${editorData.models.maxVoxels} voxels inside, so it is built by hit points.`;
+}
+
+/** How many voxels a voxel breakable model fills, and whether that is over
+ *  the cap; null for a model that is not one. */
+export async function voxelFill(level: Level, model: PlacedModel): Promise<{ count: number; capped: boolean } | null> {
   if (model.behaviour !== "breakable" || !model.voxel) return null;
   const asset = (level.modelAssets ?? []).find((a) => a.id === model.asset);
   if (!asset) return null;
   const scene = await loadModelAsset(asset);
-  const object = modelObject(model, scene);
-  const fill = modelVoxelVolumes(object, "foam-white", editorData.models.maxVoxels);
-  if (!fill.capped) return null;
-  return `${model.id}: over ${editorData.models.maxVoxels} voxels inside, so it is built by hit points.`;
+  const fill = modelVoxelVolumes(modelObject(model, scene), "foam-white", editorData.models.maxVoxels);
+  return { count: fill.count, capped: fill.capped };
+}
+
+/** Paul, 2026-11-30: what the voxel tick will do in play, in words, so a
+ *  model that is over the cap (and so breaks by hit points) or that fills
+ *  nothing (a mesh that is not closed) says so where the tick is. */
+export function voxelFillText(fill: { count: number; capped: boolean }): string {
+  if (fill.capped) return `Over ${editorData.models.maxVoxels} voxels: it breaks by hit points instead.`;
+  if (fill.count === 0) return "Fills no voxels: the model is not a closed shape, so it breaks by hit points.";
+  return `Carves as ${fill.count} voxels of foam in play.`;
 }
 
 // The fields below are for the page; keeping them in this file leaves
@@ -245,17 +260,22 @@ export function buildModelFields(
   behaviourLabel.textContent = "behaviour";
   behaviourLabel.append(selectField(MODEL_BEHAVIOURS, model.behaviour, (v) => {
     const patch: Partial<PlacedModel> = { behaviour: v as PlacedModel["behaviour"] };
-    if (v === "breakable" && model.hitPoints === undefined && !model.voxel) patch.hitPoints = 10;
+    // Paul, 2026-11-30: a breakable model carves as voxel foam, as a
+    // breakable box does; hit points are its fallback over the cap.
+    if (v === "breakable" && model.voxel === undefined) patch.voxel = true;
+    if (v === "breakable" && model.hitPoints === undefined) patch.hitPoints = 10;
       ctx.change(patch as Record<string, unknown>, `behaviour ${model.id}`);
       ctx.redraw();
     },
   ));
   host.append(behaviourLabel);
 
-  if (model.behaviour === "solid") {
+  // A breakable model by hit points collides by its collider too.
+  if (model.behaviour === "solid" || (model.behaviour === "breakable" && !model.voxel)) {
     const colliderLabel = document.createElement("label");
     colliderLabel.textContent = "collider";
-    colliderLabel.append(selectField(MODEL_COLLIDERS, model.collider ?? "hull", (v) => {
+    colliderLabel.title = "mesh: its exact shape, hollows open. hull: one wrapped shape, hollows filled. box: its bounds.";
+    colliderLabel.append(selectField(MODEL_COLLIDERS, model.collider ?? "mesh", (v) => {
       ctx.change({ collider: v }, `collider ${model.id}`);
       ctx.redraw();
     }));
@@ -285,6 +305,15 @@ export function buildModelFields(
     });
     voxelLabel.append(voxel, document.createTextNode("voxel foam"));
     host.append(voxelLabel);
+    if (model.voxel) {
+      const report = document.createElement("p");
+      report.className = "hint";
+      report.textContent = "Counting voxels";
+      host.append(report);
+      void voxelFill(level, model).then((fill) => {
+        report.textContent = fill ? voxelFillText(fill) : "";
+      }, () => { report.textContent = ""; });
+    }
   }
 
   const tintLabel = document.createElement("label");

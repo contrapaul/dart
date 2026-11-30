@@ -199,14 +199,16 @@ export function hullPoints(object: THREE.Object3D): Float32Array {
   return new Float32Array(out);
 }
 
-/** A placed model's colliders, by its `collider` (hull when it says nothing).
+/** A placed model's colliders, by its `collider` (the exact mesh when it
+ *  says nothing: Paul, 2026-11-30, a hull filled the hollows of a model, so
+ *  its arches and gaps could not be walked through).
  *  A solid model always gets at least one: a hull Rapier cannot build falls
  *  back to the model's world box, never to nothing to stand on. */
 export function modelColliders(
   rapier: Rapier, object: THREE.Object3D, model: PlacedModel,
 ): RAPIER.ColliderDesc[] {
   if (model.behaviour !== "solid") return [];
-  const kind = model.collider ?? "hull";
+  const kind = model.collider ?? "mesh";
   if (kind === "mesh") {
     const { vertices, indices } = modelTriangles(object);
     if (vertices.length >= 9 && indices.length >= 3) {

@@ -78,6 +78,29 @@ export async function cubeAsset(id = "cube", size = 1): Promise<ModelAsset> {
   return { id, name: "cube.glb", data: `data:model/gltf-binary;base64,${base64}` };
 }
 
+
+/** Any meshes, exported to a GLB data: URL (Paul's Fusion models: several
+ *  bodies, overlapping, with hollows). */
+async function meshesAsset(id: string, meshes: THREE.Mesh[]): Promise<ModelAsset> {
+  const scene = new THREE.Scene();
+  for (const m of meshes) scene.add(m);
+  const glb = await new GLTFExporter().parseAsync(scene, { binary: true }) as ArrayBuffer;
+  return { id, name: `${id}.glb`, data: `data:model/gltf-binary;base64,${base64Of(new Uint8Array(glb))}` };
+}
+
+function box(w: number, h: number, d: number, x = 0, y = 0, z = 0): THREE.Mesh {
+  const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshStandardMaterial({ color: 0xff7a1a }));
+  mesh.position.set(x, y, z);
+  return mesh;
+}
+
+/** A ring lying flat: a torus of radius 1 and tube 0.25, a hole in the middle. */
+function ring(): THREE.Mesh {
+  const mesh = new THREE.Mesh(new THREE.TorusGeometry(1, 0.25, 12, 32), new THREE.MeshStandardMaterial({ color: 0x2ec4ff }));
+  mesh.rotation.x = Math.PI / 2;
+  return mesh;
+}
+
 describe("a GLB model asset", () => {
   it("round trips through a data: URL", async () => {
     const asset = await cubeAsset();
@@ -165,12 +188,41 @@ describe("a placed model in the game", () => {
     });
   }
 
-  it("a solid model with no collider named is a hull", async () => {
+  it("a solid model with no collider named collides as its exact mesh", async () => {
     const asset = await cubeAsset();
     const { rapier, world } = await createPhysics();
     const built = buildLevel(levelWith(asset, model()), rapier, world, FAKE);
     await built.models.ready;
     expect(topAt(world, rapier)).toBeCloseTo(0.5, 1);
+  });
+
+  // Paul, 2026-11-30: the hollows of an imported model could not be walked
+  // through. With no collider named it was one convex hull, which fills
+  // every hollow; the exact mesh is the default now.
+  it("a hollow model with no collider named leaves its hollow open", async () => {
+    const asset = await meshesAsset("ring", [ring()]);
+    const { rapier, world } = await createPhysics();
+    const built = buildLevel(levelWith(asset, model({ asset: "ring" })), rapier, world, FAKE);
+    await built.models.ready;
+    expect(topAt(world, rapier, 0, 0)).toBeNull();
+    expect(topAt(world, rapier, 1, 0)).toBeCloseTo(0.25, 1);
+  });
+
+  it("a hull still fills the hollow, for a model that wants it", async () => {
+    const asset = await meshesAsset("ring", [ring()]);
+    const { rapier, world } = await createPhysics();
+    const built = buildLevel(levelWith(asset, model({ asset: "ring", collider: "hull" })), rapier, world, FAKE);
+    await built.models.ready;
+    expect(topAt(world, rapier, 0, 0)).not.toBeNull();
+  });
+
+  it("a breakable model by hit points collides as its exact mesh too", async () => {
+    const asset = await meshesAsset("ring", [ring()]);
+    const { rapier, world } = await createPhysics();
+    const built = buildLevel(levelWith(asset, model({ asset: "ring", behaviour: "breakable", hitPoints: 5 })), rapier, world, FAKE);
+    await built.modelBreakables.ready;
+    expect(topAt(world, rapier, 0, 0)).toBeNull();
+    expect(topAt(world, rapier, 1, 0)).toBeCloseTo(0.25, 1);
   });
 
   it("decor is drawn and does not collide", async () => {
@@ -251,6 +303,46 @@ describe("voxel foam from a model", () => {
     expect(fill.count).toBe(64);
   });
 
+  // Paul, 2026-11-30: a model of several bodies (a Fusion export) gave
+  // little or no foam: where two bodies overlap, the crossings counted
+  // even, so the overlap read as outside.
+  it("fills two overlapping bodies as one, the overlap included", async () => {
+    const asset = await meshesAsset("pair", [box(1, 1, 1, 0.5, 0.5, 0.5), box(1, 1, 1, 1, 0.5, 0.5)]);
+    const scene = await loadModelAsset(asset);
+    const object = modelObject({ id: "m", asset: "pair", pos: [0, 0, 0], behaviour: "breakable", voxel: true }, scene);
+    // x 0 to 1.5, y and z 0 to 1: 15 by 10 by 10.
+    expect(modelVoxelVolumes(object, "foam-orange").count).toBe(1500);
+  });
+
+  it("fills a ring's tube and leaves its hole empty", async () => {
+    const asset = await meshesAsset("ring", [ring()]);
+    const scene = await loadModelAsset(asset);
+    const object = modelObject({ id: "m", asset: "ring", pos: [0, 0, 0], behaviour: "breakable", voxel: true }, scene);
+    const fill = modelVoxelVolumes(object, "foam-orange");
+    // The tube's volume, 2 pi R times pi r squared, is about 1.23 m3, so
+    // about 1230 voxels; the polygon tube is a little less.
+    expect(fill.count).toBeGreaterThan(1050);
+    expect(fill.count).toBeLessThan(1300);
+    const centre = fill.volumes.some((v) => Math.abs(v.pos[0]) < v.size[0] / 2 && Math.abs(v.pos[2]) < v.size[2] / 2);
+    expect(centre).toBe(false);
+  });
+
+  it("fills a dense model quickly (one ray per row, not per voxel)", async () => {
+    const asset = await meshesAsset("ball", [
+      new THREE.Mesh(new THREE.SphereGeometry(1.5, 96, 64), new THREE.MeshStandardMaterial({ color: 0xb6ff3b })),
+    ]);
+    const scene = await loadModelAsset(asset);
+    const object = modelObject({ id: "m", asset: "ball", pos: [0, 0, 0], behaviour: "breakable", voxel: true }, scene);
+    const t0 = performance.now();
+    const fill = modelVoxelVolumes(object, "foam-orange");
+    // About 12000 triangles and 27000 voxel centres: the old test was
+    // every voxel against every triangle: 1.3 s here (2026-11-30).
+    expect(performance.now() - t0).toBeLessThan(300);
+    // 4/3 pi 1.5^3 is 14.1 m3, about 14100 voxels.
+    expect(fill.count).toBeGreaterThan(13500);
+    expect(fill.count).toBeLessThan(14300);
+  });
+
   it("reads the model's main colour for its foam", async () => {
     const asset = await cubeAsset();
     const scene = await loadModelAsset(asset);
@@ -259,6 +351,18 @@ describe("voxel foam from a model", () => {
 });
 
 describe("a breakable model in the game", () => {
+  it("with voxel but no closed shape (it fills nothing) breaks by hit points, never vanishes", async () => {
+    const plane = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.MeshStandardMaterial({ color: 0xffd23f }));
+    const asset = await meshesAsset("sheet", [plane]);
+    const { rapier, world } = await createPhysics();
+    const built = buildLevel(levelWith(asset, {
+      id: "m1", asset: "sheet", pos: [0, 1, 0], behaviour: "breakable", voxel: true, hitPoints: 5,
+    }), rapier, world, FAKE);
+    await built.modelBreakables.ready;
+    expect(built.modelBreakables.list.length).toBe(1);
+    expect(built.modelBreakables.hpOf("m1")).toBe(5);
+  });
+
   it("with voxel fills the level's volume and is not drawn as a mesh", async () => {
     const asset = await cubeAsset();
     const { rapier, world } = await createPhysics();

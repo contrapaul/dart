@@ -16,9 +16,9 @@ import {
 import type { BlastProfileName } from "./breakables";
 import type { Level, PieceVolume, PlacedModel, Vec3 } from "./format";
 
-// ED-35: a model that breaks as voxel foam. Its inside is found by the
-// standard parity test: a ray from the voxel centre along +X crosses the
-// model's triangles an odd number of times when the centre is inside. The
+// ED-35: a model that breaks as voxel foam. Its inside is found by rays
+// along +X, one per row of voxels (`insideCells`), counting the model's
+// triangles crossed before each voxel centre. The
 // inside voxels become piece volumes of at most 3.2 m a side, the size a
 // voxel piece may be (design/EDITOR.md section 7), so the model carves like
 // a foam wall.
@@ -28,42 +28,6 @@ import type { Level, PieceVolume, PlacedModel, Vec3 } from "./format";
 /** design/EDITOR.md section 7: no voxel piece volume is longer than this. */
 export const MAX_MODEL_VOLUME = 3.2;
 export const MODEL_VOXEL = 0.1;
-
-/** Whether a +X ray from `p` crosses one triangle of the mesh. Moller and
- *  Trumbore with the direction fixed at +X, which saves the cross products
- *  of the general form. */
-function crossesX(
-  vertices: Float32Array, a: number, b: number, c: number, px: number, py: number, pz: number,
-): boolean {
-  const e1x = vertices[b]! - vertices[a]!, e1y = vertices[b + 1]! - vertices[a + 1]!, e1z = vertices[b + 2]! - vertices[a + 2]!;
-  const e2x = vertices[c]! - vertices[a]!, e2y = vertices[c + 1]! - vertices[a + 1]!, e2z = vertices[c + 2]! - vertices[a + 2]!;
-  const det = e1z * e2y - e1y * e2z;
-  if (Math.abs(det) < 1e-12) return false;
-  const inv = 1 / det;
-  const tx = px - vertices[a]!, ty = py - vertices[a + 1]!, tz = pz - vertices[a + 2]!;
-  const u = (tz * e2y - ty * e2z) * inv;
-  if (u < 0 || u > 1) return false;
-  const qx = ty * e1z - tz * e1y;
-  const qy = tz * e1x - tx * e1z;
-  const qz = tx * e1y - ty * e1x;
-  const v = qx * inv;
-  if (v < 0 || u + v > 1) return false;
-  const t = (e2x * qx + e2y * qy + e2z * qz) * inv;
-  return t > 1e-6;
-}
-
-/** The parity test for one point: odd crossings is inside. The point is
- *  moved a hair off the axis planes, so a ray that grazes an edge does not
- *  count one triangle of the pair and miss the other. The two offsets
- *  differ so the ray never runs along a face's diagonal either. */
-export function insideModel(vertices: Float32Array, indices: Uint32Array, p: THREE.Vector3): boolean {
-  const px = p.x, py = p.y + 1e-5, pz = p.z + 2.7e-5;
-  let crossings = 0;
-  for (let i = 0; i < indices.length; i += 3) {
-    if (crossesX(vertices, indices[i]! * 3, indices[i + 1]! * 3, indices[i + 2]! * 3, px, py, pz)) crossings++;
-  }
-  return (crossings & 1) === 1;
-}
 
 export interface ModelVoxels {
   /** Voxel centres inside the model. */
@@ -100,6 +64,79 @@ function boxOf(lo: Vec3, cells: Vec3, voxel: number, material: string): PieceVol
   return { pos, size: [cells[0]! * voxel, cells[1]! * voxel, cells[2]! * voxel], material };
 }
 
+/** Paul, 2026-11-30: which voxel cells are inside, one +X ray per row of
+ *  cells rather than one per cell. Each triangle is put in the rows its
+ *  Y-Z extent covers, so a row only meets the triangles that can cross it;
+ *  the crossings are sorted along the row and walked once. A cell is inside
+ *  when the winding count there is not zero (a surface whose normal faces
+ *  -x is entered, +x is left), which counts the overlap of two bodies as
+ *  inside, or when the crossings before it are odd (the parity test, for a
+ *  file whose faces point the wrong way). The old test was every voxel
+ *  against every triangle: seconds for a detailed model, on the main
+ *  thread. Stops early past `maxVoxels`. */
+export function insideCells(
+  vertices: Float32Array, indices: Uint32Array, lo: readonly number[], dim: readonly number[],
+  voxel: number, maxVoxels = Infinity,
+): Set<number> {
+  const [nx, ny, nz] = dim as [number, number, number];
+  const rows: number[][] = Array.from({ length: ny * nz }, () => []);
+  for (let t = 0; t < indices.length; t += 3) {
+    const a = indices[t]! * 3, b = indices[t + 1]! * 3, c = indices[t + 2]! * 3;
+    const minY = Math.min(vertices[a + 1]!, vertices[b + 1]!, vertices[c + 1]!);
+    const maxY = Math.max(vertices[a + 1]!, vertices[b + 1]!, vertices[c + 1]!);
+    const minZ = Math.min(vertices[a + 2]!, vertices[b + 2]!, vertices[c + 2]!);
+    const maxZ = Math.max(vertices[a + 2]!, vertices[b + 2]!, vertices[c + 2]!);
+    const y0 = Math.max(0, Math.ceil(minY / voxel - 0.5 - lo[1]! - 1e-9) - 1);
+    const y1 = Math.min(ny - 1, Math.floor(maxY / voxel - 0.5 - lo[1]! + 1e-9) + 1);
+    const z0 = Math.max(0, Math.ceil(minZ / voxel - 0.5 - lo[2]! - 1e-9) - 1);
+    const z1 = Math.min(nz - 1, Math.floor(maxZ / voxel - 0.5 - lo[2]! + 1e-9) + 1);
+    for (let z = z0; z <= z1; z++) for (let y = y0; y <= y1; y++) rows[z * ny + y]!.push(t);
+  }
+  const inside = new Set<number>();
+  const hits: { x: number; w: number }[] = [];
+  for (let z = 0; z < nz; z++) {
+    for (let y = 0; y < ny; y++) {
+      const list = rows[z * ny + y]!;
+      if (list.length === 0) continue;
+      // A hair off the cell centre, as before, so a row that grazes an edge
+      // does not count one triangle of the pair and miss the other.
+      const py = (lo[1]! + y + 0.5) * voxel + 1e-5;
+      const pz = (lo[2]! + z + 0.5) * voxel + 2.7e-5;
+      hits.length = 0;
+      for (const t of list) {
+        const a = indices[t]! * 3, b = indices[t + 1]! * 3, c = indices[t + 2]! * 3;
+        const ay = vertices[a + 1]!, az = vertices[a + 2]!;
+        const e1y = vertices[b + 1]! - ay, e1z = vertices[b + 2]! - az;
+        const e2y = vertices[c + 1]! - ay, e2z = vertices[c + 2]! - az;
+        // The x part of the triangle's normal: zero for a face along x.
+        const nX = e1y * e2z - e1z * e2y;
+        if (Math.abs(nX) < 1e-12) continue;
+        const dy = py - ay, dz = pz - az;
+        const u = (dy * e2z - dz * e2y) / nX;
+        const v = (e1y * dz - e1z * dy) / nX;
+        if (u < 0 || v < 0 || u + v > 1) continue;
+        const x = vertices[a]! + u * (vertices[b]! - vertices[a]!) + v * (vertices[c]! - vertices[a]!);
+        hits.push({ x, w: nX < 0 ? 1 : -1 });
+      }
+      if (hits.length === 0) continue;
+      hits.sort((p, q) => p.x - q.x);
+      let k = 0, winding = 0, parity = 0;
+      for (let x = 0; x < nx; x++) {
+        const cx = (lo[0]! + x + 0.5) * voxel;
+        while (k < hits.length && hits[k]!.x < cx) {
+          winding += hits[k]!.w;
+          parity ^= 1;
+          k++;
+        }
+        if (winding === 0 && parity === 0) continue;
+        inside.add((z * ny + y) * nx + x);
+        if (inside.size > maxVoxels) return inside;
+      }
+    }
+  }
+  return inside;
+}
+
 /** Fills a loaded, placed model with voxel foam: every 0.1 m centre inside
  *  its world bounds that the parity test finds inside becomes foam, greedy
  *  merged into boxes of at most 3.2 m a side. Over `maxVoxels` inside, the
@@ -121,23 +158,9 @@ export function modelVoxelVolumes(
   }
   if (!dim[0] || !dim[1] || !dim[2]) return { count: 0, volumes: [], capped: false };
 
-  const inside = new Set<number>();
   const at = (x: number, y: number, z: number) => (z * dim[1] + y) * dim[0] + x;
-  const centre = new THREE.Vector3();
-  for (let z = 0; z < dim[2]; z++) {
-    for (let y = 0; y < dim[1]; y++) {
-      for (let x = 0; x < dim[0]; x++) {
-        centre.set(
-          (lo[0] + x + 0.5) * voxel,
-          (lo[1] + y + 0.5) * voxel,
-          (lo[2] + z + 0.5) * voxel,
-        );
-        if (!insideModel(vertices, indices, centre)) continue;
-        inside.add(at(x, y, z));
-        if (inside.size > maxVoxels) return { count: inside.size, volumes: [], capped: true };
-      }
-    }
-  }
+  const inside = insideCells(vertices, indices, lo, dim, voxel, maxVoxels);
+  if (inside.size > maxVoxels) return { count: inside.size, volumes: [], capped: true };
 
   // Greedy merge: grow a run along x, then z, then y, never past 32 voxels
   // on an axis (3.2 m at 0.1 m) and never into a voxel already used.
@@ -240,7 +263,9 @@ export class ModelBreakables {
         const colour = model.tint ?? mainColour(object);
         if (model.voxel && !model.hidden) {
           const fill = modelVoxelVolumes(object, foamMaterialFor(colour), editorData.models.maxVoxels);
-          if (!fill.capped) {
+          // A fill of nothing (a mesh that is not closed) would leave the
+          // model out of play altogether: it breaks by hit points instead.
+          if (!fill.capped && fill.count > 0) {
             for (const volume of fill.volumes) {
               const lo: [number, number, number] = [0, 0, 0];
               const hi: [number, number, number] = [0, 0, 0];
@@ -254,8 +279,8 @@ export class ModelBreakables {
             voxelMesh.update();
             return;
           }
-          // Over the cap: the same model is a hit point breakable instead,
-          // which is what the editor's Problems warning promised.
+          // Over the cap, or empty: the same model is a hit point breakable
+          // instead, which is what the editor's inspector and Problems say.
         }
         // A hit point breakable, a hidden voxel one included: it must be
         // drawn to be shown later, so it is built like the hit point kind.
