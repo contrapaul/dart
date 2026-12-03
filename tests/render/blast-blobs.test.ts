@@ -42,12 +42,15 @@ describe("BlastFx light pool", () => {
     expect(visible.length).toBeLessThanOrEqual(FX.maxLights);
   });
 
-  it("fades lights to invisible after the flash duration", () => {
+  // Review at merge: the lights stay visible (a visible change recompiles
+  // every lit material); they fade to intensity 0 instead.
+  it("fades lights to zero after the flash duration, and keeps them on", () => {
     const scene = new THREE.Scene();
     const fx = new BlastFx(scene);
     fx.spawn(new THREE.Vector3(0, 1, 0), 1);
     fx.update(FX.flash.durationSeconds + 0.01);
     const lights = scene.children.filter((c) => c instanceof THREE.PointLight) as THREE.PointLight[];
-    expect(lights.every((l) => !l.visible)).toBe(true);
+    expect(lights.every((l) => l.intensity === 0)).toBe(true);
+    expect(lights.every((l) => l.visible)).toBe(true);
   });
 });
