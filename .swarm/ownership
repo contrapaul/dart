@@ -23,3 +23,11 @@ r3-14: src/range/blaster-fields.ts, src/range/tune-panel.ts, tests/range/tune-pa
 r3-15: src/editor/tuning-fields.ts, src/editor/tuning-panel.ts, tests/editor/tuning-panel.test.ts, tests/level/placed-tuning.test.ts, tasks/R3-15.md
 r3-16: src/editor/paint-tool.ts, tests/editor/paint-panel.test.ts, tasks/R3-16.md
 r3-17: tasks/R3-17.md
+# Round 4 (2026-12-03): bug cards. Hub files (main.ts, view.ts, game.ts,
+# foamers.ts, data/*.json) are small hook edits, merged by the lead.
+r4-01: src/editor/tuning-panel.ts, src/editor/blaster-tune.ts, tests/editor/tuning-reset.test.ts, tasks/R4-01.md
+r4-02: src/level/placed.ts, tests/level/placed-cap.test.ts, tasks/R4-02.md
+r4-03: tests/weapons/muzzle-strafe.test.ts, tasks/R4-03.md
+r4-04: src/editor/light-drag.ts, tests/editor/light-handles.test.ts, tasks/R4-04.md
+r4-05: tests/editor/edit-hide.test.ts, tasks/R4-05.md
+r4-06: tests/foamers/legs-lost.test.ts, tasks/R4-06.md
