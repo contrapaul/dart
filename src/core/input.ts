@@ -17,6 +17,7 @@ export const ACTIONS = [
   "weapon1", "weapon2", "weapon3", "weapon4",
   "weapon5", "weapon6", "weapon7", "weapon8",
   "pause", "mute",
+  "time",
 ] as const;
 export type Action = (typeof ACTIONS)[number];
 
@@ -38,6 +39,18 @@ bind("key", config.keyboard as Bindings);
 bind("mouse", config.mouse as Bindings);
 bind("wheel", config.wheel as Bindings);
 bind("pad", config.gamepad as Bindings);
+
+// The slow-time block: the wheel's own key and pad button, one source for
+// the hold that drives the wheel (the game reads it as the "time" action).
+const slowTime = (config as { slowTime?: { key?: string; padButton?: number } }).slowTime;
+if (slowTime?.key) {
+  const id = `key:${slowTime.key}`;
+  sourceActions.set(id, [...(sourceActions.get(id) ?? []), "time"]);
+}
+if (slowTime?.padButton != null) {
+  const id = `pad:${slowTime.padButton}`;
+  sourceActions.set(id, [...(sourceActions.get(id) ?? []), "time"]);
+}
 
 export class Input {
   /** True while the mouse is captured. Keyboard and mouse are ignored otherwise. */

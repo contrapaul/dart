@@ -8,6 +8,7 @@ import { createPhysics, type Rapier } from "../physics/world";
 import { startLoop, STEP, loopDiagLine } from "../core/loop";
 import { firstFrame, pageBoot } from "../core/boot-report";
 import { Input, settings as lookSettings } from "../core/input";
+import { WheelTime } from "../core/wheel-time";
 import { Zoom } from "./zoom";
 import { SettingsStore, type Settings, DIFFICULTIES, debrisBudget } from "../core/settings";
 import { PlayerController } from "../player/controller";
@@ -512,6 +513,9 @@ export async function createGame<T extends BuiltGame>(hooks: GameHooks<T>): Prom
   // suck, and the blasters' reserves credited with the type's shares.
   // After the audio: its loops and one-shots ride on the engine's sink.
   const vacuum = new Vacuum(foamers, loadout, debris, audio);
+  // The hold-Q slow-time machine: the page reads the input, hands the flag
+  // here, and reads the fraction back (the audio engine multiplies by it).
+  const wheel = new WheelTime(inputJson.slowTime.fraction);
 
   /** GAME-04c: the foam saw's grind loop, while a thrown disc grinds. */
   let sawLoop: LoopHandle | null = null;
@@ -698,7 +702,18 @@ export async function createGame<T extends BuiltGame>(hooks: GameHooks<T>): Prom
       // GAME-04 stage 2: the tiny parry hit-stop: while it runs the movables step
       // at parry.slow of the normal rate, for parry.hitStop seconds (the
       // shield counts the true dt, so the slow lasts that long).
-      const w = shield.slowed(dt);
+      // R4-11a: the wheel's slow-time, the slower of the parry hit-stop and the
+      // wheel. The parry hit-stop still counts down on the true dt.
+      wheel.update(input.isDown("time"));
+      const sup = wheel.held;
+      if (sup) {
+        // The wheel holds the player to movement: the same keys the finisher
+        // holds are swallowed (fire, reload, melee, use, dash, shield).
+        input.consumePress("dash");
+        input.consumePress("melee");
+        input.consumePress("use");
+      }
+      const w = Math.min(shield.slowed(dt), dt * wheel.fraction());
       // GAME-07: the finisher holds the player for its whole run; while it
       // is active the controller is not stepped at all. GAME-08: the
       // vacuum holds the player exactly as the finisher does (whatever
@@ -720,7 +735,7 @@ export async function createGame<T extends BuiltGame>(hooks: GameHooks<T>): Prom
         // starts here drives the player to the target itself (see the
         // shield's step); during it the player's own step and the melee
         // are suspended (a finisher cannot start mid-charge).
-        if (input.wasPressed("dash") && shield.tryCharge()) {
+        if (!sup && input.wasPressed("dash") && shield.tryCharge()) {
           input.consumePress("dash");
           // The lock's blip; the rush's whoosh plays with the charge's
           // first step (se.chargeStart below), so holding the disc on a
@@ -728,12 +743,12 @@ export async function createGame<T extends BuiltGame>(hooks: GameHooks<T>): Prom
           audio.play("SH-lock");
         }
         if (!shield.charging) {
-          player.update(dt, input);
+          player.update(w, input);
           // Melee: a finishable Foamer in reach and in the view is
           // finished. GAME-06: with none finishable the press is the
           // weapon's (the card's key order); the course's debug blast has
           // its own binding now.
-          if (input.wasPressed("melee")) {
+          if (!sup && input.wasPressed("melee")) {
             const eye = player.eye(1, _playerPos);
             const fwd = camera.getWorldDirection(_aimDir);
             let taken = false;
@@ -774,7 +789,7 @@ export async function createGame<T extends BuiltGame>(hooks: GameHooks<T>): Prom
           // press: the page's old use (the course's block throw) must not
           // run behind the tool. With no target at all the press stays
           // for the page's old use.
-          if (input.wasPressed("use")) {
+          if (!sup && input.wasPressed("use")) {
             const r = vacuum.press(player.eye(1, _playerPos), camera.getWorldDirection(_aimDir), player);
             if (r !== null) input.consumePress("use");
           }
@@ -826,11 +841,11 @@ export async function createGame<T extends BuiltGame>(hooks: GameHooks<T>): Prom
       // ARM-01: only a one-handed blaster leaves a hand for the shield.
       shield.handFree = loadout.active.spec.hands === 1;
       const se = shield.update(dt, {
-        fireHeld: input.isDown("fire"),
-        firePressed: input.wasPressed("fire"),
-        shieldHeld: input.isDown("shield"),
-        shieldPressed: input.wasPressed("shield"),
-        reloadPressed: input.wasPressed("reload"),
+        fireHeld: !sup && input.isDown("fire"),
+        firePressed: !sup && input.wasPressed("fire"),
+        shieldHeld: !sup && input.isDown("shield"),
+        shieldPressed: !sup && input.wasPressed("shield"),
+        reloadPressed: !sup && input.wasPressed("reload"),
       });
       if (se.raised) audio.play("SH-raise");
       if (se.thrown) audio.play("SH-throw", { position: shield.discPosition });
@@ -861,13 +876,13 @@ export async function createGame<T extends BuiltGame>(hooks: GameHooks<T>): Prom
       // No shooting while the disc is up, a finisher holds the player, or
       // a swing is running (GAME-06: the blaster cannot fire during a swing),
       // or the vacuum locks it (GAME-08).
-      const canFire = !shield.blocksFire && !shield.usedFirePress && !finisher.active && !melee.swinging && !vacuum.active;
+      const canFire = !shield.blocksFire && !shield.usedFirePress && !finisher.active && !melee.swinging && !vacuum.active && !sup;
       loadout.update(
         dt,
         {
           fireHeld: canFire && input.isDown("fire"),
           firePressed: canFire && input.wasPressed("fire"),
-          reloadPressed: input.wasPressed("reload"),
+          reloadPressed: !sup && input.wasPressed("reload"),
         },
         _aimDir,
       );
@@ -881,7 +896,7 @@ export async function createGame<T extends BuiltGame>(hooks: GameHooks<T>): Prom
       audio.sounds?.update(dt, {
         fireHeld: canFire && input.isDown("fire"),
         firePressed: canFire && input.wasPressed("fire"),
-        reloadPressed: input.wasPressed("reload"),
+        reloadPressed: !sup && input.wasPressed("reload"),
         sprintHeld: input.isDown("sprint"),
       });
       debris.update(dt);
@@ -1029,6 +1044,9 @@ export async function createGame<T extends BuiltGame>(hooks: GameHooks<T>): Prom
   const loop = startLoop({
     frame(dt) {
       input.poll();
+      // R4-11a: the slow-time multiplier reaches every one-shot rate at play
+      // and every loop rate live.
+      audio.engine?.setRate(wheel.fraction());
       voxelMesh.update();
       // PT-10: the Foamer meshes are the slow part of a Firefox boot, and
       // the loop itself starts before they land, so keep counting them after

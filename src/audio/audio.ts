@@ -50,6 +50,9 @@ interface ActiveVoice {
   source: AudioBufferSourceNode;
   gain: GainNode;
   panner: PannerNode | null;
+  /** The sound's own base rate (without the slow-time multiplier). Loop
+   *  voices keep it so setRate can re-apply the multiplier live. */
+  baseRate: number;
 }
 
 /** Put the listener at p looking along fwd, up being +Y. Firefox has no
@@ -95,6 +98,9 @@ export class AudioEngine implements AudioSink {
   private _fwd = new THREE.Vector3();
   private _muted = false;
   private _vol = 1;
+  /** The slow-time multiplier (the wheel's fraction). Applied to one-shot
+   *  rates at play and to every loop rate live. */
+  private _rate = 1;
 
   private constructor(
     ctx: AudioContext,
@@ -180,7 +186,8 @@ export class AudioEngine implements AudioSink {
     const buffer = this.pick(e);
     const source = this.ctx.createBufferSource();
     source.buffer = buffer;
-    source.playbackRate.value = this.rateFor(e, opts);
+    const baseRate = this.rateFor(e, opts);
+    source.playbackRate.value = baseRate * this._rate;
     const gain = this.ctx.createGain();
     gain.gain.value = e.volume * (opts?.volume ?? 1);
     let dest: AudioNode = this.sfx;
@@ -195,7 +202,7 @@ export class AudioEngine implements AudioSink {
     }
     gain.connect(dest === gain ? this.sfx : dest);
     const slot = book.voice;
-    const v: ActiveVoice = { kind: "one", source, gain, panner };
+    const v: ActiveVoice = { kind: "one", source, gain, panner, baseRate };
     source.onended = () => this.release(slot, v);
     this.voices[slot] = v;
     source.start();
@@ -211,7 +218,8 @@ export class AudioEngine implements AudioSink {
     const source = this.ctx.createBufferSource();
     source.buffer = this.pick(e);
     source.loop = true;
-    source.playbackRate.value = this.rateFor(e);
+    const baseRate = this.rateFor(e);
+    source.playbackRate.value = baseRate * this._rate;
     const gain = this.ctx.createGain();
     gain.gain.value = e.volume * (opts?.volume ?? 1);
     let panner: PannerNode | null = null;
@@ -225,13 +233,14 @@ export class AudioEngine implements AudioSink {
       gain.connect(this.sfx);
     }
     const slot = book.voice;
-    const v: ActiveVoice = { kind: "loop", source, gain, panner };
+    const v: ActiveVoice = { kind: "loop", source, gain, panner, baseRate };
     this.voices[slot] = v;
     source.start();
     return {
       set: (volume, rate) => {
         gain.gain.value = e.volume * volume;
-        source.playbackRate.value = rate;
+        v.baseRate = rate;
+        source.playbackRate.value = rate * this._rate;
       },
       setPosition: (p) => {
         if (!panner) return;
@@ -330,6 +339,15 @@ export class AudioEngine implements AudioSink {
     this.sfx.gain.value = b.sfx ?? 1;
     this.music.gain.value = b.music ?? 1;
     this.voice.gain.value = b.voice ?? 1;
+  }
+
+  /** The slow-time multiplier: one-shot rates at play time, loop rates
+   *  live (the page calls this every frame with the wheel's fraction). */
+  setRate(rate: number): void {
+    this._rate = rate;
+    for (const v of this.voices) {
+      if (v && v.kind === "loop") v.source.playbackRate.value = v.baseRate * rate;
+    }
   }
 
   /** How many voices are playing now (the report line). */
