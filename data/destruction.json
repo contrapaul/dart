@@ -14,6 +14,16 @@
     "chunkSize": 0.12,
     "defaultHitPoints": 30
   },
+  "impact": {
+    "_note": "R4: cubes thrown by a dart hit on anything that is not a carved voxel volume. count: cubes per hit. size: cube edge in metres. life: seconds a cube lasts. samples: steps along the dart's flight segment to find the entry point of a hazard. The launch speed is the debris ring's own (debris.minSpeed..maxSpeed) scaled by the dart speed share, exactly like the carve path's carve radius.",
+    "count": 5,
+    "size": 0.09,
+    "minSpeed": 1.5,
+    "maxSpeed": 3.5,
+    "upBoost": 1.2,
+    "life": 2.5,
+    "samples": 16
+  },
   "debris": {
     "max": 150,
     "perCarveMax": 14,

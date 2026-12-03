@@ -116,6 +116,7 @@ export function buildArena({ rapier, world, scene, mesherPool, renderer }: Build
   return {
     hazards,
     lights,
+    impacts: level.impacts,
     blockedAt: hazards.blocksAt,
     voxels: level.voxels,
     voxelMesh: level.voxelMesh,
@@ -151,6 +152,9 @@ export function arenaExtras(
   // for the mod stations; input, finisher and vacuum are read from g in the
   // step hook, where the tools own the use key first.
   const { level } = built;
+  // R4-22: the hazard cuber source. Also wired in game.ts from the built
+  // level, the same call, idempotent.
+  g.impacts.setHazards(built.hazards ?? null);
   // ED-06: the prims that break by hit points, built with the level.
   const breakables = level.breakables;
   // ED-35: the imported models that break by hit points (a voxel one that

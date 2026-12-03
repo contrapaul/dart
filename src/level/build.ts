@@ -10,9 +10,10 @@ import { setLevelTextures } from "../render/surfaces";
 import { Crates, type CrateBox } from "../voxel/crates";
 import { buildButton, type ButtonHandle } from "./buttons";
 import { buildPress, type PressHandle } from "./presses";
-import { buildPrims, foamMaterialFor, type PrimHandle } from "./prims";
+import { buildPrims, foamMaterialFor, collidersFor, type PrimHandle } from "./prims";
+import { colorAt, terrainBounds } from "./terrain";
 import { levelPropPrims } from "./props";
-import { buildTerrain, terrainBounds } from "./terrain";
+import { buildTerrain } from "./terrain";
 import { isVoxelBreakable } from "./validate";
 import { Breakables } from "./breakables";
 import { buildModels, type BuiltModels } from "./models";
@@ -60,6 +61,12 @@ export interface DoorHandle {
   setState(state: DoorState): void;
 }
 
+/** R4-22: a plain (non-voxel) impact target. */
+export interface ImpactTarget {
+  owns(collider: RAPIER.Collider): boolean;
+  colour(point: THREE.Vector3): THREE.Color | null;
+}
+
 export interface BuiltLevel {
   /** Shell boxes and doors. Pieces are drawn by the voxel mesh. */
   readonly group: THREE.Group;
@@ -92,6 +99,9 @@ export interface BuiltLevel {
   readonly modelBreakables: ModelBreakables;
   /** The rectangle the nav grid should cover. */
   readonly navBounds: NavBounds;
+  /** R4-22: the plain (non-voxel) impact targets of the level, in build
+   *  order. Undefined when the level builds nothing (an empty level). */
+  readonly impacts: ImpactTarget[];
 }
 
 /** Adds a box to the scene with a matching fixed collider. */
@@ -105,12 +115,12 @@ function addShell(
   if (rot) mesh.quaternion.copy(rot);
   group.add(mesh);
   const q = mesh.quaternion;
-  world.createCollider(
+  const collider = world.createCollider(
     rapier.ColliderDesc.cuboid(size[0] / 2, size[1] / 2, size[2] / 2)
       .setTranslation(pos[0], pos[1], pos[2])
       .setRotation({ x: q.x, y: q.y, z: q.z, w: q.w }),
   );
-  return mesh;
+  return collider;
 }
 
 /** A ramp's walkable face goes from the box's low edge to its high edge,
@@ -140,7 +150,7 @@ function addRamp(
   mesh.quaternion.copy(rot);
   group.add(mesh);
   const q = mesh.quaternion;
-  world.createCollider(
+  return world.createCollider(
     rapier.ColliderDesc.cuboid(w / 2, h / 2, length / 2)
       .setTranslation(mesh.position.x, mesh.position.y, mesh.position.z)
       .setRotation({ x: q.x, y: q.y, z: q.z, w: q.w }),
@@ -353,17 +363,67 @@ export function buildLevel(
   setLevelTextures(level.textures ?? []);
   const group = new THREE.Group();
 
+  // R4-22: the plain impact targets of the level. Shell boxes first
+  // (in level order), then the terrain, then the solid prims.
+  const impacts: ImpactTarget[] = [];
   for (const box of level.shell) {
-    if (box.shape === "ramp") addRamp(group, rapier, world, box);
-    else addShell(group, rapier, world, box.pos, box.size, colourOf(box.material));
+    const collider = box.shape === "ramp"
+      ? addRamp(group, rapier, world, box)
+      : addShell(group, rapier, world, box.pos, box.size, colourOf(box.material));
+    const colour = colourOf(box.material);
+    impacts.push({
+      owns: (c) => c === collider,
+      colour: () => new THREE.Color(colour),
+    });
   }
 
   // ED-01: the editor's prims, merged per colour where they never hide.
   // Props (barrels, crates, rubble) are prims too, built and merged with
   // them; the leaking barrels are not, the arena runs those.
-  const prims = buildPrims({ ...level, prims: [...(level.prims ?? []), ...levelPropPrims(level)] }, rapier, world, group);
+  // R4-22: buildPrims does not hand its colliders back, so a proxy world
+  // records them as they are created and the impact list is built from the
+  // same replay of the prim order (skipping hazards and breakables, which
+  // build no collider). See docs/requests/r4-22.md for the request to make
+  // buildPrims return them.
+  const mergedPrims = [...(level.prims ?? []), ...levelPropPrims(level)];
+  const tracked: RAPIER.Collider[] = [];
+  const trackWorld = new Proxy(world, {
+    get(target, prop, receiver) {
+      if (prop === "createCollider") {
+        return (...args: unknown[]) => {
+          const collider = (target.createCollider as (...a: unknown[]) => RAPIER.Collider)(...args);
+          tracked.push(collider);
+          return collider;
+        };
+      }
+      return Reflect.get(target, prop, receiver);
+    },
+  });
+  const prims = buildPrims({ ...level, prims: mergedPrims }, rapier, trackWorld, group);
+  for (const prim of mergedPrims) {
+    // Hazards and breakables are skipped inside buildPrims before any
+    // collider is made, so they consume nothing.
+    if (prim.behaviour === "hazard" || prim.behaviour === "breakable") continue;
+    const count = collidersFor(rapier, prim).length;
+    for (let i = 0; i < count; i++) {
+      const collider = tracked.shift();
+      if (!collider) break;
+      if (prim.hidden || prim.behaviour !== "solid") continue;
+      impacts.push({
+        owns: (c) => c === collider,
+        colour: () => new THREE.Color(prim.colour),
+      });
+    }
+  }
   // ED-34: the heightfield ground, a mesh and one fixed collider.
-  if (level.terrain) buildTerrain(level.terrain, rapier, world, group);
+  if (level.terrain) {
+    const built = buildTerrain(level.terrain, rapier, world, group);
+    const terrain = level.terrain;
+    impacts.push({
+      owns: (c) => c === built.collider,
+      colour: (p) => colorAt(terrain, p.x, p.z),
+    });
+  }
   // ED-06: the ones that break by hit points get a mesh and colliders of
   // their own, and a handle if they start hidden.
   const breakables = new Breakables(level, rapier, world, group);
@@ -434,6 +494,7 @@ export function buildLevel(
     group, voxels, voxelMesh, doors, buttons, presses, prims, breakables, models, modelBreakables,
     crates: new Crates(voxels, crateBoxes),
     navBounds: navBoundsOf(level),
+    impacts,
   };
 }
 
