@@ -141,9 +141,14 @@ Built, item by item:
     `data/melee.json`, M02 two-handed (slow, wide, staggers), code-built
     placeholder looks (`[Paul]`), both in the start loadout and the melee
     pickup, and the wheel picks between them.
-13. Impact cubes (R4-20, 21, 22): the debris ring takes a raw colour, the
-    terrain gives its colour at a point, and R4-22 wires the hits (see its
-    card). Impact cubes make no landing sound (lead).
+13. Impact cubes (R4-20, 21, 22): a dart hit on terrain, a shell box or a
+    solid shape throws a few cubes in that surface's colour (terrain blended
+    per point), and a dart that crossed a hazard on its way throws cubes of
+    the liquid where it went in. Numbers in `data/destruction.json` impact.
+    Impact cubes make no landing sound (lead). R4-22 found the solid
+    shapes' colliders by wrapping the physics world while `buildPrims`
+    runs (its request: `buildPrims` should return them); it works and is
+    tested, but is worth a clean-up.
 14. Glowing shapes (R4-23, 24): `glow` (emissive, free) and `glowLight`
     (a real point light, at most 6 a level, no shadows), in the game and
     the Map Builder, with inspector fields. A hidden glowing shape's light
@@ -152,14 +157,20 @@ Built, item by item:
     clips everything above a height (any height, below 0 too, starting at
     2 m); picking and markers follow it.
 
+GPU0's review of the editor and world work found six; five are fixed
+(`697f8c6`): a deselected light kept its range showing, the range sphere
+took clicks, the eye left a hidden light or glowing shape lit, painting a
+glowing shape kept its old light, and the inspector's range ignored the
+handles' limits. Left: the selection box is not sliced by the section view.
+
 GPU1's review found seven things in the combat work; all are fixed
 (`6e16eb5`): the blast profile lost by the barrel wrapper, a start that
 named two hand weapons owning one, killed triggers on placed Foamers dead
 after a restart, the wheel's digit pick and a pause leaving time slow, the
 timers above, and a stale comment.
 
-Checks: `.swarm/preflight.sh` green after every merge (1900 tests, 2
-skipped at this entry). Seen in the browser pane: the crosshair centring,
+Checks: `.swarm/preflight.sh` green after every merge; at the end
+`npm run check` green (1905 tests, 2 skipped) and `npm run smoke` green. Seen in the browser pane: the crosshair centring,
 the tuning resets, the section view, glowing shapes and their light in the
 Map Builder. Not seen: anything in play with a real mouse (the pane takes
 no pointer lock): the wheel, slow time, B07, the new blast, the melee
