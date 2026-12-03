@@ -273,11 +273,12 @@ function setModelWarning(id: string, text: string | null) {
 // and clicked; this button stops drawing those prims at all, for a look at the
 // level exactly as it begins. It changes nothing in the level.
 // R4-25: the section view. The button and the X key toggle it, the input
-// sets the height in metres (0.5 step, at least 0). The status line and the
+// sets the height in metres (0.5 step; below 0 too, for tunnels under the
+// floor; it starts at 2 m, about head height). The status line and the
 // button text update like the Hidden things toggle.
 const sectionBtn = $("sectionBtn");
 const sectionHeightInput = $<HTMLInputElement>("sectionHeight");
-let sectionHeight = 0;
+let sectionHeight = 2;
 function sectionStatus() {
   status.textContent = view.section === null
     ? "Section off."
@@ -293,9 +294,8 @@ sectionBtn.addEventListener("click", toggleSection);
 sectionHeightInput.addEventListener("input", () => {
   const n = Number(sectionHeightInput.value);
   if (!Number.isFinite(n)) return;
-  // Snap to the 0.5 m grid and keep it in range: the height is a view
-  // setting, so it is clamped, not saved.
-  sectionHeight = Math.max(0, Math.round(n * 2) / 2);
+  // Snap to the 0.5 m grid. A view setting, never saved.
+  sectionHeight = Math.round(n * 2) / 2;
   if (view.section !== null) view.setSection(sectionHeight);
   sectionStatus();
 });
