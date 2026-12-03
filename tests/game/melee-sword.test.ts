@@ -178,7 +178,22 @@ describe("the melee pickup (MEL-01)", () => {
   class FakeMelee implements PickupMelee {
     readonly weaponId = "M01";
     armed = false;
-    setArmed(on: boolean): void { this.armed = on; }
+    ownedIds: readonly string[] = [];
+    setArmed(on: boolean): void {
+      this.armed = on;
+      this.ownedIds = on ? ["M01"] : [];
+    }
+    own(id: string): boolean {
+      if (id !== "M01") return false; // the fake only knows the sword
+      if (!this.ownedIds.includes(id)) this.ownedIds = [...this.ownedIds, id];
+      this.armed = true;
+      return true;
+    }
+    select(id: string): boolean {
+      if (!this.ownedIds.includes(id)) return false;
+      this.armed = true;
+      return true;
+    }
   }
 
   function pickups() {

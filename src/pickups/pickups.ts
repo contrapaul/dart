@@ -8,18 +8,24 @@ import type { PlayerHealth } from "../player/health";
 import type { DartTypeName } from "../weapons/dart-model";
 import type { Level } from "../level/format";
 import type { Blaster } from "../weapons/blaster";
-import { buildSword } from "../game/meleeView";
+import { buildWeapon } from "../game/meleeView";
 
 /** MEL-01: what a melee pickup needs of the melee (the class itself fits;
  *  a test passes a small stand-in), the same shape the blaster pickup
  *  keeps to for the loadout. */
 export interface PickupMelee {
-  /** The hand weapon in use ("M01"): a pickup of another id cannot be
-   *  taken, because there is nothing to switch to. */
+  /** The hand weapon in use ("M01"): a pickup of an id the melee knows is
+   *  taken, the others are refused by the take rule below. */
   readonly weaponId: string;
   readonly armed: boolean;
+  /** The hand weapons the player owns ("M01", "M02"). */
+  readonly ownedIds: readonly string[];
   /** Take it up (fills its charges) or put it away. */
   setArmed(on: boolean): void;
+  /** Own a new id and select it (a fresh pickup). */
+  own(id: string): boolean;
+  /** Swap the active weapon for an owned one. */
+  select(id: string): boolean;
 }
 
 /** LVL-05: what a blaster pickup needs of the Loadout (the class itself
@@ -194,7 +200,7 @@ export class PickupSystem {
     const mesh = kind === "blaster"
       ? this.makeModel(blasterId)
       : kind === "melee"
-        ? buildSword()
+        ? buildWeapon(meleeId ?? "M01")
         : new THREE.Mesh(
           kind === "ammo" || kind === "healthPack" ? this.boxGeo : this.geo,
           this.mats[kind],
@@ -323,16 +329,20 @@ export class PickupSystem {
     return true;
   }
 
-  /** MEL-01: a melee pickup's take. It arms the melee (which fills its
-   *  charges) and reports the id for the HUD's name flash, the blaster
-   *  pickup's rule. Returns false for a weapon the melee does not hold (the
-   *  pickup stays put), so a level naming a hand weapon 2 or 3 is not
-   *  swallowed before those exist. */
+  /** MEL-01 / R4-12: a melee pickup's take. Any hand weapon the melee knows
+   *  is taken: a fresh one is owned and selected (the last picked up is the
+   *  active one); an already-owned one just becomes the active one again.
+   *  Returns false for an id the melee does not know (the pickup stays put). */
   private takeMelee(it: Item): boolean {
     const m = this.melee;
-    if (!m || !it.meleeId || it.meleeId !== m.weaponId) return false;
-    m.setArmed(true);
-    this.onMelee(it.meleeId, _t.set(it.body.translation().x, it.body.translation().y, it.body.translation().z));
+    if (!m || !it.meleeId) return false;
+    const id = it.meleeId;
+    if (!m.ownedIds.includes(id)) {
+      if (!m.own(id)) return false;
+    } else {
+      if (!m.select(id)) return false;
+    }
+    this.onMelee(id, _t.set(it.body.translation().x, it.body.translation().y, it.body.translation().z));
     return true;
   }
 
