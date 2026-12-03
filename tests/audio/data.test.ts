@@ -81,9 +81,11 @@ describe("data/sounds.json", () => {
     }
   });
 
-  it("PT-04: the player's step is at 20% of what it was", () => {
-    // Paul's second playtest: about 80% quieter (0.7 to 0.14).
-    expect(S.sounds["PL-step-hard"].volume).toBeCloseTo(0.14, 6);
+  it("PT-04 and R4: the player's steps are quiet", () => {
+    // Paul's second playtest: about 80% quieter (0.7 to 0.14). Round 4,
+    // with his recordings in: "dramatically reduce" (0.14 to 0.04).
+    expect(S.sounds["PL-step-hard"].volume).toBeCloseTo(0.04, 6);
+    expect(S.sounds["PL-sprint-hard"].volume).toBeCloseTo(0.04, 6);
   });
 
   it("every ID used by a cue or a surface exists in sounds", () => {

@@ -135,13 +135,16 @@ body {
   display: none;
 }
 
+/* R4 (Paul: the crosshair or its ring was off): both are centred on the
+   exact middle by a transform, border included, not by margins. */
 #crosshair {
   position: absolute;
   left: 50%;
   top: 50%;
   width: 6px;
   height: 6px;
-  margin: -3px 0 0 -3px;
+  box-sizing: border-box;
+  transform: translate(-50%, -50%);
   border-radius: 50%;
   background: #fff6e8;
   box-shadow: 0 0 4px rgb(0 0 0 / 70%);
@@ -610,9 +613,10 @@ body {
   position: absolute;
   left: 50%;
   top: 50%;
-  width: 30px;
-  height: 30px;
-  margin: -15px 0 0 -15px;
+  width: 34px;
+  height: 34px;
+  box-sizing: border-box;
+  transform: translate(-50%, -50%);
   border: 2px solid #f5f2e9;
   border-radius: 50%;
   box-shadow: 0 0 6px rgb(0 0 0 / 60%);

@@ -12,7 +12,7 @@
   "sounds": {
     "PL-sprint-hard": {
       "files": ["PL-sprint-hard-01.mp3", "PL-sprint-hard-02.mp3", "PL-sprint-hard-03.mp3", "PL-sprint-hard-04.mp3", "PL-sprint-hard-05.mp3", "PL-sprint-hard-06.mp3", "PL-sprint-hard-07.mp3", "PL-sprint-hard-08.mp3", "PL-sprint-hard-09.mp3", "PL-sprint-hard-10.mp3", "PL-sprint-hard-11.mp3", "PL-sprint-hard-12.mp3", "PL-sprint-hard-13.mp3", "PL-sprint-hard-14.mp3", "PL-sprint-hard-15.mp3", "PL-sprint-hard-16.mp3"],
-      "volume": 0.14,
+      "volume": 0.04,
       "jitter": 0.1,
       "maxVoices": 3,
       "synth": {
@@ -30,7 +30,7 @@
     "B05-mag-in": {
       "_note": "GAME-09e (Paul): the thin box magazine out and in, used by the B05 reload cues (SOUNDS.md 2.6 splits it into mag-out and mag-in).",
       "files": ["B05-mag-in-01.mp3"],
-      "volume": 0.8,
+      "volume": 0.4,
       "jitter": 0.05,
       "maxVoices": 2,
       "synth": {
@@ -58,7 +58,7 @@
     "B06-mag-out": {
       "_note": "GAME-09d (Paul): the drum box out and in, used by the B06 reload cues.",
       "files": ["B06-mag-out-01.mp3"],
-      "volume": 0.85,
+      "volume": 0.425,
       "jitter": 0.05,
       "maxVoices": 2,
       "synth": {
@@ -86,7 +86,7 @@
     "B06-mag-in": {
       "_note": "GAME-09d (Paul): the drum box out and in, used by the B06 reload cues.",
       "files": ["B06-mag-in-01.mp3"],
-      "volume": 0.85,
+      "volume": 0.425,
       "jitter": 0.05,
       "maxVoices": 2,
       "synth": {
@@ -114,7 +114,7 @@
     "B08-reload": {
       "_note": "GAME-09d (Paul): the drum box out and in, used by the B06 reload cues.",
       "files": ["B08-reload-01.mp3"],
-      "volume": 0.85,
+      "volume": 0.425,
       "jitter": 0.05,
       "maxVoices": 2,
       "synth": {
@@ -391,7 +391,7 @@
     },
     "B01-pump-back": {
       "files": ["B01-pump-back-01.mp3", "B01-pump-back-02.mp3", "B01-pump-back-03.mp3"],
-      "volume": 0.8,
+      "volume": 0.4,
       "jitter": 0.06,
       "maxVoices": 2,
       "synth": {
@@ -408,7 +408,7 @@
     },
     "B01-pump-fwd": {
       "files": ["B01-pump-fwd-01.mp3", "B01-pump-fwd-02.mp3", "B01-pump-fwd-03.mp3"],
-      "volume": 0.9,
+      "volume": 0.45,
       "jitter": 0.05,
       "maxVoices": 2,
       "synth": {
@@ -435,7 +435,7 @@
     },
     "B01-mag-out": {
       "files": [],
-      "volume": 0.8,
+      "volume": 0.4,
       "jitter": 0.04,
       "maxVoices": 2,
       "synth": {
@@ -462,7 +462,7 @@
     },
     "B01-mag-in": {
       "files": ["B01-mag-in-01.mp3", "B01-mag-in-02.mp3", "B01-mag-in-03.mp3"],
-      "volume": 0.85,
+      "volume": 0.425,
       "jitter": 0.04,
       "maxVoices": 2,
       "synth": {
@@ -535,7 +535,7 @@
     },
     "B02-reload": {
       "files": ["B02-reload-01.mp3"],
-      "volume": 0.85,
+      "volume": 0.425,
       "jitter": 0.04,
       "maxVoices": 2,
       "synth": {
@@ -594,7 +594,7 @@
     },
     "B03-latch": {
       "files": [],
-      "volume": 0.85,
+      "volume": 0.425,
       "jitter": 0.05,
       "maxVoices": 2,
       "synth": {
@@ -621,7 +621,7 @@
     },
     "B03-break-open": {
       "files": ["B03-break-open-01.mp3"],
-      "volume": 0.8,
+      "volume": 0.4,
       "jitter": 0.05,
       "maxVoices": 2,
       "synth": {
@@ -648,7 +648,7 @@
     },
     "B03-eject": {
       "files": ["B03-eject-01.mp3"],
-      "volume": 0.85,
+      "volume": 0.425,
       "jitter": 0.06,
       "maxVoices": 2,
       "synth": {
@@ -682,7 +682,7 @@
     },
     "B03-shell-drop": {
       "files": [],
-      "volume": 0.7,
+      "volume": 0.35,
       "jitter": 0.08,
       "maxVoices": 2,
       "synth": {
@@ -709,7 +709,7 @@
     },
     "B03-load": {
       "files": ["B03-load-01.mp3", "B03-load-02.mp3"],
-      "volume": 0.8,
+      "volume": 0.4,
       "jitter": 0.05,
       "maxVoices": 2,
       "synth": {
@@ -733,7 +733,7 @@
     },
     "B03-close": {
       "files": ["B03-close-01.mp3"],
-      "volume": 0.95,
+      "volume": 0.475,
       "jitter": 0.05,
       "maxVoices": 2,
       "synth": {
@@ -825,7 +825,7 @@
     },
     "B04-mag-out": {
       "files": [],
-      "volume": 0.8,
+      "volume": 0.4,
       "jitter": 0.04,
       "maxVoices": 2,
       "synth": {
@@ -852,7 +852,7 @@
     },
     "B04-mag-in": {
       "files": ["B04-mag-in-01.mp3"],
-      "volume": 0.85,
+      "volume": 0.425,
       "jitter": 0.04,
       "maxVoices": 2,
       "synth": {
@@ -966,7 +966,7 @@
     "B05-bolt": {
       "_note": "GAME-09e (Paul): the bolt worked between shots (the card's id; SOUNDS.md 2.6 splits it into bolt-back and bolt-fwd for the recording pass).",
       "files": ["B05-bolt-01.mp3", "B05-bolt-02.mp3"],
-      "volume": 0.7,
+      "volume": 0.35,
       "jitter": 0.05,
       "maxVoices": 2,
       "synth": {
@@ -994,7 +994,7 @@
     "B05-reload": {
       "_note": "GAME-09e (Paul): the thin box magazine out and in, used by the B05 reload cues (SOUNDS.md 2.6 splits it into mag-out and mag-in).",
       "files": ["B05-reload-01.mp3"],
-      "volume": 0.8,
+      "volume": 0.4,
       "jitter": 0.05,
       "maxVoices": 2,
       "synth": {
@@ -1302,7 +1302,7 @@
     },
     "FX-step-medium": {
       "files": ["FX-step-medium-01.mp3", "FX-step-medium-02.mp3", "FX-step-medium-03.mp3", "FX-step-medium-04.mp3", "FX-step-medium-05.mp3", "FX-step-medium-06.mp3", "FX-step-medium-07.mp3", "FX-step-medium-08.mp3"],
-      "volume": 0.7,
+      "volume": 0.3,
       "jitter": 0.12,
       "maxVoices": 4,
       "synth": {
@@ -1791,7 +1791,7 @@
     },
     "PL-step-hard": {
       "files": ["PL-step-hard-01.mp3", "PL-step-hard-02.mp3", "PL-step-hard-03.mp3", "PL-step-hard-04.mp3", "PL-step-hard-05.mp3", "PL-step-hard-06.mp3", "PL-step-hard-07.mp3"],
-      "volume": 0.14,
+      "volume": 0.04,
       "jitter": 0.1,
       "maxVoices": 3,
       "synth": {
@@ -3997,7 +3997,7 @@
     "B07-pump": {
       "_note": "GAME-09f (Paul): the pump back and forward: a plastic clack.",
       "files": [],
-      "volume": 0.7,
+      "volume": 0.35,
       "jitter": 0.1,
       "maxVoices": 3,
       "synth": {
@@ -4025,7 +4025,7 @@
     "B07-reload": {
       "_note": "GAME-09f (Paul): a launcher round pushed into the drum: a soft thud.",
       "files": ["B07-reload-01.mp3"],
-      "volume": 0.75,
+      "volume": 0.375,
       "jitter": 0.1,
       "maxVoices": 3,
       "synth": {
