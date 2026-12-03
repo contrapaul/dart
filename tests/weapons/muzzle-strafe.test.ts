@@ -15,11 +15,21 @@ import { Loadout, type LoadoutViewmodel } from "../../src/weapons/loadout";
 //
 // This runs the page's step order (src/game/game.ts fixedStep) on a player
 // strafing right at full speed: the aim read, the fire, the dart step, then
-// the drawn frame at alpha 1 (the deterministic frame a check renders).
+// the drawn frame. The loop draws the leftover of the fixed clock, which at
+// 60 Hz is about 0: the near side of the step's interpolation.
 
 const DT = 1 / 60;
+/** What the loop hands render as alpha after a whole step at 60 Hz. */
+const ALPHA = 0;
 /** The card's 3 cm: the start point against the drawn muzzle. */
 const START_CM = 0.03;
+/** Sideways drift allowed over the dart's first 0.15 s. A dart's drag bleeds
+ *  the motion it began with (0.4 a second on a standard dart), so it falls
+ *  back off the muzzle by a few cm; without the player's share of its
+ *  velocity it is a metre and a half back. */
+const DRIFT_M = 0.1;
+/** 0.15 s of flight. */
+const DRIFT_STEPS = 9;
 const AIM_RANGE = 50; // updateAim's open-view distance (src/weapons/aim.ts)
 
 beforeAll(async () => {
@@ -78,9 +88,11 @@ class Rig {
     // The step's aim, from the player's own pose (the page's call).
     Loadout.aim(
       this.camera, this.world, this.player.collider,
-      { eye: this.player.eye(1, this.eye), yaw: this.player.yaw, pitch: this.player.pitch },
+      { eye: this.player.eye(0, this.eye), yaw: this.player.yaw, pitch: this.player.pitch },
       this.vm, 0, this.muzzle, this.dir,
     );
+    // R4-03: the muzzle moves with the player, so its darts do too.
+    this.darts.carry.copy(this.player.vel);
     if (fire) {
       this.darts.fire(this.muzzle, this.dir, "standard");
       this.fired = this.muzzle.clone();
@@ -88,13 +100,13 @@ class Rig {
     this.darts.update(DT);
     this.world.step();
     this.draw();
-    this.darts.syncRender(1);
+    this.darts.syncRender(ALPHA);
   }
 
-  /** The drawn frame: renderFrame's camera at the step's pose, then the
+  /** The drawn frame: renderFrame's camera at the drawn pose, then the
    *  muzzle as the viewmodel draws it, and the aim point down the view. */
   private draw(): void {
-    this.player.eye(1, this.eye);
+    this.player.eye(ALPHA, this.eye);
     this.camera.position.copy(this.eye);
     this.camera.rotation.set(this.player.pitch, this.player.yaw, 0);
     this.camera.updateMatrixWorld();
@@ -138,6 +150,24 @@ describe("R4-03: darts leave the muzzle while strafing", () => {
     rig.frame(true);
     expect(rig.fired).not.toBeNull();
     expect(rig.fired!.distanceTo(rig.drawnMuzzle)).toBeLessThan(START_CM);
+  });
+
+  it("2. over the first 0.15 s the dart stays on the muzzle and aim line", () => {
+    const rig = new Rig();
+    for (let i = 0; i < 40; i++) rig.frame(false);
+    rig.frame(true);
+    const before = rig.player.eye(1, new THREE.Vector3()).x;
+    const at = new THREE.Vector3();
+    let worst = 0;
+    for (let i = 0; i < DRIFT_STEPS; i++) {
+      rig.frame(false);
+      rig.dartDrawn(at);
+      worst = Math.max(worst, rig.sideways(at));
+    }
+    // The player really did strafe (a dart with no share of the player's
+    // velocity would be this far behind it: speed times the time).
+    expect(Math.abs(rig.player.eye(1, at).x - before)).toBeGreaterThan(1.5);
+    expect(worst).toBeLessThan(DRIFT_M);
   });
 
 });

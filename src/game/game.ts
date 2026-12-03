@@ -804,12 +804,18 @@ export async function createGame<T extends BuiltGame>(hooks: GameHooks<T>): Prom
       // says when the blaster may not fire (the disc is up, or out in the
       // world). A running charge drives the player in here instead (the
       // step above skipped it).
-      // R4-03: the aim from the player's own pose for this step, not from
-      // the drawn camera (which is a render frame behind, so a muzzle read
-      // through it fired a step to the left while strafing right).
+      // R4-03: the muzzle moves with the player, so a dart that leaves it
+      // takes a share of the player's own velocity (data/darts.json
+      // playerCarry), or it falls behind the muzzle sideways while strafing.
+      darts.carry.copy(player.vel);
+      // R4-03: the aim from the player's own pose, not from the drawn
+      // camera, which is a render frame behind (a muzzle read through it
+      // fired a step to the left while strafing right). eye(0) is the pose
+      // the renderer interpolates from, so the dart's own first step lands
+      // it on the muzzle the frame draws (see Loadout.aim).
       Loadout.aim(
         camera, world, player.collider,
-        { eye: player.eye(1, eye), yaw: player.yaw, pitch: player.pitch + viewClimb() },
+        { eye: player.eye(0, eye), yaw: player.yaw, pitch: player.pitch + viewClimb() },
         loadout.activeViewmodel, 0, _muzzle, _aimDir,
       );
       // ARM-01: only a one-handed blaster leaves a hand for the shield.
@@ -1148,7 +1154,7 @@ export async function createGame<T extends BuiltGame>(hooks: GameHooks<T>): Prom
       fire: () => {
         Loadout.aim(
           camera, world, player.collider,
-          { eye: player.eye(1, eye), yaw: player.yaw, pitch: player.pitch + viewClimb() },
+          { eye: player.eye(0, eye), yaw: player.yaw, pitch: player.pitch + viewClimb() },
           loadout.activeViewmodel, 0, _muzzle, _aimDir,
         );
         loadout.update(STEP, { fireHeld: false, firePressed: true, reloadPressed: false }, _aimDir);
@@ -1168,7 +1174,7 @@ export async function createGame<T extends BuiltGame>(hooks: GameHooks<T>): Prom
           fixedStep(STEP);
         Loadout.aim(
           camera, world, player.collider,
-          { eye: player.eye(1, eye), yaw: player.yaw, pitch: player.pitch + viewClimb() },
+          { eye: player.eye(0, eye), yaw: player.yaw, pitch: player.pitch + viewClimb() },
           loadout.activeViewmodel, 0, _muzzle, _aimDir,
         );
         // One fire press, one step: the shield turns it into the throw.
