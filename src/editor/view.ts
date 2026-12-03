@@ -12,6 +12,7 @@ import { EditorCamera, openCameraSpot } from "./camera";
 import { faceCentre, type Resizable } from "./resize";
 import { EXIT_ID, START_ID, markerFor, type Marker } from "./markers";
 import { buildLights, sceneLights, type BuiltLights } from "../level/lights";
+import { buildGlows, type BuiltGlows } from "../level/glow";
 import { applyLookEnvironment, applyLookToRenderer, resolveLook } from "../render/look";
 import { isUpright, yawOf } from "./group-transform";
 import { markerMode } from "./marker-mode";
@@ -127,13 +128,20 @@ function primMaterial(prim: Prim): THREE.Material {
   }
   const spec = prim.surface ? SURFACES[prim.surface] : undefined;
   const map = spec && prim.surface !== "plain" ? surfaceTexture(prim.surface!) : null;
-  return new THREE.MeshStandardMaterial({
+  const m = new THREE.MeshStandardMaterial({
     color: prim.colour,
     roughness: 0.85,
     transparent: hidden,
     opacity: hidden ? 0.3 : 1,
     ...(map ? { map } : {}),
   });
+  // R4-24: a glowing shape wears its colour as emissive, like the game's.
+  const glow = prim.glow ?? 0;
+  if (glow > 0) {
+    m.emissive = new THREE.Color(prim.colour);
+    m.emissiveIntensity = glow;
+  }
+  return m;
 }
 
 /** ED-36: the geometry for a prim, with world-scaled UVs at the surface's
@@ -206,6 +214,8 @@ export class EditorView {
   /** ED-32: the real lights the level has, rebuilt with the markers. The
    *  editor has no shadows, so the preset passed is the low one. */
   private realLights: BuiltLights | null = null;
+  /** R4-24: the real lights of the level's glowing prims, rebuilt with the lights. */
+  private glowLights: BuiltGlows | null = null;
 
   constructor(canvas: HTMLCanvasElement) {
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
@@ -387,11 +397,13 @@ export class EditorView {
       sun.position.set(6, 12, 4);
     }
     this.realLights?.dispose();
+    this.glowLights?.dispose();
     const preset = {
       pixelRatioMax: 1, antialias: false, shadows: false,
       shadowMapMax: 512, debrisMax: 60, breakoffMaxPieces: 8,
     };
     this.realLights = buildLights(this.scene, level, preset);
+    this.glowLights = buildGlows(this.scene, level, preset);
     this.reapplySection();
     // R3-06: tone mapping, exposure and the sky as an environment map, the
     // same look the game plays. The editor keeps skyLight on, so Paul can
@@ -493,6 +505,12 @@ export class EditorView {
     for (const prim of level.prims ?? []) {
       this.addPrim(prim);
     }
+    // R4-24: the glowing prims may have changed shape or visibility.
+    this.glowLights?.dispose();
+    this.glowLights = buildGlows(this.scene, level, {
+      pixelRatioMax: 1, antialias: false, shadows: false,
+      shadowMapMax: 512, debrisMax: 60, breakoffMaxPieces: 8,
+    });
     this.reapplySection();
   }
 
