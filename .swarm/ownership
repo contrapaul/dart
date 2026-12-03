@@ -40,3 +40,4 @@ r4-12: src/game/melee.ts, src/game/meleeView.ts, data/melee.json, tests/game/mel
 r4-10c: src/render/blast-fx.ts, src/render/blast-blobs.ts, src/render/blast-kick.ts, data/explosion.json, tests/render/blast-kick.test.ts, tests/render/blast-blobs.test.ts, tasks/R4-10c.md
 r4-25: src/editor/section.ts, tests/editor/section.test.ts, tasks/R4-25.md
 r4-23: tests/level/glow-material.test.ts, tasks/R4-23.md
+r4-11b: src/ui/wheel.ts, src/ui/wheel-view.ts, src/render/side-view.ts, tests/ui/wheel.test.ts, tests/ui/side-view.test.ts, tasks/R4-11b.md
