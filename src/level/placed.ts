@@ -41,6 +41,9 @@ export class PlacedFoamers {
   /** The ids that have been spawned since the last restart. */
   private readonly up = new Set<string>();
   private readonly feet = new THREE.Vector3();
+  /** R4-02: sight or trigger woken Foamers that could not spawn (the live
+   *  cap). Tried again, in placed order, on every removal. */
+  private readonly queue = new Map<string, { f: PlacedFoamer; state: "idle" | "alert" }>();
   /** ED-07b: a placed Foamer is on the board, with the object the system
    *  made, so the page can report its death to the trigger runner by id. */
   onSpawned: (id: string, foamer: object) => void = () => {};
@@ -60,11 +63,17 @@ export class PlacedFoamers {
     return this.placed.filter((f) => this.waiting.has(f.id)).map((f) => f.id);
   }
 
+  /** The ids in the cap queue, in placed order. */
+  get queuedIds(): string[] {
+    return [...this.queue.values()].map((q) => q.f.id);
+  }
+
   /** Spawns every placed Foamer that starts awake. Called on load and on
    *  every restart, so the waiting ones go back to waiting. */
   spawnAll(): void {
     this.waiting.clear();
     this.up.clear();
+    this.queue.clear();
     for (const f of this.placed) {
       // A trigger woken Foamer, or a hidden one, is not on the board until
       // its trigger names it (ED-07).
@@ -90,6 +99,21 @@ export class PlacedFoamers {
     return woken;
   }
 
+  /** R4-02: try the queue, in placed order, until no one spawns. The
+   *  arena calls this when a live Foamer is removed. */
+  retryQueue(): void {
+    let changed = true;
+    while (changed) {
+      changed = false;
+      for (const [id, q] of [...this.queue]) {
+        this.spawnOne(q.f, q.state);
+        if (!this.queue.has(id)) { changed = true; continue; }
+        // spawnOne put it back: the level is still full; stop trying.
+        break;
+      }
+    }
+  }
+
   private spawnOne(f: PlacedFoamer, state: "idle" | "alert") {
     // The FoamerSystem's start state is one setting for all of its spawns,
     // so a sight woken one is spawned while it reads "idle" and the arena's
@@ -100,11 +124,13 @@ export class PlacedFoamers {
     this.feet.set(f.pos[0], f.pos[1], f.pos[2]);
     const made = this.foamers.spawn(this.feet, facingOf(f.pos, f.yaw), f.foamer, f.promoted, false, f.tuning);
     this.foamers.spawnState = was;
-    // At the cap the id stays waiting, so a later trigger can still wake it.
+    // At the cap the Foamer waits in the queue, not in the waiting map's
+    // trigger set (R4-02), and a sight woken one spawns when room comes.
     if (!made) {
-      this.waiting.set(f.id, f);
+      this.queue.set(f.id, { f, state });
       return;
     }
+    this.queue.delete(f.id);
     this.up.add(f.id);
     this.onSpawned(f.id, made);
   }

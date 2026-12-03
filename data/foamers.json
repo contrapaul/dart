@@ -983,6 +983,8 @@
   "spawner": {
     "count": 1,
     "max": 12,
+    "levelMax": 40,
+    "_note": "R4-02: the most live Foamers a level may hold. The arena sets the system cap to the level's need (the placed sight-woken count, at least spawner.max, capped at levelMax).",
     "respawnDelay": 3,
     "points": [
       [

@@ -85,12 +85,15 @@ describe("PlacedFoamers", () => {
     expect(p.spawned).toBe(3);
   });
 
-  it("keeps them all waiting when the system is at its cap", () => {
+  it("queues the sight woken ones when the system is at its cap", () => {
     const { spawner } = fake();
     const full = { ...spawner, spawn: () => null };
     const p = new PlacedFoamers(placed, full);
     p.spawnAll();
     expect(p.spawned).toBe(0);
-    expect(p.waitingIds).toEqual(["a", "b", "c", "d"]);
+    // The sight woken ones wait in the cap queue; only the trigger and
+    // hidden ones sit in waiting.
+    expect(p.queuedIds).toEqual(["a", "b"]);
+    expect(p.waitingIds).toEqual(["c", "d"]);
   });
 });
