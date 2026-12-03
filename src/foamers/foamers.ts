@@ -3231,6 +3231,18 @@ export class FoamerSystem {
       this.goDown(f);
       return;
     }
+    // R4-06: a type whose own legsLostToDown says so goes down at once when
+    // that many legs are gone, the same way it goes down when its health
+    // runs out. Checked here so every cause that takes a leg off counts.
+    // Types without the field keep today's rules.
+    if (part.spec.kind === "leg" && !f.prone) {
+      const lost = f.startLegs().length - f.legs().length;
+      const limit = (f.spec as { legsLostToDown?: number }).legsLostToDown;
+      if (limit !== undefined && lost >= limit) {
+        this.goDown(f);
+        return;
+      }
+    }
     // GAME-11: down to too few legs, a living Foamer falls over instead of
     // staggering. It does not fall twice, and a downed one is not here.
     if (part.spec.kind === "leg" && !f.prone &&
