@@ -3234,8 +3234,9 @@ export class FoamerSystem {
     // R4-06: a type whose own legsLostToDown says so goes down at once when
     // that many legs are gone, the same way it goes down when its health
     // runs out. Checked here so every cause that takes a leg off counts.
-    // Types without the field keep today's rules.
-    if (part.spec.kind === "leg" && !f.prone) {
+    // Types without the field keep today's rules. A prone one counts too
+    // (review at merge: one already on the ground crawled on).
+    if (part.spec.kind === "leg") {
       const lost = f.startLegs().length - f.legs().length;
       const limit = (f.spec as { legsLostToDown?: number }).legsLostToDown;
       if (limit !== undefined && lost >= limit) {

@@ -98,6 +98,20 @@ describe("R4-06: legs lost to down", () => {
     expect(f.legs().length, "two legs gone").toBe(2);
   });
 
+  // Review at merge: a Foamer already on the ground (prone, from an earlier
+  // leg or a fall) is still done when the second leg goes.
+  it("2b. a prone F09 that loses its second leg goes down too", async () => {
+    const r = rig();
+    const f = await make(r, "F09");
+    breakLeg(f, "legFL");
+    tick(r, PLAYER);
+    f.prone = true;
+    breakLeg(f, "legFR");
+    tick(r, PLAYER);
+    expect(f.state, "down").toBe("down");
+    expect(r.foamers.downed.length, "counted once").toBe(1);
+  });
+
   it("3. a type without the field keeps walking on fewer legs", async () => {
     const r = rig();
     const f = await make(r, "F01");
