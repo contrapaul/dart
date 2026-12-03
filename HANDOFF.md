@@ -94,6 +94,78 @@ pushed, waiting on review; the suite there is 1344 tests, 2 skipped.
 
 ## Log
 
+### 2026-12-03: round 4, Paul's fifteen items (Claude Opus 5.5 lead; Inkling-2-Mini on the Spark and both V100s; one DeepSeek V4.1 Flash session)
+
+Asked (Paul): docs/plan/WISHLIST-R4.md lists all fifteen. Plans:
+`docs/plan/PLAN-R4-GPU0-combat.md` (items 10 to 12, GPU0) and
+`docs/plan/PLAN-R4-GPU1-world.md` (13 to 15, GPU1). Cards: `tasks/R4-*.md`,
+each with its Result. Reviews: `docs/reviews/REVIEW-R4-GPU1-combat.md`
+(GPU1) and `docs/reviews/REVIEW-R4-GPU0-editor.md` (GPU0).
+
+Built, item by item:
+1. Tuning resets (R4-01): every tuning row has its reset in a fixed
+   column, greyed until the value changes (Foamer and blaster tuning).
+2. Hidden while editing (R4-05): a hide set the redraw keeps, not
+   clickable, an eye on every outliner row.
+3. Foamer cap (R4-02): every placed Foamer spawns. The live cap is the
+   placed count plus `spawner.max` for waves, at most `spawner.levelMax`
+   (40); any past it queue and spawn as live ones go. The lead changed the
+   builder's max(placed, 12) so waves keep room.
+4. Footsteps (lead): player 0.14 to 0.04, Foamer 0.7 to 0.3.
+5. Muzzle while strafing (R4-03, DeepSeek): both causes. The fixed step
+   aimed through the drawn camera (a step behind), and darts took none of
+   the player's velocity. Start against the muzzle 0.175 m to 0; drift over
+   0.15 s 1.75 m to 0.05 m. `data/darts.json` playerCarry 1: a strafing
+   player leads a distant target (about 2.7 m at 10 m); Paul tunes.
+6. Lights (R4-04): a spot light turns by the rings; both kinds scale their
+   range by the handles (within `lights.minRange`, `maxRange`); the
+   selected light shows its range.
+7. F09 (R4-06): `legsLostToDown` per type, F09 2. The lead removed a
+   guard that let a prone F09 crawl on after its second leg.
+8. Crosshair (lead): the lock ring sat 2 px right and down of the dot;
+   both are centred by a transform (checked in the browser).
+9. Reload, rack and pump sounds (lead): every one at half volume.
+10. B07 (R4-10a, 10b, 10c): speed 26, gravityScale 0.55 (about 125 m at
+    45 degrees, was 33 m); the round is removed at its blast, so no ball is
+    left. The explosion was done again: a sharp flash, a flat ring, foam
+    blobs, a pooled light kiss (2, no shadows, always on at zero when idle,
+    the lead's fix against a shader recompile), a deeper FX-explode, more
+    chunks, and a view kick scaled by distance and profile and switched off
+    by Reduce screen shake (that setting was read by nothing until now).
+11. Hold Q (R4-11a, 11b): time runs at 0.25 (sim, audio rate, and the
+    melee, vacuum and health timers since the review); a radial wheel shows
+    each owned blaster's side view (rendered at load, one small offscreen
+    renderer) and rounds, and every owned hand weapon on an inner ring.
+    Release picks. Dash moved from Q to C (Paul to confirm).
+12. Sword and two-handed weapon (R4-12): per-weapon numbers in
+    `data/melee.json`, M02 two-handed (slow, wide, staggers), code-built
+    placeholder looks (`[Paul]`), both in the start loadout and the melee
+    pickup, and the wheel picks between them.
+13. Impact cubes (R4-20, 21, 22): the debris ring takes a raw colour, the
+    terrain gives its colour at a point, and R4-22 wires the hits (see its
+    card). Impact cubes make no landing sound (lead).
+14. Glowing shapes (R4-23, 24): `glow` (emissive, free) and `glowLight`
+    (a real point light, at most 6 a level, no shadows), in the game and
+    the Map Builder, with inspector fields. A hidden glowing shape's light
+    starts dark and lights when a trigger shows it (lead fix).
+15. Section view (R4-25): X or the control at the view's bottom right
+    clips everything above a height (any height, below 0 too, starting at
+    2 m); picking and markers follow it.
+
+GPU1's review found seven things in the combat work; all are fixed
+(`6e16eb5`): the blast profile lost by the barrel wrapper, a start that
+named two hand weapons owning one, killed triggers on placed Foamers dead
+after a restart, the wheel's digit pick and a pause leaving time slow, the
+timers above, and a stale comment.
+
+Checks: `.swarm/preflight.sh` green after every merge (1900 tests, 2
+skipped at this entry). Seen in the browser pane: the crosshair centring,
+the tuning resets, the section view, glowing shapes and their light in the
+Map Builder. Not seen: anything in play with a real mouse (the pane takes
+no pointer lock): the wheel, slow time, B07, the new blast, the melee
+weapons, impact cubes, the muzzle while strafing, the cap with 30 placed
+Foamers and its frame rate.
+
 ### 2026-12-03: Paul's first sound recordings in the game (Claude Opus 5.5)
 
 Asked (Paul): review the 85 recordings dropped in `src/audio/`, rename and
