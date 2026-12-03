@@ -10,7 +10,11 @@
     "flash": { "durationSeconds": 0.1, "scaleStart": 0.35, "scaleEnd": 1.15, "opacityStart": 1.0, "color": "#ffd23f" },
     "ring": { "durationSeconds": 0.5, "scaleStart": 0.5, "scaleEnd": 1.6, "opacityStart": 0.85, "color": "#fff6e8" },
     "kickDeg": 2.5,
-    "kickTime": 0.25
+    "kickTime": 0.25,
+    "kickRangeMetres": 12,
+    "maxLights": 2,
+    "lights": { "color": "#ffe9b0", "intensity": 6, "range": 7 },
+    "blobs": { "count": 5, "durationSeconds": 0.6, "speed": 3.2, "sizeStart": 0.12, "sizePeak": 0.42, "color": "#fff6e8", "accentColor": "#ffd23f", "accentCount": 1 }
   },
   "profiles": {
     "dart": {
@@ -28,7 +32,8 @@
       "knockDecay": 6,
       "liftSpeed": 1.2,
       "soundVolume": 1.0,
-      "soundRate": 1.0
+      "soundRate": 1.0,
+      "kickScale": 0.3
     },
     "launcher": {
       "_note": "GAME-09f: B07 Collateral's launcher round: a bigger blast than the dart's that pushes every Foamer in range away from it.",
@@ -45,7 +50,8 @@
       "knockDecay": 5,
       "liftSpeed": 2,
       "soundVolume": 1.15,
-      "soundRate": 0.9
+      "soundRate": 0.9,
+      "kickScale": 1.0
     },
     "cluster": {
       "_note": "GAME-09f mod 2: one of the four small blasts a clustered round throws around its first blast.",
@@ -62,7 +68,8 @@
       "knockDecay": 6,
       "liftSpeed": 0.8,
       "soundVolume": 1.0,
-      "soundRate": 1.0
+      "soundRate": 1.0,
+      "kickScale": 0.3
     },
     "barrel": {
       "_note": "ENV-05 (E15): the leaking foam barrel going off. Bigger than the launcher's round in every way, because the card asks that a barrel is a blast a player reads as worth setting off from a safe distance. Same shape as every other profile: one blast, falling linearly to its edge. Start values for Paul to tune on the range.",
@@ -79,7 +86,8 @@
       "knockDecay": 5,
       "liftSpeed": 2,
       "soundVolume": 1.0,
-      "soundRate": 1.0
+      "soundRate": 1.0,
+      "kickScale": 1.0
     }
   }
 }
