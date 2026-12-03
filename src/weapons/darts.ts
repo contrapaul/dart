@@ -520,6 +520,10 @@ export class DartSystem {
           return;
         }
         this.onExplosiveHit(dartHit);
+        // The round's own blast consumed it: nothing is left flying,
+        // resting or stuck.
+        this.killSlot(s);
+        return;
       }
       // Push dynamic bodies along the flight direction at the impact point.
       // The push never changes a body's speed by more than maxPushSpeed: a

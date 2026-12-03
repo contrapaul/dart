@@ -61,11 +61,13 @@ const TAP: BlasterControls = { fireHeld: true, firePressed: true, reloadPressed:
 const NO_FIRE: BlasterControls = { fireHeld: false, firePressed: false, reloadPressed: false };
 
 describe("GAME-09f: the launcher dart", () => {
-  it("1. reads its own type: slow and a heavy arc", () => {
+  it("1. reads its own type: 26 m/s, 0.55 gravity, 0.12 drag", () => {
     const t = dartTuning.types.launcher;
     expect(t).toBeTruthy();
-    expect(t.speed).toBeLessThan(dartTuning.types.mega.speed); // 18 < 33
-    expect(t.gravityScale).toBeGreaterThan(dartTuning.types.mega.gravityScale);
+    expect(t.speed).toBe(26);
+    expect(t.gravityScale).toBe(0.55);
+    expect(t.drag).toBe(0.12);
+    expect(t.speed).toBeGreaterThan(18); // the old slow launcher round
   });
 
   it("2. falls more than a mega dart over the same distance", () => {
@@ -411,6 +413,20 @@ describe("GAME-09f mod 1: remote detonate", () => {
     // And the press still takes them all.
     expect(r.darts.detonateLive()).toBe(3);
     expect(r.boom.length).toBe(4);
+  });
+});
+
+describe("GAME-09f: the round leaves the map", () => {
+  it("16. a round that blasts on its hit is gone: no flying, stuck or resting slot left", () => {
+    const r = liveRig();
+    const blaster = new Blaster(resolveSpec("B07", []), r.darts as DartFiring, (i) => MUZ[i], lcg(17));
+    blaster.update(DT, TAP, new THREE.Vector3(0, -0.35, -1).normalize());
+    for (let i = 0; i < 180; i++) { r.darts.update(DT); r.world.step(); }
+    expect(r.boom.length).toBe(1); // it blasted on the floor
+    const st = r.darts.stats();
+    expect(st.flying).toBe(0);
+    expect(st.stuck).toBe(0);
+    expect(st.resting).toBe(0);
   });
 });
 

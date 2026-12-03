@@ -58,10 +58,10 @@
       "pierce": 0
     },
     "launcher": {
-      "_note": "GAME-09f: B07's launcher round (D14, Paul: five ammo types: a mega dart with a foam warhead). Slow (18 m/s) with much more drop than a mega dart, so it comes in on a high arc; big and heavy, so a lot of impulse. It explodes at its first hit, every shot (the blaster tags every shot). Start values for Paul to tune on the range.",
-      "speed": 18,
-      "gravityScale": 1.0,
-      "drag": 0.15,
+      "_note": "GAME-09f: B07's launcher round (D14, Paul: five ammo types: a mega dart with a foam warhead). Faster (26 m/s) with a little more drop than a mega dart; it comes in flat enough to reach further; big and heavy, so a lot of impulse. It explodes at its first hit, every shot (the blaster tags every shot). Start values for Paul to tune on the range.",
+      "speed": 26,
+      "gravityScale": 0.55,
+      "drag": 0.12,
       "length": 0.24,
       "radius": 0.036,
       "shape": "ball",
