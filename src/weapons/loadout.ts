@@ -9,6 +9,18 @@ import type { DartTypeName } from "./dart-model";
 import { Viewmodel } from "./viewmodel";
 import blastersJson from "../../data/blasters.json";
 
+// The wheel's read path: what the wheel shows, read per open. The page owns
+// the melee ring; this file owns only the blasters.
+export interface WheelRead {
+  id: string;
+  name: string;
+  dartType: string;
+  mag: number;
+  reserve: number;
+  magSize: number;
+  reserveMax: number;
+}
+
 // The blaster ids in the order they appear in data/blasters.json. The
 // switch time and each blaster's mod entry live in the same file; the
 // page and the range panel read them from here rather than parsing the
@@ -296,6 +308,34 @@ export class Loadout {
 
   /** The id of the active blaster. */
   activeId(): string { return this.ids[this.idx]; }
+
+  /** The wheel's read path: one owned blaster's live state. Undefined for
+   *  an index the player does not own. */
+  wheelNode(i: number): WheelRead | undefined {
+    if (i < 0 || i >= this.ids.length) return undefined;
+    if (!this.owned.has(this.ids[i])) return undefined;
+    const b = this.blasters[i];
+    return {
+      id: this.ids[i],
+      name: b.spec.name,
+      dartType: b.dartType,
+      mag: b.mag,
+      reserve: b.reserve,
+      magSize: b.spec.magSize,
+      reserveMax: b.spec.reserveMax,
+    };
+  }
+
+  /** The wheel's read path over every owned blaster, in data order, as
+   *  (loadoutIndex, node) pairs. */
+  wheelNodes(): { index: number; node: WheelRead }[] {
+    const out: { index: number; node: WheelRead }[] = [];
+    for (let i = 0; i < this.ids.length; i++) {
+      const node = this.wheelNode(i);
+      if (node) out.push({ index: i, node });
+    }
+    return out;
+  }
 
   /** Advance one step: the active blaster, or the running switch (the
    *  viewmodel swap happens at the halfway point). No shot fires while a

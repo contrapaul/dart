@@ -634,3 +634,89 @@ body {
   opacity: 1;
   transition: opacity 140ms ease-out;
 }
+
+/* R4-11b: the radial weapon wheel. The overlay never intercepts input
+   (pointer-events off): the player aims by moving the stick or the mouse,
+   and releases to select. Tokens come from the shared :root. */
+.wheel {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 40;
+}
+.wheel[hidden] {
+  display: none;
+}
+.wheel-hub {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 8px;
+  height: 8px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: var(--cream);
+  box-shadow: 0 0 10px 2px rgb(255 246 232 / 55%);
+}
+.wheel-node {
+  position: absolute;
+  width: 96px;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 6px;
+  border-radius: 10px;
+  background: rgb(20 12 40 / 72%);
+  border: 2px solid rgb(255 246 232 / 28%);
+  transition: transform 90ms ease, border-color 90ms ease, background 90ms ease;
+  text-align: center;
+}
+.wheel-node--melee {
+  width: 70px;
+  padding: 4px;
+}
+.wheel-node.is-hot {
+  transform: translate(-50%, -50%) scale(1.16);
+  border-color: var(--yellow);
+  background: rgb(58 34 12 / 84%);
+  box-shadow: 0 0 18px 3px rgb(255 210 63 / 45%);
+}
+.wheel-image {
+  width: 100%;
+  height: 64px;
+  object-fit: contain;
+  background: transparent;
+}
+.wheel-node--melee .wheel-image {
+  height: 44px;
+}
+.wheel-name {
+  font-family: var(--font-display);
+  font-size: 13px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--cream);
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.wheel-rounds {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--yellow);
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+.wheel-active {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--night);
+  background: var(--lime);
+  border-radius: 4px;
+  padding: 1px 5px;
+}

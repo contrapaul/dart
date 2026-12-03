@@ -40,6 +40,9 @@ import meleeData from "../../data/melee.json";
 import { makeLevelAI, type LevelAI } from "../ai/level";
 import type { NavBounds } from "../ai/nav-grid";
 import { Hud } from "../ui/hud";
+import { WheelView, type WheelViewInput } from "../ui/wheel-view";
+import { sideView } from "../render/side-view";
+import { buildSword } from "./meleeView";
 import type { VoxelVolume } from "../voxel/chunk";
 import { DebrisSystem } from "../voxel/debris";
 import { MesherPool } from "../voxel/mesher-pool";
@@ -517,6 +520,60 @@ export async function createGame<T extends BuiltGame>(hooks: GameHooks<T>): Prom
   // here, and reads the fraction back (the audio engine multiplies by it).
   const wheel = new WheelTime(inputJson.slowTime.fraction);
 
+  // R4-11b: the radial weapon wheel. The DOM overlay lives in the page
+  // (#wheel in arena.html); the wheel module owns the show/hide and the
+  // node build, side-view.ts renders the side images, wheel-view.ts maps
+  // the decisions to pixels. The overlay never blocks input.
+  const wheelEl = document.getElementById("wheel");
+  const wheelView = wheelEl ? new WheelView(wheelEl) : null;
+  let wheelOpen = false;
+  let wheelPointer = { x: 0, y: 0 };
+  // The sword model is built once and reused (the pickup and the wheel
+  // both show the same code-built sword).
+  let swordModel: ReturnType<typeof buildSword> | null = null;
+  function meleeModel(id: string): ReturnType<typeof buildSword> | null {
+    if (id !== "M01") return null; // only the sword is code-built today
+    if (!swordModel) swordModel = buildSword();
+    return swordModel;
+  }
+  function openWheel(): void {
+    if (!wheelView) return;
+    const blasterNodes: WheelViewInput[] = [];
+    for (const { index, node } of loadout.wheelNodes()) {
+      const model = loadout.viewmodels[index]?.model ?? null;
+      blasterNodes.push({
+        id: node.id,
+        label: node.name,
+        mag: node.mag,
+        reserve: node.reserve,
+        magSize: node.magSize,
+        type: node.dartType,
+        image: model ? sideView(`blaster:${node.id}`, model) : null,
+        active: index === loadout.activeIndex,
+      });
+    }
+    const meleeNodes: WheelViewInput[] = [];
+    if (melee.armed) {
+      const id = melee.weaponId;
+      const name = (meleeData.weapons as Record<string, { name?: string }>)[id]?.name ?? id;
+      const model = meleeModel(id);
+      meleeNodes.push({
+        id,
+        label: name,
+        mag: 0,
+        reserve: 0,
+        magSize: 0,
+        type: id,
+        image: model ? sideView(`melee:${id}`, model) : null,
+        active: true,
+        melee: true,
+      });
+    }
+    wheelPointer = { x: 0, y: 0 };
+    wheelView.show(blasterNodes, meleeNodes);
+    wheelOpen = true;
+  }
+
   /** GAME-04c: the foam saw's grind loop, while a thrown disc grinds. */
   let sawLoop: LoopHandle | null = null;
 
@@ -705,6 +762,25 @@ export async function createGame<T extends BuiltGame>(hooks: GameHooks<T>): Prom
       // R4-11a: the wheel's slow-time, the slower of the parry hit-stop and the
       // wheel. The parry hit-stop still counts down on the true dt.
       wheel.update(input.isDown("time"));
+      if (wheel.takeRelease()) {
+        if (wheelOpen) {
+          const sel = wheelView?.selectedId() ?? null;
+          wheelView?.hide();
+          wheelOpen = false;
+          if (sel && sel.ring === "blasters") {
+            const entry = loadout.wheelNodes().find((e) => e.node.id === sel.id);
+            if (entry) loadout.select(entry.index);
+          } else if (sel && sel.ring === "melee") {
+            // The melee swap: melee.ts has no setWeapon yet (R4-12b's
+            // territory, see docs/requests/r4-11b.md); an optional hook
+            // calls it the moment it exists.
+            const hook = melee as unknown as { setWeapon?: (id: string) => void };
+            hook.setWeapon?.(sel.id);
+          }
+        }
+      } else if (wheel.held && !wheelOpen) {
+        openWheel();
+      }
       const sup = wheel.held;
       if (sup) {
         // The wheel holds the player to movement: the same keys the finisher
@@ -807,10 +883,16 @@ export async function createGame<T extends BuiltGame>(hooks: GameHooks<T>): Prom
       // the loadout's fixed step, then the darts.
       for (let i = 0; i < loadout.ids.length; i++) {
         const key = ["weapon1", "weapon2", "weapon3", "weapon4", "weapon5", "weapon6", "weapon7", "weapon8"][i];
-        if (input.wasPressed(key as "weapon1")) loadout.select(i);
+        if (input.wasPressed(key as "weapon1")) {
+          if (wheelOpen) {
+            wheelView?.hide();
+            wheelOpen = false;
+          }
+          loadout.select(i);
+        }
       }
-      if (input.wasPressed("weaponNext")) loadout.next();
-      if (input.wasPressed("weaponPrev")) loadout.prev();
+      if (!wheel.held && input.wasPressed("weaponNext")) loadout.next();
+      if (!wheel.held && input.wasPressed("weaponPrev")) loadout.prev();
       // GAME-06: the melee's timers (the swing, the bash's cooldown, the
       // parry and timer refills) with the shield's own read handed over.
       const me = melee.update(dt, shield);
@@ -1070,9 +1152,23 @@ export async function createGame<T extends BuiltGame>(hooks: GameHooks<T>): Prom
         camera.fov = fov;
         camera.updateProjectionMatrix();
       }
-      const look = input.takeLook(dt);
-      player.yaw -= look.yaw;
-      player.pitch = THREE.MathUtils.clamp(player.pitch + look.pitch, -1.5, 1.5);
+      if (wheel.held && wheelView) {
+        // R4-11b: the camera does not turn while the wheel is open: the
+        // mouse aims the wheel instead (the pad aims with the stick).
+        const d = input.takeWheelDelta();
+        wheelPointer.x += d.x;
+        wheelPointer.y += d.y;
+        const stick = input.wheelPadStick();
+        if (Math.hypot(stick.x, stick.y) > 0.15) {
+          wheelPointer.x = stick.x * 140;
+          wheelPointer.y = stick.y * 140;
+        }
+        wheelView.setPointer(wheelPointer.x, wheelPointer.y);
+      } else {
+        const look = input.takeLook(dt);
+        player.yaw -= look.yaw;
+        player.pitch = THREE.MathUtils.clamp(player.pitch + look.pitch, -1.5, 1.5);
+      }
     },
     update(dt) {
       // Gamepad start toggles pause; with a mouse, Esc releases the lock.

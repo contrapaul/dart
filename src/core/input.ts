@@ -257,6 +257,20 @@ export class Input {
     return len > 1 ? { x: x / len, y: y / len } : { x, y };
   }
 
+  /** The mouse deltas since the last call, for the wheel's aim. Mirrors
+   *  takeLook without the look: the wheel consumes these so the camera
+   *  does not move while it is open. */
+  takeWheelDelta() {
+    const x = this.mouseX, y = this.mouseY;
+    this.mouseX = 0;
+    this.mouseY = 0;
+    return { x, y };
+  }
+  /** The pad's right stick axes (look twin), for the wheel's pad aim. */
+  wheelPadStick() {
+    return { x: this.padAxes[2], y: this.padAxes[3] };
+  }
+
   /** Look change in radians since the last call. Positive yaw turns right, positive pitch looks up. */
   takeLook(dt: number) {
     const [sx, sy] = deadzone(this.padAxes[2], this.padAxes[3], settings.padLookCurve);
