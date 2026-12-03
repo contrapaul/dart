@@ -810,16 +810,14 @@ export function arenaExtras(
   // load and every restart (respawnAtEntry above clears the board, so the
   // spawn goes in again beside the pickups).
   const placed = new PlacedFoamers(LEVEL.foamers ?? [], foamers);
-  // R4-02: the live cap is the level's need: at least the data's max, and
-  // at most levelMax, counting the placable sight-woken ones (waiting ones
-  // are not live yet). A Foamer living past it queues and spawns as room
-  // comes.
-  const sightPlaced = (LEVEL.foamers ?? []).filter(
-    (f) => !f.hidden && f.wake !== "trigger",
-  ).length;
+  // R4-02: the live cap is the level's need: every placed Foamer (sight or
+  // trigger woken) plus the data's max for arena waves on top, at most
+  // levelMax (review at merge: max(placed, 12) left no room for a wave
+  // while 30 placed ones stood). A Foamer past it queues and spawns as
+  // room comes.
   foamers.spawnCap = Math.min(
     foamerData.spawner.levelMax,
-    Math.max(foamerData.spawner.max, sightPlaced),
+    (LEVEL.foamers ?? []).length + foamerData.spawner.max,
   );
   // R4-02: a live Foamer going out of the world frees a slot: try the queue.
   foamers.onRemoved = () => placed.retryQueue();
