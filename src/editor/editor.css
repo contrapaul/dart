@@ -1190,9 +1190,11 @@ button.on {
 .blaster-tune .tuneButtons { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
 
 /* Section view: a floating control under the Reset camera button. */
+/* The bottom right of the view: at the top the Move, Rotate and Scale bar
+   covers it on a narrow window (lead, in the browser). */
 #sectionControl {
   position: absolute;
-  top: 4.2rem;
+  bottom: 0.8rem;
   right: 17.6rem;
   z-index: 2;
   display: flex;
