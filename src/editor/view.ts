@@ -16,6 +16,7 @@ import { applyLookEnvironment, applyLookToRenderer, resolveLook } from "../rende
 import { isUpright, yawOf } from "./group-transform";
 import { markerMode } from "./marker-mode";
 import { HiddenIds, drawnOut, pickSkipSet } from "./hide";
+import { keepPoint, markerVisible, sectionPlane } from "./section";
 
 // ED-02 stage 2: everything the editor draws and the camera that flies over
 // it. The page (src/editor/main.ts) owns the document and the panels; this
@@ -197,6 +198,8 @@ export class EditorView {
    *  the level can be looked at the way it begins. They stay in the level and
    *  reappear when it is turned off. */
   private skippingHidden = false;
+  /** R4-25: when set, everything above this height is clipped away. */
+  private sectionHeight: number | null = null;
   private shownShell: unknown = null;
   private shownSky: unknown = null;
   private shownPieces: unknown = null;
@@ -322,7 +325,8 @@ export class EditorView {
       if (mesh) mesh.visible = drawnOut(this.hidden, prim.id, prim.hidden === true, this.skippingHidden);
     }
     for (const [id, marker] of this.markerData) {
-      marker.object.visible = drawnOut(this.hidden, id, false, false);
+      const sec = this.sectionHeight === null || markerVisible(marker.object.position.y, this.sectionHeight);
+      marker.object.visible = drawnOut(this.hidden, id, false, false) && sec;
     }
   }
 
@@ -359,6 +363,7 @@ export class EditorView {
         disposeTree(this.sky);
       }
       this.sky = skyMesh(level.sky);
+      this.sky.userData.noClip = true;
       this.scene.add(this.sky);
     }
     this.refreshPrims(level);
@@ -387,6 +392,7 @@ export class EditorView {
       shadowMapMax: 512, debrisMax: 60, breakoffMaxPieces: 8,
     };
     this.realLights = buildLights(this.scene, level, preset);
+    this.reapplySection();
     // R3-06: tone mapping, exposure and the sky as an environment map, the
     // same look the game plays. The editor keeps skyLight on, so Paul can
     // see the option he is editing (the low quality preset in the game
@@ -427,6 +433,7 @@ export class EditorView {
     this.terrainMesh = new THREE.Mesh(terrainGeometry(t), terrainMaterial(t.layers));
     this.terrainMesh.receiveShadow = true;
     this.scene.add(this.terrainMesh);
+    this.reapplySection();
   }
 
   /** Where a ray through the screen point meets the terrain, or null. */
@@ -458,6 +465,7 @@ export class EditorView {
     }
     this.addMarker(START_ID, markerFor("start", level.playerStart));
     this.addMarker(EXIT_ID, markerFor("exit", level.exit));
+    this.reapplySection();
   }
 
   private addMarker(id: string, marker: Marker) {
@@ -485,6 +493,7 @@ export class EditorView {
     for (const prim of level.prims ?? []) {
       this.addPrim(prim);
     }
+    this.reapplySection();
   }
 
   /** ED-36: rebuilds one prim's mesh (a paint changed its surface and colour). */
@@ -496,6 +505,7 @@ export class EditorView {
       this.meshes.delete(prim.id);
     }
     this.addPrim(prim);
+    this.reapplySection();
   }
 
   private addPrim(prim: Prim) {
@@ -510,6 +520,49 @@ export class EditorView {
     mesh.visible = drawnOut(this.hidden, prim.id, prim.hidden === true, this.skippingHidden);
     this.prims.add(mesh);
     this.meshes.set(prim.id, mesh);
+  }
+
+  /** R4-25: turns the section view on, or off with null. The height is a
+   *  view setting: not saved, like skipHidden. */
+  setSection(height: number | null) {
+    this.sectionHeight = height;
+    this.reapplySection();
+  }
+
+  get section(): number | null {
+    return this.sectionHeight;
+  }
+
+  /** Applies the plane to every mesh material except the tagged sky, and
+   *  re-hides the markers above the plane. Re-applied after every rebuild. */
+  private reapplySection() {
+    if (this.sectionHeight === null) {
+      this.renderer.localClippingEnabled = false;
+      this.scene.traverse((o) => {
+        const mesh = o as THREE.Mesh;
+        if (!mesh.isMesh) return;
+        for (const mat of this.materialList(mesh)) mat.clippingPlanes = null;
+      });
+    } else {
+      const plane = sectionPlane(this.sectionHeight);
+      this.renderer.localClippingEnabled = true;
+      this.scene.traverse((o) => {
+        const mesh = o as THREE.Mesh;
+        if (!mesh.isMesh) return;
+        let node: THREE.Object3D | null = mesh;
+        while (node) {
+          if (node.userData.noClip) return;
+          node = node.parent;
+        }
+        for (const mat of this.materialList(mesh)) mat.clippingPlanes = [plane];
+      });
+    }
+    this.refreshVisibility();
+  }
+
+  private materialList(mesh: THREE.Mesh): THREE.Material[] {
+    const material = (mesh as THREE.Mesh).material;
+    return Array.isArray(material) ? material : material ? [material] : [];
   }
 
   /** ED-08 stage 5: draws, or stops drawing, the prims that start hidden. Off
@@ -835,9 +888,12 @@ export class EditorView {
     const targets: THREE.Object3D[] = [...this.prims.children, ...this.shell.children];
     if (this.terrainMesh) targets.push(this.terrainMesh);
     const hits = this.raycaster.intersectObjects(targets, false);
+    const keepHit = (p: THREE.Vector3) =>
+      this.sectionHeight === null || keepPoint(p.y, this.sectionHeight);
     const hit = hits.find((h) => {
       const id = h.object.userData.id as string | undefined;
       if (id && skipAll.has(id)) return false;
+      if (!keepHit(h.point)) return false;
       return this.meshes.get(id ?? "")?.visible !== false;
     });
     // ED-05: a marker is picked in front of the level behind it. A marker is
@@ -851,6 +907,8 @@ export class EditorView {
           if (node.parent === this.markers) {
             const id = node.userData.id as string | undefined;
             if (id && skipAll.has(id)) return false;
+            if (node.visible === false) return false;
+            if (!keepHit(h.point)) return false;
             return true;
           }
         }
@@ -985,19 +1043,21 @@ export class EditorView {
     this.ghost.quaternion.identity();
     this.ghostMove = null;
     this.ghost.visible = true;
-    if (!object) return;
-    object.traverse((child) => {
-      const mesh = child as THREE.Mesh;
-      if (!mesh.material) return;
-      const list = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
-      for (const m of list) {
-        m.transparent = true;
-        m.opacity = Math.min(m.opacity, 0.45);
-        m.depthWrite = false;
-      }
-    });
-    this.ghost.add(object);
-    this.ghostCentre.copy(new THREE.Box3().setFromObject(this.ghost).getCenter(new THREE.Vector3()));
+    if (object) {
+      object.traverse((child) => {
+        const mesh = child as THREE.Mesh;
+        if (!mesh.material) return;
+        const list = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
+        for (const m of list) {
+          m.transparent = true;
+          m.opacity = Math.min(m.opacity, 0.45);
+          m.depthWrite = false;
+        }
+      });
+      this.ghost.add(object);
+      this.ghostCentre.copy(new THREE.Box3().setFromObject(this.ghost).getCenter(new THREE.Vector3()));
+    }
+    this.reapplySection();
   }
 
   /** ED-23: moves the ghost as a whole, or hides it (`null`). An asset's
