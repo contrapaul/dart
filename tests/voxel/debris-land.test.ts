@@ -68,4 +68,11 @@ describe("debris landing", () => {
     run(r, 120);
     expect(r.lands).toEqual([]);
   });
+
+  it("a dart's impact cubes land without a sound", () => {
+    const r = rig();
+    r.debris.sprayImpact(new THREE.Vector3(0, 2, 0), new THREE.Vector3(0, 1, 0), new THREE.Color(1, 0, 0), 3, 0.09);
+    run(r, 180);
+    expect(r.lands).toEqual([]);
+  });
 });

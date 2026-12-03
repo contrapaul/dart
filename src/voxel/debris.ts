@@ -134,6 +134,9 @@ export class DebrisSystem {
       ).normalize();
       const speed = (T.minSpeed + Math.random() * (T.maxSpeed - T.minSpeed)) * speedShare;
       this.add(at, dir.multiplyScalar(speed).setY(dir.y + T.upBoost), size, colour, life);
+      // A dart's few impact cubes make no landing sound (they come with
+      // every hit; a firehose would tick without end).
+      this.slots[(this.next + this.slots.length - 1) % this.slots.length]!.landed = true;
     }
   }
 
