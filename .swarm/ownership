@@ -20,3 +20,4 @@ r4-25: src/editor/section.ts, tests/editor/section.test.ts, tasks/R4-25.md
 r4-23: tests/level/glow-material.test.ts, tasks/R4-23.md
 r4-11b: src/ui/wheel.ts, src/ui/wheel-view.ts, src/render/side-view.ts, tests/ui/wheel.test.ts, tests/ui/side-view.test.ts, tasks/R4-11b.md
 r4-24: src/level/glow.ts, tests/level/glow.test.ts, tasks/R4-24.md
+r4-22: src/weapons/impacts.ts, src/level/hazards.ts, src/level/build.ts, tests/weapons/impacts-impact.test.ts, tasks/R4-22.md
