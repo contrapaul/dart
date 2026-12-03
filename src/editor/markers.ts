@@ -248,6 +248,9 @@ function lightMarker(l: LevelLight): THREE.Group {
   }
   rangeMesh.name = "range";
   rangeMesh.visible = false;
+  // R4 review (GPU0, B2): the range is a picture, not a thing: a click
+  // inside a 60 m sphere must reach what is under it, not the light.
+  rangeMesh.raycast = () => {};
   group.add(rangeMesh);
   const r = l.rot ?? [0, 0, 0];
   group.rotation.set(r[0] * (Math.PI / 180), r[1] * (Math.PI / 180), r[2] * (Math.PI / 180), "XYZ");

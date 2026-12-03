@@ -4,7 +4,7 @@
 // headless.
 
 import type { Level, LevelLight, LevelLighting, Vec3 } from "../level/format";
-import { GRID, PALETTE, snapAxis } from "./doc";
+import { EDITOR, GRID, PALETTE, snapAxis } from "./doc";
 import { colourField } from "./inspector";
 import { label, numberInput, renameField, selectField } from "./inspector-parts";
 import { lookDefaults, TONE_MAPPING_NAMES, type ToneMappingName } from "../render/look";
@@ -90,7 +90,10 @@ export function buildLightFields(host: HTMLElement, light: LevelLight, ctx: Ligh
   host.append(label("position", posField));
   host.append(label("colour", colourField(light.colour, PALETTE, (c) => ctx.change({ colour: c }, "colour"))));
   host.append(label("intensity", numberInput(light.intensity, 1, (n) => ctx.change({ intensity: Math.max(0, n) }, "intensity"))));
-  host.append(label("range", numberInput(light.range, 1, (n) => ctx.change({ range: Math.max(0.1, n) }, "range"))));
+  host.append(label("range", numberInput(light.range, 1, (n) => ctx.change({
+    // R4 review (GPU0): the same limits as the scale handles.
+    range: Math.min(EDITOR.lights.maxRange, Math.max(EDITOR.lights.minRange, n)),
+  }, "range"))));
   if (light.kind === "spot") {
     host.append(label("angle", numberInput(light.angle ?? LIGHT_DEFAULTS.angle, 5, (n) => ctx.change({ angle: Math.max(1, Math.min(179, n)) }, "angle"))));
     host.append(label("softness", numberInput(light.softness ?? LIGHT_DEFAULTS.softness, 0.1, (n) => ctx.change({ softness: Math.max(0, Math.min(1, n)) }, "softness"))));

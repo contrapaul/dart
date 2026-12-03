@@ -156,6 +156,12 @@ export function primGeometryWithSurface(prim: Prim): THREE.BufferGeometry {
   return geo;
 }
 
+/** The editor draws with no shadows, so its lights take the low preset. */
+const EDITOR_PRESET = {
+  pixelRatioMax: 1, antialias: false, shadows: false,
+  shadowMapMax: 512, debrisMax: 60, breakoffMaxPieces: 8,
+};
+
 export class EditorView {
   readonly renderer: THREE.WebGLRenderer;
   readonly scene: THREE.Scene;
@@ -338,6 +344,13 @@ export class EditorView {
       const sec = this.sectionHeight === null || markerVisible(marker.object.position.y, this.sectionHeight);
       marker.object.visible = drawnOut(this.hidden, id, false, false) && sec;
     }
+    // R4 review (GPU0, B3 and B7): a light or a glowing shape hidden with the
+    // eye goes dark too, not only its marker or its mesh.
+    for (const [id, handle] of this.realLights?.handles ?? []) handle.setVisible(!this.hidden.has(id));
+    for (const [id, handle] of this.glowLights?.handles ?? []) {
+      const prim = this.shownLevel?.prims?.find((p) => p.id === id);
+      handle.setShown(!this.hidden.has(id) && prim?.hidden !== true);
+    }
   }
 
   setLocked(ids: Set<string>) {
@@ -398,12 +411,9 @@ export class EditorView {
     }
     this.realLights?.dispose();
     this.glowLights?.dispose();
-    const preset = {
-      pixelRatioMax: 1, antialias: false, shadows: false,
-      shadowMapMax: 512, debrisMax: 60, breakoffMaxPieces: 8,
-    };
-    this.realLights = buildLights(this.scene, level, preset);
-    this.glowLights = buildGlows(this.scene, level, preset);
+    this.realLights = buildLights(this.scene, level, EDITOR_PRESET);
+    this.glowLights = buildGlows(this.scene, level, EDITOR_PRESET);
+    this.refreshVisibility();
     this.reapplySection();
     // R3-06: tone mapping, exposure and the sky as an environment map, the
     // same look the game plays. The editor keeps skyLight on, so Paul can
@@ -507,10 +517,7 @@ export class EditorView {
     }
     // R4-24: the glowing prims may have changed shape or visibility.
     this.glowLights?.dispose();
-    this.glowLights = buildGlows(this.scene, level, {
-      pixelRatioMax: 1, antialias: false, shadows: false,
-      shadowMapMax: 512, debrisMax: 60, breakoffMaxPieces: 8,
-    });
+    this.glowLights = buildGlows(this.scene, level, EDITOR_PRESET);
     this.reapplySection();
   }
 
@@ -523,6 +530,15 @@ export class EditorView {
       this.meshes.delete(prim.id);
     }
     this.addPrim(prim);
+    // R4 review (GPU0, B6): a paint can change a glowing shape's colour, so
+    // its light is rebuilt as refreshPrims does.
+    if ((prim.glow ?? 0) > 0 && prim.glowLight && this.shownLevel) {
+      this.glowLights?.dispose();
+      const level = this.shownLevel;
+      const prims = (level.prims ?? []).map((p) => (p.id === prim.id ? prim : p));
+      this.glowLights = buildGlows(this.scene, { ...level, prims }, EDITOR_PRESET);
+      this.refreshVisibility();
+    }
     this.reapplySection();
   }
 
@@ -605,6 +621,15 @@ export class EditorView {
       .filter((m): m is THREE.Object3D => !!m);
     this.selectedObjects = objects;
     this.followStart = null;
+    // R4-04: a selected light shows its range; the rest stay hidden. Before
+    // the empty case returns (R4 review, GPU0, B1: deselecting a light left
+    // its sphere or cone showing).
+    const selectedIds = new Set(ids);
+    for (const [mid, marker] of this.markerData) {
+      if (marker.kind !== "lights") continue;
+      const range = marker.object.getObjectByName("range");
+      if (range) range.visible = selectedIds.has(mid);
+    }
     if (!objects.length) {
       this.outline.visible = false;
       this.controls.enabled = false;
@@ -671,13 +696,6 @@ export class EditorView {
     // well, growing the box from its middle: on a big floor the faces are
     // far off screen (Paul, 2026-11-27).
     const sized = marker ? marker.size : prim ? prim.size : null;
-    // R4-04: a selected light shows its range; the rest stay hidden.
-    const selectedIds = new Set(ids);
-    for (const [mid, marker] of this.markerData) {
-      if (marker.kind !== "lights") continue;
-      const range = marker.object.getObjectByName("range");
-      if (range) range.visible = selectedIds.has(mid);
-    }
     // ED-37: a selection holding a Foamer, a door, a prop or the start turns
     // about Y only: those stand upright.
     this.yawOnly = ids.some((id) => isUpright(this.markerData.get(id)?.kind ?? ""));
