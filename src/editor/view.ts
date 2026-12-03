@@ -544,7 +544,10 @@ export class EditorView {
     // the same for a Foamer, a prop and a door, which also only turn about Y.
     const upright = isUpright(marker?.kind ?? "");
     const rotateOnlyY = upright && mode === "rotate";
-    this.controls.setMode(objects.length === 1 && marker ? markerMode(marker.kind, marker.size !== null, mode) : mode);
+    // R4-04: a spot light turns, a point light only moves (nothing to show).
+    const spot = marker?.kind === "lights"
+      && this.shownLevel?.lights?.find((l) => l.id === id)?.kind === "spot";
+    this.controls.setMode(objects.length === 1 && marker ? markerMode(marker.kind, marker.size !== null, mode, spot) : mode);
     if (rotateOnlyY) {
       this.controls.showX = false;
       this.controls.showZ = false;
@@ -572,6 +575,13 @@ export class EditorView {
     // well, growing the box from its middle: on a big floor the faces are
     // far off screen (Paul, 2026-11-27).
     const sized = marker ? marker.size : prim ? prim.size : null;
+    // R4-04: a selected light shows its range; the rest stay hidden.
+    const selectedIds = new Set(ids);
+    for (const [mid, marker] of this.markerData) {
+      if (marker.kind !== "lights") continue;
+      const range = marker.object.getObjectByName("range");
+      if (range) range.visible = selectedIds.has(mid);
+    }
     // ED-37: a selection holding a Foamer, a door, a prop or the start turns
     // about Y only: those stand upright.
     this.yawOnly = ids.some((id) => isUpright(this.markerData.get(id)?.kind ?? ""));

@@ -47,10 +47,14 @@ describe("ED-32 the Light tool", () => {
     const point = markerFor("lights", makeLight("light-1", [0, 1, 0], "point") as never);
     expect(point.object.type).toBe("Group");
     expect(point.size).toBeNull();
-    expect(point.object.children.length).toBe(1);
+    expect(point.object.children.length).toBe(2);
+    const sphere = point.object.getObjectByName("range")!;
+    expect(sphere.visible).toBe(false);
+    expect((sphere as { geometry?: { type?: string } }).geometry?.type).toBe("SphereGeometry");
     const spot = markerFor("lights", makeLight("light-2", [0, 1, 0], "spot", 0, [0, 1, 0]) as never);
     expect(spot.object.children.length).toBe(2);
-    const cone = spot.object.children[1]!;
+    const cone = spot.object.getObjectByName("range")!;
+    expect(cone.visible).toBe(false);
     expect((cone as { geometry?: { type?: string } }).geometry?.type).toBe("ConeGeometry");
     // The cone hangs below the light, tip at it: its centre is half the
     // range down, pointing the way the light aims.
