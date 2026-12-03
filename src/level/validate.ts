@@ -10,6 +10,7 @@ import surfaceData from "../../data/surfaces.json";
 import pressTuning from "../../data/press.json";
 import hazardData from "../../data/hazards.json";
 import editorData from "../../data/editor.json";
+import renderData from "../../data/render.json";
 import { isPropKind } from "./props";
 
 // Checks a level file against design/levels/BLOCKOUT.md section 5. Rule 7
@@ -496,6 +497,9 @@ const LOCKS = new Set(["none", "trigger", ...KEYS]);
 const WAKES = new Set(["sight", "trigger"]);
 const hazardLooks = hazardData.looks as Record<string, unknown>;
 const LIMITS = editorData.limits;
+// R4-23: glow is read from data/render.json's glow block (landed with R4-24);
+// until then the documented ceiling is 2.
+const MAX_GLOW = (renderData as { glow?: { maxEmissive?: number } }).glow?.maxEmissive ?? 2;
 const isColour = (c: unknown) => typeof c === "string" && /^#[0-9a-fA-F]{6}$/.test(c);
 
 /** ED-00: a breakable box that turns only in 90 degree steps is voxel foam;
@@ -731,6 +735,23 @@ function editorParts(level: Level, errors: string[], warnings: string[], shell: 
     }
     if (p.behaviour === "breakable" && !isVoxelBreakable(p) && !(typeof p.hitPoints === "number" && p.hitPoints > 0)) {
       errors.push(`${what}: a breakable ${p.shape} that is not an upright box needs hitPoints`);
+    }
+    // R4-23: glow. Hazard prims glow via their look, so a glow field there
+    // is refused; glowLight needs glow > 0; maxEmissive comes from data.
+    if (p.glow !== undefined) {
+      if (typeof p.glow !== "number" || !Number.isFinite(p.glow) || p.glow < 0 || p.glow > MAX_GLOW) {
+        errors.push(`${what}: glow must be a number in [0, ${MAX_GLOW}]`);
+      }
+      if (p.behaviour === "hazard" && p.glow > 0) {
+        errors.push(`${what}: a hazard already glows via its look; glow is refused`);
+      }
+    }
+    if (p.glowLight !== undefined) {
+      if (typeof p.glowLight !== "boolean") {
+        errors.push(`${what}: glowLight must be true or false`);
+      } else if (p.glowLight && !(typeof p.glow === "number" && p.glow > 0)) {
+        errors.push(`${what}: glowLight needs glow > 0`);
+      }
     }
   }
 

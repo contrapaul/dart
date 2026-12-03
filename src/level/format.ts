@@ -314,6 +314,10 @@ export interface Prim {
   /** ED-36: a surface from data/surfaces.json (a texture tinted by
    *  `colour`). Omitted: plain foam, as before. */
   surface?: string;
+  /** 0 to 2: emissive intensity. Default 0. */
+  glow?: number;
+  /** Also a real point light, when the level is under the cap. Default false. */
+  glowLight?: boolean;
 }
 
 /** A Foamer placed by hand. It stands where it is put until it sees the

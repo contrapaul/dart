@@ -45,8 +45,25 @@ export function movedPrimIds(level: Level): Set<string> {
   return ids;
 }
 
-export function materialFor(colour: string) {
-  return new THREE.MeshStandardMaterial({ color: new THREE.Color(colour), roughness: 0.9 });
+export function materialFor(colour: string, glow = 0) {
+  const m = new THREE.MeshStandardMaterial({ color: new THREE.Color(colour), roughness: 0.9 });
+  // R4-23: a glowing shape wears its colour as emissive, intensity = glow.
+  if (glow > 0) {
+    m.emissive = new THREE.Color(colour);
+    m.emissiveIntensity = glow;
+  }
+  return m;
+}
+
+/** R4-23: the surfaceMaterial cache is shared across prims, so a glowing
+ *  prim clones the cached base and sets the emissive on the clone. */
+function surfacedMaterial(surface: string, colour: string, glow: number) {
+  const base = surfaceMaterial(surface, colour);
+  if (glow <= 0) return base;
+  const m = base.clone();
+  m.emissive = new THREE.Color(colour);
+  m.emissiveIntensity = glow;
+  return m;
 }
 
 /** ED-06: the foam material (a name in data/materials.json) nearest a prim's
@@ -155,10 +172,11 @@ export function buildPrims(
         if (geometry.getAttribute("uv")) geometry.deleteAttribute("uv");
         geometry = worldUVs(geometry, primMatrix(prim), SURFACES[prim.surface!]!.scale);
       }
-      const key = `${prim.colour}|${surfaced ? prim.surface : "plain"}`;
+      const glow = prim.glow ?? 0;
+      const key = `${prim.colour}|${surfaced ? prim.surface : "plain"}|${glow}`;
       let material = materials.get(key);
       if (!material) {
-        material = surfaced ? surfaceMaterial(prim.surface, prim.colour) : materialFor(prim.colour);
+        material = surfaced ? surfacedMaterial(prim.surface!, prim.colour, glow) : materialFor(prim.colour, glow);
         materials.set(key, material);
       }
       const restPos = new THREE.Vector3();
@@ -220,7 +238,7 @@ export function buildPrims(
       for (const name of Object.keys(geometry.attributes)) {
         if (name !== "position" && name !== "normal" && !(prim.surface && prim.surface !== "plain" && name === "uv")) geometry.deleteAttribute(name);
       }
-      const key = `${prim.colour}|${prim.surface ?? "plain"}`;
+      const key = `${prim.colour}|${prim.surface ?? "plain"}|${prim.glow ?? 0}`;
       const list = merged.get(key) ?? [];
       list.push(geometry);
       merged.set(key, list);
@@ -240,10 +258,13 @@ export function buildPrims(
     for (const name of Object.keys(geometry.attributes)) {
       if (name !== "position" && name !== "normal" && !(prim.surface && prim.surface !== "plain" && name === "uv")) geometry.deleteAttribute(name);
     }
-    const key = `${prim.colour}|${prim.surface ?? "plain"}`;
+    const glow = prim.glow ?? 0;
+    const key = `${prim.colour}|${prim.surface ?? "plain"}|${glow}`;
     let material = materials.get(key);
     if (!material) {
-      material = prim.surface ? surfaceMaterial(prim.surface, prim.colour) : materialFor(prim.colour);
+      material = prim.surface && prim.surface !== "plain"
+        ? surfacedMaterial(prim.surface, prim.colour, glow)
+        : materialFor(prim.colour, glow);
       materials.set(key, material);
     }
     const mesh = new THREE.Mesh(geometry, material);
@@ -267,8 +288,10 @@ export function buildPrims(
     if (!geometry) continue;
     let material = materials.get(key);
     if (!material) {
-      const [colour, surface] = key.split("|");
-      material = surface !== "plain" && surface ? surfaceMaterial(surface, colour!) : materialFor(colour!);
+      const [colour, surface, glow] = key.split("|");
+      material = surface !== "plain" && surface
+        ? surfacedMaterial(surface, colour!, Number(glow) || 0)
+        : materialFor(colour!, Number(glow) || 0);
       materials.set(key, material);
     }
     const mesh = new THREE.Mesh(geometry, material);
