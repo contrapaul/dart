@@ -496,6 +496,10 @@ export class FoamerSystem {
    *  card's teaching point: jump it or dash it. Default true (the unit
    *  tests, the sandbox): a grounded player. */
   playerVulnerable: () => boolean = () => true;
+  /** R4-02: a live Foamer went out of the world (popped, sucked, or sank
+   *  past the floor). The page retries its placed queue here. Not fired
+   *  for a restart's clear, which tears the board down on purpose. */
+  onRemoved: (f: Foamer) => void = () => {};
   /** GAME-10f: the ring's band passed over a vulnerable player once. The
    *  page costs the shockwave's own damage; the system only reports it, so
    *  no health system is needed to test the ring. */
@@ -2958,7 +2962,10 @@ export class FoamerSystem {
     }
     // sinkDepth sits at -1 until the sink starts (a Foamer lies for
     // down.lie seconds before then): never dispose before it sank.
-    if (f.sinkDepth >= 0 && f.sinkDrop >= f.sinkDepth) this.removeFoamer(f);
+    if (f.sinkDepth >= 0 && f.sinkDrop >= f.sinkDepth) {
+      this.removeFoamer(f);
+      this.onRemoved(f);
+    }
   }
 
   /** Past down.max not yet sinking, the oldest downed starts sinking at
@@ -3396,6 +3403,7 @@ export class FoamerSystem {
     }
     f.dispose(this.world);
     this.stats.popped++;
+    this.onRemoved(f);
   }
 
   /** GAME-08: the vacuum's quiet removal: taken out as pop takes it, but
@@ -3403,5 +3411,6 @@ export class FoamerSystem {
    *  not a burst) and without a pop count. */
   suck(f: Foamer) {
     this.removeFoamer(f);
+    this.onRemoved(f);
   }
 }

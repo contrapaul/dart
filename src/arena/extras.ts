@@ -23,6 +23,7 @@ import { applySky } from "../render/sky";
 import { buildLights, type BuiltLights } from "../level/lights";
 import { QUALITY } from "../render/quality";
 import { PlacedFoamers } from "../level/placed";
+import foamerData from "../../data/foamers.json";
 import { applyStart } from "../level/start";
 import { Hazards } from "../level/hazards";
 import { Barrels } from "../level/barrels";
@@ -809,6 +810,19 @@ export function arenaExtras(
   // load and every restart (respawnAtEntry above clears the board, so the
   // spawn goes in again beside the pickups).
   const placed = new PlacedFoamers(LEVEL.foamers ?? [], foamers);
+  // R4-02: the live cap is the level's need: at least the data's max, and
+  // at most levelMax, counting the placable sight-woken ones (waiting ones
+  // are not live yet). A Foamer living past it queues and spawns as room
+  // comes.
+  const sightPlaced = (LEVEL.foamers ?? []).filter(
+    (f) => !f.hidden && f.wake !== "trigger",
+  ).length;
+  foamers.spawnCap = Math.min(
+    foamerData.spawner.levelMax,
+    Math.max(foamerData.spawner.max, sightPlaced),
+  );
+  // R4-02: a live Foamer going out of the world frees a slot: try the queue.
+  foamers.onRemoved = () => placed.retryQueue();
 
   // ED-07b: the editor's when/do triggers (src/level/triggers.ts) on this
   // page. Every Foamer a trigger can count carries a tag (its placed id, or
