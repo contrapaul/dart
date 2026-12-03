@@ -416,7 +416,11 @@ export async function createGame<T extends BuiltGame>(hooks: GameHooks<T>): Prom
   melee.onKill = (_f, at) => pickups.sprayHealth(at, melee.killDrop.count, melee.killDrop.amount);
   // MEL-01: the foam sword's sweep, and the blaster dip that goes with it.
   // It is shown by a charged swing, which only an owned hand weapon has.
-  const meleeView = new MeleeView(camera);
+  const meleeView = new MeleeView(camera, melee.weaponId);
+  // R4-12: the view follows the melee's active weapon (a pickup, a level's
+  // first, a restart's carried set), so the view shows the two-handed one
+  // when it is in hand.
+  melee.onWeaponChange = () => meleeView.setWeapon(melee.weaponId);
   /** What the last watch swing() press did (null: nothing swung). */
   let lastSwing: number | null = null;
   /** LVL-05: a blaster's name from data/blasters.json, as the stations

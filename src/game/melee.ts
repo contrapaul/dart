@@ -9,34 +9,38 @@ import type { Foamer } from "../foamers/foamer";
 import type { Shield } from "../player/shield";
 import meleeJson from "../../data/melee.json";
 
-// GAME-06: melee weapon 1 (M01) and its charges. The melee key, after the
-// finisher had its look at the press: a charged three-hit combo, or a weak
-// shield bash when the charges are gone. Every number is in data/melee.json
-// under `weapons`, keyed by id, so weapons 2 and 3 are data plus small code
-// later. The class owns the combo, the charges and the hit query; the page
-// owns the key order (the finisher first), the sounds and the HUD.
+// GAME-06: hand weapons and their charges. The melee key, after the
+// finisher had its look at the press: a charged combo, or a weak shield bash
+// when the charges are gone. Every number is in data/melee.json under
+// `weapons.<id>` (reach, arc, swing time, combo window, charges, recharge,
+// maxTargets, carveRadius, debrisMax, bash and hits), read at run time off
+// the ACTIVE weapon, never at module load. killDrop is global. The class
+// owns the combo, the charges and the hit query; the page owns the key
+// order (the finisher first), the sounds and the HUD. R4-12: the player may
+// own more than one hand weapon (the sword and the two-handed weapon); the
+// active one is the last picked up or the level's first, and `select(id)`
+// swaps between them.
 
-const T = meleeJson as unknown as {
+interface WeaponHit { damage: number; stagger?: boolean; knockback?: number }
+interface WeaponBash {
+  damage: number; push: number; cooldown: number; reach: number; arcDeg: number;
+  maxTargets: number; carveRadius: number; debrisMax: number; kick: number; kickTime: number;
+}
+interface WeaponNumbers {
+  name: string;
+  reach: number; arcDeg: number; swingTime: number; comboWindow: number;
+  charges: number; rechargeSeconds: number; maxTargets: number;
+  carveRadius: number; debrisMax: number;
+  bash: WeaponBash;
+  hits: WeaponHit[];
+}
+
+interface MeleeData {
   active: string;
-  charges: number;
-  rechargeSeconds: number;
-  comboWindow: number;
-  swingTime: number;
-  reach: number;
-  arcDeg: number;
-  maxTargets: number;
-  carveRadius: number;
-  debrisMax: number;
   killDrop: { count: number; amount: number };
-  bash: {
-    damage: number; push: number; cooldown: number; reach: number; arcDeg: number;
-    maxTargets: number; carveRadius: number; debrisMax: number; kick: number; kickTime: number;
-  };
-  weapons: Record<string, {
-    name: string;
-    hits: { damage: number; stagger?: boolean; knockback?: number }[];
-  }>;
-};
+  weapons: Record<string, WeaponNumbers>;
+}
+const T = meleeJson as unknown as MeleeData;
 
 const EXCLUDE_SENSORS = 8; // QueryFilterFlags.EXCLUDE_SENSORS (as shield.ts)
 const DEG = Math.PI / 180;
@@ -74,13 +78,17 @@ const _carve = new THREE.Vector3();
 const _drop = new THREE.Vector3();
 
 export class Melee {
-  /** Charges left (full at level start and on retry). */
-  charges = T.charges;
+  /** Charges of the ACTIVE weapon left (full at level start and on retry). */
+  charges = T.weapons[T.active]?.charges ?? 0;
   /** MEL-01: whether the player owns a hand weapon. A campaign that has not
-   *  found the sword owns none, and the key is the bash only (its charges
-   *  are never spent, and the sword view never shows). The test pages and
-   *  the range own it, as they always did. */
+   *  found one owns none, and the key is the bash only (its charges are
+   *  never spent, and the view never shows). The test pages and the range
+   *  own it, as they always did. Kept as a plain field for the old shape. */
   armed = true;
+  /** The hand weapons the player owns, in pickup order. */
+  private owned: string[] = [T.active];
+  /** The hand weapon in use (its id in data/melee.json `weapons`). */
+  active = T.active;
   /** The combo hit the next press swings (0 to hits-1). */
   comboStep = 0;
   /** Seconds left of the running swing (0 when none is). */
@@ -95,18 +103,18 @@ export class Melee {
    *  bash), null before the first press. `damageOf` turns it into the
    *  damage that swing dealt, so a page can take the same off a breakable. */
   lastSwung: number | null = null;
-  /** HP-01: a melee hit killed a Foamer, at the point its health drops. The
-   *  page sprays the kill's blobs there (data/melee.json killDrop), so the
-   *  melee stays out of the pickups module's imports, the way the blaster
-   *  pickup's loadout hook does. A dart or a blast kill never reaches this. */
+  /** HP-01: a melee hit killed a Foamer, at the point its health drops. */
   onKill: (f: Foamer, at: THREE.Vector3) => void = () => {};
-  private rechargeLeft = T.rechargeSeconds;
+  /** Fired after the active weapon changed (a pickup took it, a level
+   *  started, a restart reset the set) so the page can put the view on the
+   *  new weapon. */
+  onWeaponChange: () => void = () => {};
+  private rechargeLeft = T.weapons[T.active]?.rechargeSeconds ?? 0;
   private lastParries = 0;
   private lastPress = -1e9; // sim time of the last press (the combo window)
   private time = 0;
   private kickLeft = 0;
   private debrisThisSwing = 0;
-  private readonly spec = T.weapons[T.active];
   private ray: RAPIER.Ray;
 
   constructor(
@@ -120,56 +128,113 @@ export class Melee {
     this.ray = new rapier.Ray({ x: 0, y: 0, z: 0 }, { x: 0, y: 0, z: -1 });
   }
 
-  get maxCharges(): number { return T.charges; }
+  /** The active weapon's numbers, read fresh off the data each call.
+   *  The active id always names a real weapon (setOwned/select only ever
+   *  set known ids). */
+  private get w(): WeaponNumbers {
+    return T.weapons[this.active]!;
+  }
+  get ownedIds(): readonly string[] { return this.owned; }
+  get maxCharges(): number { return this.w.charges; }
   get swinging(): boolean { return this.swingLeft > 0; }
-  /** The hand weapon in use (its id in data/melee.json `weapons`). */
-  get weaponId(): string { return T.active; }
+  get weaponId(): string { return this.active; }
   /** MEL-01: take the hand weapon up (a pickup) or put it away (a restart
    *  that goes back to a level's entry state, where it had not been found).
    *  Bringing it up fills its charges; putting it away drops the swing, so
    *  no stroke outlives the weapon. */
   setArmed(on: boolean): void {
-    if (this.armed === on) return;
-    this.armed = on;
     if (on) {
-      this.charges = T.charges;
-      this.rechargeLeft = T.rechargeSeconds;
+      this.setOwned([this.active]);
     } else {
-      this.swingLeft = 0;
-      this.comboStep = 0;
-      // No charges to show on the HUD while the fists are all there is.
-      this.charges = 0;
+      this.setOwned([]);
     }
   }
-  /** ENV-02: the charged swing's own numbers, so a page can ask what else
-   *  the swing reached (a button) with the reach the card gave melee. */
-  get reach(): number { return T.reach; }
-  get arcDeg(): number { return T.arcDeg; }
-  get comboHits(): number { return this.spec.hits.length; }
+  /** The hand weapons the player owns, in pickup order, deduped against
+   *  the data. Setting the list keeps the active weapon if it is still
+   *  owned, otherwise takes the first one owned (or the default if
+   *  none). Setting an empty list is the fists: the key is the bash only. */
+  setOwned(ids: readonly string[]): void {
+    const next: string[] = [];
+    for (const id of ids) {
+      if (typeof id === "string" && T.weapons[id] && !next.includes(id)) next.push(id);
+    }
+    this.owned = next;
+    this.armed = next.length > 0;
+    if (!this.armed) {
+      this.charges = 0;
+      this.swingLeft = 0;
+      this.comboStep = 0;
+      this.rechargeLeft = 0;
+      this.onWeaponChange();
+      return;
+    }
+    if (!next.includes(this.active)) {
+      this.active = next[0]!;
+      this.resetForActive();
+      this.onWeaponChange();
+      return;
+    }
+    this.charges = this.w.charges;
+    this.rechargeLeft = this.w.rechargeSeconds;
+  }
+  /** The player takes this weapon in hand: owns it, then selects it.
+   *  Returns false when the id is not a hand weapon the melee knows. */
+  own(id: string): boolean {
+    if (!T.weapons[id]) return false;
+    if (!this.owned.includes(id)) this.setOwned([...this.owned, id]);
+    return this.select(id);
+  }
+  /** Swap the active weapon for one the player owns. Returns false for an
+   *  id that is not owned (a level or pickup naming an unknown weapon). */
+  select(id: string): boolean {
+    if (!T.weapons[id]) return false;
+    if (!this.owned.includes(id)) return false;
+    if (this.active === id) return true;
+    this.active = id;
+    this.resetForActive();
+    this.onWeaponChange();
+    return true;
+  }
+  /** The numbers of the active weapon, for the page's buttons and
+   *  breakables. */
+  get reach(): number { return this.w.reach; }
+  get arcDeg(): number { return this.w.arcDeg; }
+  get comboHits(): number { return this.w.hits.length; }
   /** ED-06: the damage the swing just made dealt a Foamer, so the page can
    *  take the same off a breakable. `swung` is the press's own index (0 to
    *  hits-1, -1 for the bash), null when the press did nothing. */
   damageOf(swung: number | null): number {
     if (swung === null) return 0;
-    return swung < 0 ? T.bash.damage : this.spec.hits[swung]?.damage ?? 0;
+    return swung < 0 ? this.w.bash.damage : this.w.hits[swung]?.damage ?? 0;
   }
   /** HP-01: the health a melee kill sprays, from data/melee.json. */
   get killDrop(): { count: number; amount: number } { return T.killDrop; }
   /** The bash's view kick in radians; the page adds it to the camera's
    *  climb like the shield's kicks. */
   get kick(): number {
-    return this.kickLeft > 0 ? T.bash.kick * (this.kickLeft / T.bash.kickTime) : 0;
+    return this.kickLeft > 0 ? this.w.bash.kick * (this.kickLeft / this.w.bash.kickTime) : 0;
+  }
+
+  /** Charges, recharge timer, combo step and the running swing for the
+   *  weapon the player is on. */
+  private resetForActive(): void {
+    this.charges = this.w.charges;
+    this.rechargeLeft = this.w.rechargeSeconds;
+    this.comboStep = 0;
+    this.swingLeft = 0;
+    this.bashLeft = 0;
+    this.kickLeft = 0;
   }
 
   /** Full at level start and on retry (the page's restart hooks). */
   reset(): void {
     // MEL-01: a restart fills the charges of a weapon the player owns; none
     // are shown for fists.
-    this.charges = this.armed ? T.charges : 0;
+    this.charges = this.armed ? this.w.charges : 0;
     this.comboStep = 0;
     this.swingLeft = 0;
     this.bashLeft = 0;
-    this.rechargeLeft = T.rechargeSeconds;
+    this.rechargeLeft = this.armed ? this.w.rechargeSeconds : 0;
     this.lastParries = 0;
     this.lastPress = -1e9;
     this.presses = 0;
@@ -189,21 +254,21 @@ export class Melee {
       this.lastParries = shield.parries;
       while (gained-- > 0 && this.give()) e.refills++;
     }
-    if (this.armed && this.charges < T.charges) {
+    if (this.armed && this.charges < this.w.charges) {
       this.rechargeLeft -= dt;
       if (this.rechargeLeft <= 0) {
-        this.rechargeLeft = T.rechargeSeconds;
+        this.rechargeLeft = this.w.rechargeSeconds;
         if (this.give()) e.refills++;
       }
     } else {
-      this.rechargeLeft = T.rechargeSeconds;
+      this.rechargeLeft = this.w.rechargeSeconds;
     }
     return e;
   }
 
   private give(): boolean {
     // MEL-01: a parry or a recharge cannot arm a weapon that was not found.
-    if (!this.armed || this.charges >= T.charges) return false;
+    if (!this.armed || this.charges >= this.w.charges) return false;
     this.charges++;
     return true;
   }
@@ -211,11 +276,7 @@ export class Melee {
   /** The melee press, after the page let the finisher look at it first.
    *  A charged press swings the combo's next hit and spends one charge; a
    *  press with no charge is the shield bash; a press with the bash on
-   *  cooldown is the empty click (never nothing). No swing while the disc
-   *  is raised or a shield charge runs (the card's rule with the shield;
-   *  a swing with the disc thrown is fine). The finisher's own gate is the
-   *  page's, and a running swing swallows nothing: the page calls this
-   *  only when it wants the press spent. Returns what happened. */
+   *  cooldown is the empty click (never nothing). Returns what happened. */
   press(eye: THREE.Vector3, forward: THREE.Vector3, shield: Shield): MeleeEvents {
     const e = { swung: null, empty: false, hits: [], carved: [], carves: [], refills: 0 } as MeleeEvents;
     if (this.swinging) return e;
@@ -224,15 +285,15 @@ export class Melee {
     // MEL-01: with no hand weapon there is nothing to swing: the key is the
     // bash, which spends no charge.
     if (!this.armed || this.charges <= 0) return this.bash(eye, forward, e);
-    const hits = this.spec.hits;
-    const within = this.time - this.lastPress <= T.comboWindow;
+    const hits = this.w.hits;
+    const within = this.time - this.lastPress <= this.w.comboWindow;
     const idx = within ? this.comboStep % hits.length : 0;
     this.lastPress = this.time;
     this.comboStep = (idx + 1) % hits.length;
     this.charges--;
-    this.swingLeft = T.swingTime;
-    const h = hits[idx];
-    this.strike(eye, forward, T.reach, T.arcDeg, T.maxTargets, h.damage, e);
+    this.swingLeft = this.w.swingTime;
+    const h = hits[idx]!;
+    this.strike(eye, forward, this.w.reach, this.w.arcDeg, this.w.maxTargets, h.damage, e);
     if (h.stagger || h.knockback) {
       for (const f of e.hits) {
         if (f.state === "down") continue;
@@ -240,7 +301,7 @@ export class Melee {
         if (h.knockback) this.push(eye, f, h.knockback);
       }
     }
-    this.carveLine(eye, forward, T.reach, T.carveRadius, T.debrisMax, e);
+    this.carveLine(eye, forward, this.w.reach, this.w.carveRadius, this.w.debrisMax, e);
     e.swung = idx;
     this.lastSwung = idx;
     this.presses++;
@@ -250,20 +311,21 @@ export class Melee {
   /** The press with no charge: weak damage, a small push, no stagger, a
    *  longer cooldown, and the view's short shove (the kick getter). */
   private bash(eye: THREE.Vector3, forward: THREE.Vector3, e: MeleeEvents): MeleeEvents {
+    const b = this.w.bash;
     if (this.bashLeft > 0) {
       e.empty = true;
       return e;
     }
-    this.bashLeft = T.bash.cooldown;
-    this.kickLeft = T.bash.kickTime;
+    this.bashLeft = b.cooldown;
+    this.kickLeft = b.kickTime;
     this.lastPress = this.time;
     this.comboStep = 0;
-    this.strike(eye, forward, T.bash.reach, T.bash.arcDeg, T.bash.maxTargets, T.bash.damage, e);
+    this.strike(eye, forward, b.reach, b.arcDeg, b.maxTargets, b.damage, e);
     for (const f of e.hits) {
       if (f.state === "down") continue;
-      this.push(eye, f, T.bash.push);
+      this.push(eye, f, b.push);
     }
-    this.carveLine(eye, forward, T.bash.reach, T.bash.carveRadius, T.bash.debrisMax, e);
+    this.carveLine(eye, forward, b.reach, b.carveRadius, b.debrisMax, e);
     e.swung = -1;
     this.lastSwung = -1;
     this.presses++;

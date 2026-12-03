@@ -192,14 +192,22 @@ export function arenaExtras(
     // the sword was not found yet, so the key is the bash and the view stays
     // away. The test page never reaches here (it never applies a state) and
     // keeps its melee armed.
-    melee: melee.armed ? [melee.weaponId] : [],
-    setOwnedMelee: (ids) => melee.setArmed(ids.includes(melee.weaponId)),
+    melee: [...melee.ownedIds],
+    setOwnedMelee: (ids) => melee.setOwned(ids),
   });
   // ED-01: outside the campaign, a level's own start block decides what the
-  // player holds: only its blasters (the first held), its hand weapon and
-  // its health. A level with none leaves the test page's full loadout.
+  // player holds: only its blasters (the first held), the hand weapons in
+  // its list (the first held), and its health. A level with none leaves the
+  // test page's full loadout. R4-12: a level owning more than one hand
+  // weapon owns them all; the first named is the active one.
   const applyLevelStart = () => {
     if (campaign.campaign || !LEVEL.start) return;
+    const startMelee = LEVEL.start.melee ?? [];
+    if (startMelee.length) {
+      melee.setOwned(startMelee);
+      const first = startMelee[0]!;
+      if (melee.weaponId !== first) melee.select(first);
+    }
     applyStart(LEVEL.start, { loadout, health, melee });
   };
   applyLevelStart();

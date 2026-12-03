@@ -92,7 +92,7 @@ describe("the campaign owns hand weapons (MEL-01)", () => {
     // The first is found in 2-1, just before Arena 1.
     expect(foundMeleeAt("2-1")).toBe("M01");
     expect(foundMeleeAt("1-2")).toBeNull();
-    expect([...MELEE_IDS_KNOWN]).toEqual(["M01"]);
+    expect([...MELEE_IDS_KNOWN]).toEqual(["M01", "M02"]); // M02 joins the known set (R4-12)
   });
 
   it("a level outside the order owns the start set alone, the blaster rule", () => {
@@ -178,7 +178,22 @@ describe("the melee pickup (MEL-01)", () => {
   class FakeMelee implements PickupMelee {
     readonly weaponId = "M01";
     armed = false;
-    setArmed(on: boolean): void { this.armed = on; }
+    ownedIds: readonly string[] = [];
+    setArmed(on: boolean): void {
+      this.armed = on;
+      this.ownedIds = on ? ["M01"] : [];
+    }
+    own(id: string): boolean {
+      if (id !== "M01") return false; // the fake only knows the sword
+      if (!this.ownedIds.includes(id)) this.ownedIds = [...this.ownedIds, id];
+      this.armed = true;
+      return true;
+    }
+    select(id: string): boolean {
+      if (!this.ownedIds.includes(id)) return false;
+      this.armed = true;
+      return true;
+    }
   }
 
   function pickups() {
