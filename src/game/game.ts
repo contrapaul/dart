@@ -18,6 +18,7 @@ import { Loadout } from "../weapons/loadout";
 import { updateAim } from "../weapons/aim";
 import { DartImpacts, type VoxelTarget } from "../weapons/impacts";
 import { ExplosionSystem } from "../weapons/explosion";
+import explosionData from "../../data/explosion.json";
 import { FoamerSystem } from "../foamers/foamers";
 import type { Foamer } from "../foamers/foamer";
 import { chargeOf } from "../foamers/charge";
@@ -283,6 +284,8 @@ export async function createGame<T extends BuiltGame>(hooks: GameHooks<T>): Prom
   const explosion = new ExplosionSystem(world, debris, [voxelMesh]);
   explosion.ignore(player.collider); // never pushed, never hurt
   const blastFx = new BlastFx(scene);
+  // R4-10b: the blast kick, decays in the render loop like melee.kick.
+  let blastKickLeft = 0;
   // Dart hits on a voxel wall carve a crater and throw foam debris.
   const impacts = new DartImpacts(darts, debris, voxelTargets, explosion);
   // ENG-08 stage 3b: one director and one nav grid for the level, baked
@@ -337,9 +340,11 @@ export async function createGame<T extends BuiltGame>(hooks: GameHooks<T>): Prom
   // GAME-09d: a blast damages Foamers through the non-dart path (see
   // Foamers.blastDamage), and plays FX-explode at the point.
   explosion.foamers = foamers;
-  explosion.onExplode = (p, radius) => {
-    audio.play("FX-explode", { position: p });
+  explosion.onExplode = (p, radius, profile) => {
+    const prof = profile ? explosionData.profiles[profile] : undefined;
+    audio.play("FX-explode", { position: p, volume: prof?.soundVolume ?? 1, rate: prof?.soundRate ?? 1 });
     blastFx.spawn(p, radius);
+    blastKickLeft = explosionData.fx.kickTime;
   };
   // GAME-10a: the F02's foam balls. They have no physics bodies (kinematic
   // raycasts), so they need no place of their own in the physics order.
@@ -898,7 +903,10 @@ export async function createGame<T extends BuiltGame>(hooks: GameHooks<T>): Prom
    *  the drawn view up. The fixed step aims with it too, so a shot goes
    *  where the crosshair is drawn while the view climbs. */
   function viewClimb(): number {
-    return loadout.active.climb + shield.kick + shield.parryKick + melee.kick;
+    const kick = blastKickLeft > 0
+      ? (explosionData.fx.kickDeg * Math.PI / 180) * (blastKickLeft / explosionData.fx.kickTime)
+      : 0;
+    return loadout.active.climb + shield.kick + shield.parryKick + melee.kick + kick;
   }
 
   function renderFrame(dt: number, alpha: number): void {
@@ -907,7 +915,10 @@ export async function createGame<T extends BuiltGame>(hooks: GameHooks<T>): Prom
       if (pausedClock < renderJson.pausedFrame) return;
       pausedClock = 0;
     } else pausedClock = renderJson.pausedFrame;
-    if (!ui.paused) blastFx.update(dt);
+    if (!ui.paused) {
+      blastFx.update(dt);
+      if (blastKickLeft > 0) blastKickLeft = Math.max(0, blastKickLeft - dt);
+    }
     // Everything that moves on the fixed step is drawn alpha of the way
     // between its last two steps, so it moves smoothly at any refresh rate.
     debris.syncRender(alpha);

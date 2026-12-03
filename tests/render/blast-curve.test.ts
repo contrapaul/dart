@@ -17,10 +17,10 @@ describe("sampleCurve", () => {
     expect(ended.opacity).toBe(0);
     expect(ended.scale).toBe(2 * FX.flash.scaleEnd);
 
-    const puff = sampleCurve(FX.puff, 0, 2, out);
-    expect(puff.scale).toBe(2 * FX.puff.scaleStart);
-    expect(puff.opacity).toBeGreaterThan(0);
-    expect(sampleCurve(FX.puff, FX.puff.durationSeconds, 2, out).opacity).toBe(0);
+    const ring = sampleCurve(FX.ring, 0, 2, out);
+    expect(ring.scale).toBe(2 * FX.ring.scaleStart);
+    expect(ring.opacity).toBeGreaterThan(0);
+    expect(sampleCurve(FX.ring, FX.ring.durationSeconds, 2, out).opacity).toBe(0);
   });
 
   it("a bigger radius gives a bigger scale at the same age", () => {
@@ -31,13 +31,15 @@ describe("sampleCurve", () => {
   });
 
   it("fades and grows through the layer's life", () => {
-    const d = FX.flash.durationSeconds;
-    const aScale = sampleCurve(FX.flash, d * 0.3, 2, out).scale;
-    const aOpacity = sampleCurve(FX.flash, d * 0.3, 2, out).opacity;
-    const bScale = sampleCurve(FX.flash, d * 0.8, 2, out).scale;
-    const bOpacity = sampleCurve(FX.flash, d * 0.8, 2, out).opacity;
-    expect(bScale).toBeGreaterThan(aScale);
-    expect(bOpacity).toBeLessThan(aOpacity);
-    expect(bOpacity).toBeGreaterThan(0);
+    for (const layer of [FX.flash, FX.ring]) {
+      const d = layer.durationSeconds;
+      const aScale = sampleCurve(layer, d * 0.3, 2, out).scale;
+      const aOpacity = sampleCurve(layer, d * 0.3, 2, out).opacity;
+      const bScale = sampleCurve(layer, d * 0.8, 2, out).scale;
+      const bOpacity = sampleCurve(layer, d * 0.8, 2, out).opacity;
+      expect(bScale).toBeGreaterThan(aScale);
+      expect(bOpacity).toBeLessThan(aOpacity);
+      expect(bOpacity).toBeGreaterThan(0);
+    }
   });
 });

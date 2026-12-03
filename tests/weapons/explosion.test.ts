@@ -182,6 +182,21 @@ describe("GAME-09d: the shared explosion", () => {
   });
 });
 
+describe("R4-10b: the reworked blast", () => {
+  it("the launcher profile bursts 18 foam chunks", () => {
+    const r = rig();
+    r.explosion.explode(new THREE.Vector3(1, 1, 1), "launcher");
+    expect(r.debris.live).toBe(tuning.profiles.launcher.burstChunks);
+    expect(tuning.profiles.launcher.burstChunks).toBe(18);
+  });
+
+  it("the fx block carries the kick the view uses", () => {
+    expect(tuning.fx.kickDeg).toBeGreaterThan(0);
+    expect(tuning.fx.kickTime).toBeGreaterThan(0);
+    expect(tuning.fx.kickDeg).toBeLessThan(10);
+  });
+});
+
 describe("GAME-09d: B06's explosive mod", () => {
   const HOLD: BlasterControls = { fireHeld: true, firePressed: true, reloadPressed: false };
 

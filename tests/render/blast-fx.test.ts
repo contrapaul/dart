@@ -44,4 +44,22 @@ describe("BlastFx pool", () => {
     expect(fx.live).toBe(0);
     expect(fx.group.children.every((child) => !child.visible)).toBe(true);
   });
+
+  it("spawns a sharp core flash and a ring that follows the blast point", () => {
+    const scene = new THREE.Scene();
+    const fx = new BlastFx(scene);
+    const point = new THREE.Vector3(2, 3, 4);
+    fx.spawn(point, 2);
+    expect(fx.group.children.length).toBeGreaterThan(0);
+    const flash = fx.group.children[0] as THREE.Mesh<THREE.SphereGeometry, THREE.MeshBasicMaterial>;
+    const ring = fx.group.children[1] as THREE.Mesh<THREE.RingGeometry, THREE.MeshBasicMaterial>;
+    expect(flash.position.equals(point)).toBe(true);
+    expect(ring.position.equals(point)).toBe(true);
+    expect(flash.material.opacity).toBe(FX.flash.opacityStart);
+    expect(ring.material.opacity).toBe(FX.ring.opacityStart);
+    // The ring flattens onto the world's XZ plane.
+    expect(ring.rotation.x).toBeCloseTo(-Math.PI / 2);
+    fx.update(FX.ring.durationSeconds + 0.1);
+    expect(fx.live).toBe(0);
+  });
 });
