@@ -48,10 +48,12 @@ export interface LoadoutPart {
   viewmodel: LoadoutViewmodel;
 }
 
-/** R4-03: the player's own pose for the fixed step being run: the eye at
- *  this step's physics position, and the view's yaw and pitch. The page's
- *  camera holds the drawn pose, which is a render frame behind the physics,
- *  so the aim is read from this instead. */
+/** R4-03: the pose the renderer draws the player from for this step: its
+ *  eye (the near side of the render interpolation, player.eye(0)), and the
+ *  view's yaw and pitch. The page's camera holds the drawn pose of a render
+ *  frame ago, so the aim is read from this instead. The dart's own step
+ *  then carries its start to the far side of the same interpolation, so the
+ *  dart and the muzzle stay together on screen. */
 export interface AimPose {
   eye: THREE.Vector3;
   yaw: number;
@@ -158,7 +160,8 @@ export class Loadout {
     dir: THREE.Vector3,
   ): void {
     // R4-03: the camera is put on the step's pose first, so a strafing
-    // player's muzzle is where the player is, not where it was a frame ago.
+    // player's muzzle is where the drawn blaster is, not where it was a
+    // render frame ago.
     camera.position.copy(pose.eye);
     camera.rotation.set(pose.pitch, pose.yaw, 0);
     viewmodel.muzzleCameraPoint(i, Loadout._camMuzzle);
