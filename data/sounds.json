@@ -1043,7 +1043,7 @@
       }
     },
     "FX-explode": {
-      "_note": "GAME-09d (Paul): the shared explosion: a foam pop with a puff (SOUNDS.md EX-small's shape, the card's id).",
+      "_note": "R4-10b: the shared bigger explosion: deeper tone, more crackle, 0.45 s of noise.",
       "files": [],
       "volume": 1,
       "jitter": 0.05,
@@ -1052,33 +1052,33 @@
         "layers": [
           {
             "tone": {
-              "dur": 0.14,
-              "f0": 500,
-              "f1": 120,
+              "dur": 0.2,
+              "f0": 320,
+              "f1": 70,
               "wave": "sine",
               "attack": 0.001,
-              "decay": 0.12
+              "decay": 0.18
+            },
+            "gain": 1.0
+          },
+          {
+            "noise": {
+              "dur": 0.45,
+              "attack": 0.003,
+              "decay": 0.4,
+              "lowpass": 1800,
+              "highpass": 80,
+              "lowpassEnd": 150
             },
             "gain": 0.9
           },
           {
-            "noise": {
-              "dur": 0.3,
-              "attack": 0.002,
-              "decay": 0.26,
-              "lowpass": 2400,
-              "highpass": 120,
-              "lowpassEnd": 300
-            },
-            "gain": 0.8
-          },
-          {
             "crackle": {
-              "dur": 0.35,
-              "rate": 40,
-              "decay": 0.06
+              "dur": 0.5,
+              "rate": 55,
+              "decay": 0.12
             },
-            "gain": 0.5
+            "gain": 0.55
           }
         ]
       }

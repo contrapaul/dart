@@ -81,10 +81,10 @@ export class ExplosionSystem {
   /** Called after each carve that removed voxels, with the removed ones,
    *  exactly like DartImpacts.onCarve (the pages drop the islands there). */
   onCarve: (target: ExplosionTarget, removed: RemovedVoxel[]) => void = () => {};
-  /** Called once per blast that ran, with the world point and the
-   *  profile's visual radius. The page plays FX-explode and spawns the
-   *  blast here. */
-  onExplode: (point: THREE.Vector3, fxRadius: number) => void = () => {};
+  /** Called once per blast that ran, with the world point, the profile's
+   *  visual radius and the profile it ran in. The page plays FX-explode
+   *  (per-profile rate and volume) and spawns the blast here. */
+  onExplode: (point: THREE.Vector3, fxRadius: number, profile?: BlastProfileName) => void = () => {};
   /** ED-06: called at the start of every blast, with the profile it ran in,
    *  so a page can take the same blast off its own breakables. Every blast
    *  comes through here, a cluster's follow-ups and a barrel's included. */
@@ -243,6 +243,6 @@ export class ExplosionSystem {
       }
     }
 
-    this.onExplode(point, T.fxRadius);
+    this.onExplode(point, T.fxRadius, profile);
   }
 }

@@ -5,10 +5,12 @@
   "obliterateAt": 3,
   "cluster": { "count": 4, "distanceMetres": 1.5, "delaySeconds": 0.25, "profile": "cluster" },
   "fx": {
-    "_note": "FX-01: the visible blast. One pooled effect per page; spawn(point, radius) draws a core flash and a foam puff sized by the profile's fxRadius. flash and puff give the layer's life, scale as a fraction of radius at birth and at its duration, and opacity at birth, falling to 0 at the duration. maxLive is the pool size; when full the oldest blast is reused. softEdge fades a layer towards its outline (higher is softer, 0 is a hard edge). Start values for Paul to tune.",
+    "_note": "FX v2: the core flash is small and sharp, the ring is new, the burst is the debris system's own chunks. Replaces flash and puff.",
     "maxLive": 12,
-    "flash": { "durationSeconds": 0.12, "scaleStart": 0.25, "scaleEnd": 1, "opacityStart": 0.9, "softEdge": 1.5, "color": "#ffc85a" },
-    "puff": { "durationSeconds": 0.4, "scaleStart": 0.7, "scaleEnd": 1.35, "opacityStart": 0.55, "softEdge": 2, "color": "#fff6e6" }
+    "flash": { "durationSeconds": 0.1, "scaleStart": 0.35, "scaleEnd": 1.15, "opacityStart": 1.0, "color": "#ffd23f" },
+    "ring": { "durationSeconds": 0.5, "scaleStart": 0.5, "scaleEnd": 1.6, "opacityStart": 0.85, "color": "#fff6e8" },
+    "kickDeg": 2.5,
+    "kickTime": 0.25
   },
   "profiles": {
     "dart": {
@@ -24,7 +26,9 @@
       "foamerCarveRadius": 0.2,
       "knockSpeed": 5,
       "knockDecay": 6,
-      "liftSpeed": 1.2
+      "liftSpeed": 1.2,
+      "soundVolume": 1.0,
+      "soundRate": 1.0
     },
     "launcher": {
       "_note": "GAME-09f: B07 Collateral's launcher round: a bigger blast than the dart's that pushes every Foamer in range away from it.",
@@ -32,14 +36,16 @@
       "damageCentre": 25,
       "rangeMetres": 3.5,
       "fxRadius": 2.8,
-      "burstChunks": 14,
+      "burstChunks": 18,
       "burstSize": 0.11,
       "burstMaterial": "foam-white",
       "pushSpeed": 3,
       "foamerCarveRadius": 0.4,
       "knockSpeed": 8,
       "knockDecay": 5,
-      "liftSpeed": 2
+      "liftSpeed": 2,
+      "soundVolume": 1.15,
+      "soundRate": 0.9
     },
     "cluster": {
       "_note": "GAME-09f mod 2: one of the four small blasts a clustered round throws around its first blast.",
@@ -54,7 +60,9 @@
       "foamerCarveRadius": 0.15,
       "knockSpeed": 3,
       "knockDecay": 6,
-      "liftSpeed": 0.8
+      "liftSpeed": 0.8,
+      "soundVolume": 1.0,
+      "soundRate": 1.0
     },
     "barrel": {
       "_note": "ENV-05 (E15): the leaking foam barrel going off. Bigger than the launcher's round in every way, because the card asks that a barrel is a blast a player reads as worth setting off from a safe distance. Same shape as every other profile: one blast, falling linearly to its edge. Start values for Paul to tune on the range.",
@@ -69,7 +77,9 @@
       "foamerCarveRadius": 0.45,
       "knockSpeed": 9,
       "knockDecay": 5,
-      "liftSpeed": 2
+      "liftSpeed": 2,
+      "soundVolume": 1.0,
+      "soundRate": 1.0
     }
   }
 }
