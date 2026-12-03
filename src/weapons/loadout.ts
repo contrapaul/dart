@@ -1,8 +1,10 @@
 import * as THREE from "three";
+import type RAPIER from "@dimforge/rapier3d-compat";
 import {
   Blaster, resolveSpec,
   type BlasterControls, type DartFiring,
 } from "./blaster";
+import { updateAim } from "./aim";
 import type { DartTypeName } from "./dart-model";
 import { Viewmodel } from "./viewmodel";
 import blastersJson from "../../data/blasters.json";
@@ -44,6 +46,16 @@ export interface LoadoutPart {
   id: string;
   blaster: Blaster;
   viewmodel: LoadoutViewmodel;
+}
+
+/** R4-03: the player's own pose for the fixed step being run: the eye at
+ *  this step's physics position, and the view's yaw and pitch. The page's
+ *  camera holds the drawn pose, which is a render frame behind the physics,
+ *  so the aim is read from this instead. */
+export interface AimPose {
+  eye: THREE.Vector3;
+  yaw: number;
+  pitch: number;
 }
 
 // The player's blaster set: one Blaster and one Viewmodel per blaster in
@@ -127,6 +139,31 @@ export class Loadout {
    *  muzzle inside a wall back out); the identity default suits tests. */
   static muzzleToWorld: (camPoint: THREE.Vector3, out: THREE.Vector3) => THREE.Vector3 =
     (camPoint, out) => out.copy(camPoint);
+
+  // R4-03: the fixed step reads its aim from the player's own pose, not from
+  // the drawn camera. Nothing at rest; written per call.
+  private static _camMuzzle = new THREE.Vector3();
+  /** One step's aim, as the page runs it: read the muzzle of viewmodel `i`
+   *  in camera space and resolve it through updateAim to the world point
+   *  and direction a dart leaves on (a muzzle against a wall pulled back
+   *  out). `pose` is the player's own pose for this step. */
+  static aim(
+    camera: THREE.Camera,
+    world: RAPIER.World,
+    playerCollider: RAPIER.Collider,
+    pose: AimPose,
+    viewmodel: LoadoutViewmodel,
+    i: number,
+    muzzle: THREE.Vector3,
+    dir: THREE.Vector3,
+  ): void {
+    // R4-03: the camera is put on the step's pose first, so a strafing
+    // player's muzzle is where the player is, not where it was a frame ago.
+    camera.position.copy(pose.eye);
+    camera.rotation.set(pose.pitch, pose.yaw, 0);
+    viewmodel.muzzleCameraPoint(i, Loadout._camMuzzle);
+    updateAim(camera, world, playerCollider, Loadout._camMuzzle, muzzle, dir);
+  }
 
   get activeIndex(): number { return this.idx; }
   get active(): Blaster { return this.blasters[this.idx]; }
