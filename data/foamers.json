@@ -431,7 +431,8 @@
     },
     "F09": {
       "rig": "F09",
-      "_note": "GAME-10g: the Crawler. A heavy turret walker: keep-distance like the Roamer (the F02 brain), holding at preferredDistanceMetres. Health 40 and speed 1.8 come from the rig. The gun is the weak point (weakpoint); with the gun gone, or both barrels, it cannot fire and stomps. Look (CONTENT-PLAN 3.4): deep orange body, purple legs, lime gun.",
+      "_note": "GAME-10g: the Crawler. A heavy turret walker: keep-distance like the Roamer (the F02 brain), holding at preferredDistanceMetres. Health 40 and speed 1.8 come from the rig. The gun is the weak point (weakpoint); with the gun gone, or both barrels, it cannot fire and stomps. Look (CONTENT-PLAN 3.4): deep orange body, purple legs, lime gun. R4-06: legsLostToDown 2: lost two legs and it is done, down at once like a health zero.",
+      "legsLostToDown": 2,
       "turnRate": 2.2,
       "attackRange": 1.8,
       "throwRangeMetres": 17,
