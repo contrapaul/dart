@@ -107,3 +107,24 @@ describe("WheelTime", () => {
     expect(w.held).toBe(false);
   });
 });
+
+// R4 review (GPU1, findings 4 and 5): a digit pick or a pause closes the
+// wheel while Q is still down. The hold must end there and not come back
+// until Q is let go, or the world stays slow with no wheel on screen.
+describe("WheelTime cancel", () => {
+  it("ends the hold at once and ignores Q until it is released", () => {
+    const w = new WheelTime(0.25);
+    w.update(true);
+    expect(w.held).toBe(true);
+    w.cancel();
+    expect(w.held).toBe(false);
+    expect(w.fraction()).toBe(1);
+    w.update(true); // Q still down: stays cancelled
+    expect(w.held).toBe(false);
+    expect(w.takeRelease()).toBe(false);
+    w.update(false); // let go: no release edge, nothing to select
+    expect(w.takeRelease()).toBe(false);
+    w.update(true); // a fresh press works again
+    expect(w.held).toBe(true);
+  });
+});

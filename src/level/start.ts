@@ -17,7 +17,7 @@ export interface StartTarget {
     select(i: number): void;
   };
   health: { readonly max: number; hp: number };
-  melee: { readonly weaponId: string; setArmed(on: boolean): void };
+  melee: { readonly weaponId: string; setOwned(ids: readonly string[]): void };
 }
 
 /** Applies a level's `start` block. A level with none, or a start that
@@ -31,7 +31,9 @@ export function applyStart(start: StartLoadout | undefined, t: StartTarget): voi
   // is still owned, so a start list that leads with another one switches.
   const first = t.loadout.ids.indexOf(known[0]!);
   if (first >= 0 && first !== t.loadout.activeIndex) t.loadout.select(first);
-  t.melee.setArmed((start.melee ?? []).includes(t.melee.weaponId));
+  // R4 review (GPU1, finding 2): the hand weapons the start names, all of
+  // them (re-arming from the active one alone dropped a second weapon).
+  t.melee.setOwned(start.melee ?? []);
   if (start.health !== undefined) {
     t.health.hp = Math.min(t.health.max, Math.max(1, start.health));
   }

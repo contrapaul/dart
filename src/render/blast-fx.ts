@@ -1,8 +1,9 @@
-// R4-10b: one pooled blast effect per page. spawn(point, radius) shows a small
-// sharp core flash and a flat expanding ring sized by the explosion's
-// fxRadius. The pool is built once: shared geometry, one material per layer
-// per slot, no lights and no shadows. When the pool is full the oldest slot is
-// reused. Replaces the flash-and-puff of FX-01.
+// R4-10b and R4-10c: the blast effect, one pool per page. spawn(point,
+// radius) shows a small sharp core flash, a flat expanding ring and a burst
+// of foam blobs, sized by the explosion's fxRadius, and lights the nearby
+// walls with one of `fx.maxLights` pooled point lights (no shadows, always
+// on, dark when idle). When the pool is full the oldest slot is reused.
+// Replaces the flash-and-puff of FX-01.
 import * as THREE from "three";
 import fxJson from "../../data/explosion.json";
 import { sampleCurve, type CurveSample } from "./blast-curve";

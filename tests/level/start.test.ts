@@ -23,7 +23,8 @@ function game(active = 0) {
     melee: {
       weaponId: "M01",
       armed: true,
-      setArmed(on: boolean) { t.melee.armed = on; },
+      ownedIds: ["M01"] as readonly string[],
+      setOwned(ids: readonly string[]) { t.melee.ownedIds = [...ids]; t.melee.armed = ids.length > 0; },
     },
     owned,
   };
@@ -55,6 +56,14 @@ describe("applyStart", () => {
     expect(held.melee.armed).toBe(true);
     // No health named: the bar keeps what it had.
     expect(held.health.hp).toBe(100);
+  });
+
+  // R4 review (GPU1, finding 2): a start that names two hand weapons owns
+  // both; it used to re-own only the active one.
+  it("owns every hand weapon the start names", () => {
+    const g = game();
+    applyStart({ blasters: ["B01"], melee: ["M01", "M02"] }, g);
+    expect(g.melee.ownedIds).toEqual(["M01", "M02"]);
   });
 
   it("holds the first named one even when it is already active", () => {

@@ -752,6 +752,13 @@ export async function createGame<T extends BuiltGame>(hooks: GameHooks<T>): Prom
       onPause: (p) => {
         paused = p;
         audio.setPaused(p);
+        // R4 review (GPU1, finding 5): a pause closes the wheel and ends its
+        // hold, so a release after the pause does not pick anything.
+        if (p && wheelOpen) {
+          wheelView?.hide();
+          wheelOpen = false;
+          wheel.cancel();
+        }
       },
     },
     {
@@ -766,7 +773,6 @@ export async function createGame<T extends BuiltGame>(hooks: GameHooks<T>): Prom
 
   function fixedStep(dt: number): void {
     if (!ui.paused) {
-      health.update(dt);
       // GAME-04 stage 2: the tiny parry hit-stop: while it runs the movables step
       // at parry.slow of the normal rate, for parry.hitStop seconds (the
       // shield counts the true dt, so the slow lasts that long).
@@ -799,13 +805,16 @@ export async function createGame<T extends BuiltGame>(hooks: GameHooks<T>): Prom
         input.consumePress("use");
       }
       const w = Math.min(shield.slowed(dt), dt * wheel.fraction());
+      // R4 review (GPU1, finding 6): the health, vacuum and melee timers are
+      // the game's too, so they run on the slowed step under hold Q.
+      health.update(w);
       // GAME-07: the finisher holds the player for its whole run; while it
       // is active the controller is not stepped at all. GAME-08: the
       // vacuum holds the player exactly as the finisher does (whatever
       // that is on main: the controller, the melee and the flash's use
       // block are all off while it sucks). The charge counts up either
       // way: it fills in rechargeSeconds, lock or no lock.
-      vacuum.stepCharge(dt);
+      vacuum.stepCharge(w);
       if (finisher.active) {
         // The pop step sounds FX-pop itself (FoamerSystem.pop); only the
         // squeeze sound goes with the start below.
@@ -896,6 +905,9 @@ export async function createGame<T extends BuiltGame>(hooks: GameHooks<T>): Prom
           if (wheelOpen) {
             wheelView?.hide();
             wheelOpen = false;
+            // R4 review (GPU1, finding 4): the hold ends with the wheel, or
+            // the world stays slow with no wheel on screen.
+            wheel.cancel();
           }
           loadout.select(i);
         }
@@ -904,7 +916,7 @@ export async function createGame<T extends BuiltGame>(hooks: GameHooks<T>): Prom
       if (!wheel.held && input.wasPressed("weaponPrev")) loadout.prev();
       // GAME-06: the melee's timers (the swing, the bash's cooldown, the
       // parry and timer refills) with the shield's own read handed over.
-      const me = melee.update(dt, shield);
+      const me = melee.update(w, shield);
       if (me.refills > 0) {
         audio.play("ML-charge");
         // The pip's pulse when a parry (or the timer) refills a charge.

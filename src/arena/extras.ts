@@ -564,8 +564,10 @@ export function arenaExtras(
   };
   barrels.onGone = (centre, radius) => g.darts.releaseInSphere(centre, radius);
   const barrelsExplode = g.explosion.onExplode;
-  g.explosion.onExplode = (p, radius) => {
-    barrelsExplode(p, radius);
+  // R4 review (GPU1, finding 1): the profile goes through, or the blast's
+  // sound and kick fall back to the defaults.
+  g.explosion.onExplode = (p, radius, profile) => {
+    barrelsExplode(p, radius, profile);
     barrels.onBlast(p, radius);
   };
   const blasterName = (id: string) =>
@@ -623,6 +625,10 @@ export function arenaExtras(
     player.pitch = 0;
     foamers.clear();
     // ED-01: the placed Foamers come back with the ammo boxes.
+    // R4 review (GPU1, finding 3): the old tags go before the fresh spawn,
+    // not after it in resetEditorLogic (that wiped the new ones too, so a
+    // killed trigger on a placed Foamer never fired after a restart).
+    tagged.length = 0;
     placed.spawnAll();
     pickups.clear();
     pickups.loadLevelBoxes(LEVEL); // LVL-02a: the file boxes come back
@@ -911,7 +917,6 @@ export function arenaExtras(
   }
   let keyHintCooldown = 0;
   function resetEditorLogic() {
-    tagged.length = 0;
     pendingSpawns.length = 0;
     for (const id of level.prims.keys()) level.prims.get(id)!.setShown(false);
     for (const h of breakables.handles.values()) h.setShown(false);
@@ -1052,6 +1057,7 @@ export function arenaExtras(
       if (player.feet < FALL_LIMIT) {
         player.teleport(start);
         foamers.clear();
+        tagged.length = 0; // the old tags go with the old Foamers
         placed.spawnAll();
         pickups.clear();
         pickups.loadLevelBoxes(LEVEL);
