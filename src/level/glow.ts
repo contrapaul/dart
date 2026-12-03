@@ -5,8 +5,10 @@ import renderData from "../../data/render.json";
 
 // R4-24: the real lights of a glowing shape. Emissive is free and always on
 // (see materialFor); the real light is opt-in per prim (glowLight), capped
-// at data/render.json `glow.maxLights`, and never has shadows. Hidden
-// prims get no light, because they are not drawn.
+// at data/render.json `glow.maxLights`, and never has shadows. A hidden
+// prim's light is there but dark until a trigger shows it; show and hide
+// change only the intensity, never `visible` (that changes the light count
+// and recompiles every lit material). Review at merge.
 
 const GLOW = (renderData as { glow?: { maxLights?: number; intensityPerGlow?: number; rangeFactor?: number; minRange?: number } }).glow ?? {};
 const MAX_LIGHTS = GLOW.maxLights ?? 6;
@@ -35,7 +37,7 @@ export function glowRange(prim: Prim): number {
 }
 
 /** Builds one point light per prim that opts in (glowLight and glow > 0),
- *  in file order, capped at maxLights. Hidden prims get no light. Returns a
+ *  in file order, capped at maxLights. A hidden prim's starts dark. Returns a
  *  map id -> handle, the same shape as the hazard handles, so the prim
  *  show/hide path can toggle both the same way. */
 export function buildGlows(scene: THREE.Scene, level: Level, _preset: QualityPreset): BuiltGlows {
@@ -43,17 +45,17 @@ export function buildGlows(scene: THREE.Scene, level: Level, _preset: QualityPre
   let count = 0;
   for (const prim of level.prims ?? []) {
     if (count >= MAX_LIGHTS) break;
-    if (prim.hidden === true) continue;
     const glow = prim.glow ?? 0;
     if (!prim.glowLight || glow <= 0) continue;
-    const light = new THREE.PointLight(new THREE.Color(prim.colour), glow * INTENSITY_PER_GLOW, glowRange(prim), 2);
+    const on = glow * INTENSITY_PER_GLOW;
+    const light = new THREE.PointLight(new THREE.Color(prim.colour), prim.hidden === true ? 0 : on, glowRange(prim), 2);
     light.position.set(...prim.pos);
     light.castShadow = false;
     scene.add(light);
     handles.set(prim.id, {
       id: prim.id,
       light,
-      setShown: (shown: boolean) => { light.visible = shown; },
+      setShown: (shown: boolean) => { light.intensity = shown ? on : 0; },
     });
     count += 1;
   }

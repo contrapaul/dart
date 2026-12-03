@@ -22,15 +22,25 @@ function level(prims: Prim[]): Level {
 }
 
 describe("buildGlows", () => {
-  it("caps at maxLights, in file order, and gives hidden prims none", () => {
+  // Review at merge: a hidden glowing prim gets its light too, dark until a
+  // trigger shows it (with none, a shown prim never lit), and show and hide
+  // change only the intensity (a light's visible change recompiles every
+  // lit material: a stutter).
+  it("caps at maxLights in file order; a hidden prim's light starts dark", () => {
     const prims = Array.from({ length: 9 }, (_, i) => prim(`p${i}`, { pos: [i * 3, 1, 0] }));
     prims[3] = prim("p3", { pos: [3 * 3, 1, 0], hidden: true });
     const scene = new THREE.Scene();
     const built = buildGlows(scene, level(prims), PRESET);
-    expect(built.handles.size).toBe(6);
-    expect([...built.handles.keys()]).toEqual(["p0", "p1", "p2", "p4", "p5", "p6"]);
-    // The cap is on the visible prims in file order, so p7 and p8 are out.
+    expect([...built.handles.keys()]).toEqual(["p0", "p1", "p2", "p3", "p4", "p5"]);
     expect(scene.children.filter((c) => c instanceof THREE.PointLight).length).toBe(6);
+    const dark = built.handles.get("p3")!;
+    expect(dark.light.intensity).toBe(0);
+    expect(dark.light.visible).toBe(true);
+    dark.setShown(true);
+    expect(dark.light.intensity).toBe(1 * 5);
+    dark.setShown(false);
+    expect(dark.light.intensity).toBe(0);
+    expect(dark.light.visible).toBe(true);
   });
 
   it("skips prims without glow or without glowLight", () => {
@@ -62,14 +72,15 @@ describe("buildGlows", () => {
     expect(built.handles.get("small")!.light.distance).toBe(2);
   });
 
-  it("setShown toggles visibility and dispose removes the light", () => {
+  it("setShown darkens and relights (never hides) and dispose removes the light", () => {
     const scene = new THREE.Scene();
     const built = buildGlows(scene, level([prim("p")]), PRESET);
     const handle = built.handles.get("p")!;
     handle.setShown(false);
-    expect(handle.light.visible).toBe(false);
-    handle.setShown(true);
+    expect(handle.light.intensity).toBe(0);
     expect(handle.light.visible).toBe(true);
+    handle.setShown(true);
+    expect(handle.light.intensity).toBe(5);
     const before = scene.children.length;
     built.dispose();
     expect(scene.children.length).toBe(before - 1);
