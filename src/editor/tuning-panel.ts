@@ -101,25 +101,25 @@ function buildRow(row: FieldValue, f: PlacedFoamer, spec: ReturnType<typeof tune
     commit(field.patch(spec, rig, n), f, ctx, `tuning ${field.id}`);
     ctx.redraw();
   });
-  label.append(name, input);
-  if (changed) {
-    const reset = document.createElement("button");
-    reset.type = "button";
-    reset.className = "tuning-reset";
-    reset.textContent = "reset";
-    reset.title = "Back to the committed value";
-    reset.addEventListener("click", () => {
-      // Forget the change (the GPU1 reviewer: writing the committed value
-      // back left a no-op entry, kept the "changed" note on and went into
-      // the export).
-      const which = field.patch(spec, rig, committedValue(field, f.foamer));
-      if (mode === "own") {
-        ctx.change({ tuning: removeLeaves(f.tuning, which) }, `reset ${field.id}`);
-      } else untuneFoamer(f.foamer, which);
-      ctx.redraw();
-    });
-    label.append(reset);
-  }
+  const reset = document.createElement("button");
+  reset.type = "button";
+  reset.className = "tuning-reset";
+  reset.textContent = "reset";
+  reset.title = "Back to the committed value";
+  // Always present in its own column so the row never reflows (R4-01). A
+  // disabled button swallows its click.
+  reset.disabled = !changed;
+  reset.addEventListener("click", () => {
+    // Forget the change (the GPU1 reviewer: writing the committed value
+    // back left a no-op entry, kept the "changed" note on and went into
+    // the export).
+    const which = field.patch(spec, rig, committedValue(field, f.foamer));
+    if (mode === "own") {
+      ctx.change({ tuning: removeLeaves(f.tuning, which) }, `reset ${field.id}`);
+    } else untuneFoamer(f.foamer, which);
+    ctx.redraw();
+  });
+  label.append(name, input, reset);
   return label;
 }
 

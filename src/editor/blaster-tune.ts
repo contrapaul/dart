@@ -63,7 +63,7 @@ export class TunePanel {
       // the drag, not the store echo.
       if (document.activeElement !== row.input) row.input.value = String(valueInForce(id, field, mods));
       row.out.textContent = String(valueInForce(id, field, mods));
-      row.reset.hidden = !isChanged(id, field);
+      row.reset.disabled = !isChanged(id, field);
       row.input.disabled = setByMod(id, field, mods);
     }
   }
@@ -97,21 +97,17 @@ export class TunePanel {
     reset.type = "button";
     reset.className = "tuneReset";
     reset.textContent = "Reset";
+    reset.disabled = !isChanged(id, field);
     reset.addEventListener("click", () => {
       // Forget the change rather than write the committed value back.
       untuneBlaster(id, patchFor(field, 0));
     });
-    this.showOrHideReset(reset, isChanged(id, field));
     // The readout follows the input, not the store (the store rebuilds the
     // panel on every change, so a store echo would fight the slider).
     input.addEventListener("input", () => { out.textContent = input.value; });
     row.append(name, input, out, reset);
     this.root.appendChild(row);
     this.rows.set(field.key, { input, out, reset });
-  }
-
-  private showOrHideReset(reset: HTMLButtonElement, changed: boolean): void {
-    reset.hidden = !changed;
   }
 
   private addButtons(): void {

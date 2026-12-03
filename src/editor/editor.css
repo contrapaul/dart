@@ -1003,6 +1003,10 @@ button.on {
   padding: 0.1rem 0.3rem;
   cursor: pointer;
 }
+#inspector .tuning-reset:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
 #inspector .tuning-buttons {
   display: flex;
   flex-wrap: wrap;
@@ -1182,4 +1186,5 @@ button.on {
 .blaster-tune .tuneVal { color: var(--muted); text-align: right; font-variant-numeric: tabular-nums; }
 .blaster-tune .tuneRow input[type="range"] { width: 100%; }
 .blaster-tune .tuneReset { min-width: 44px; }
+.blaster-tune .tuneReset:disabled { opacity: 0.35; cursor: default; }
 .blaster-tune .tuneButtons { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
