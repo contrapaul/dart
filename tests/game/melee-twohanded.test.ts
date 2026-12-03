@@ -242,6 +242,9 @@ describe("R4-12: the pickup arms and selects the two-handed weapon", () => {
       ],
     } as unknown as Level);
     expect(p.count("melee")).toBe(1);
+    // The pickup shows the two-handed weapon's own model (arm + no parts
+    // of the sword): the weapon stack, with more than one part.
+    expect(p.list[0]!.mesh.children.length).toBeGreaterThanOrEqual(2);
     // A player with only M01 (the default in this rig) does not take it
     // until they own it; the pickup arm rule is tested next.
     expect(g.melee.ownedIds).toEqual(["M01"]);
