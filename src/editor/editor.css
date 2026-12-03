@@ -1003,6 +1003,10 @@ button.on {
   padding: 0.1rem 0.3rem;
   cursor: pointer;
 }
+#inspector .tuning-reset:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
 #inspector .tuning-buttons {
   display: flex;
   flex-wrap: wrap;
