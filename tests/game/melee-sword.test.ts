@@ -92,7 +92,7 @@ describe("the campaign owns hand weapons (MEL-01)", () => {
     // The first is found in 2-1, just before Arena 1.
     expect(foundMeleeAt("2-1")).toBe("M01");
     expect(foundMeleeAt("1-2")).toBeNull();
-    expect([...MELEE_IDS_KNOWN]).toEqual(["M01"]);
+    expect([...MELEE_IDS_KNOWN]).toEqual(["M01", "M02"]); // M02 joins the known set (R4-12)
   });
 
   it("a level outside the order owns the start set alone, the blaster rule", () => {
