@@ -81,6 +81,43 @@ export function heightAt(t: Terrain, x: number, z: number): number | null {
   return u >= v ? h00 + u * (h10 - h00) + v * (h11 - h10) : h00 + v * (h01 - h00) + u * (h11 - h01);
 }
 
+/** The terrain's blended colour at (x, z), across the same two triangles
+ *  and same corner blending as the mesh, in linear space. Null off the
+ *  terrain. */
+export function colorAt(t: Terrain, x: number, z: number): THREE.Color | null {
+  const fx = (x - t.origin[0]) / t.cell;
+  const fz = (z - t.origin[2]) / t.cell;
+  if (fx < 0 || fz < 0 || fx > t.nx || fz > t.nz) return null;
+  const i = Math.min(t.nx - 1, Math.floor(fx));
+  const j = Math.min(t.nz - 1, Math.floor(fz));
+  const u = fx - i;
+  const v = fz - j;
+  const W = t.nx + 1;
+  const colours = t.layers.map((l) => new THREE.Color(l.colour));
+  const c00 = new THREE.Color();
+  const c10 = new THREE.Color();
+  const c01 = new THREE.Color();
+  const c11 = new THREE.Color();
+  blendColour(t, j * W + i, colours, c00);
+  blendColour(t, j * W + i + 1, colours, c10);
+  blendColour(t, (j + 1) * W + i, colours, c01);
+  blendColour(t, (j + 1) * W + i + 1, colours, c11);
+  // Same two-triangle split as heightAt: (00, 11, 10) when u >= v.
+  const out = new THREE.Color();
+  if (u >= v) {
+    out.copy(c00);
+    out.r += u * (c10.r - c00.r) + v * (c11.r - c10.r);
+    out.g += u * (c10.g - c00.g) + v * (c11.g - c10.g);
+    out.b += u * (c10.b - c00.b) + v * (c11.b - c10.b);
+  } else {
+    out.copy(c00);
+    out.r += v * (c01.r - c00.r) + u * (c11.r - c01.r);
+    out.g += v * (c01.g - c00.g) + u * (c11.g - c01.g);
+    out.b += v * (c01.b - c00.b) + u * (c11.b - c01.b);
+  }
+  return out;
+}
+
 /** The brush's weight at a distance: 1 at the centre, 0 at the rim, smooth. */
 export function falloff(d: number, radius: number): number {
   if (d >= radius) return 0;
