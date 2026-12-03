@@ -20,6 +20,7 @@ import { updateAim } from "../weapons/aim";
 import { DartImpacts, type VoxelTarget } from "../weapons/impacts";
 import { ExplosionSystem } from "../weapons/explosion";
 import explosionData from "../../data/explosion.json";
+import { blastKickDeg, totalKickDeg } from "../render/blast-kick";
 import { FoamerSystem } from "../foamers/foamers";
 import type { Foamer } from "../foamers/foamer";
 import { chargeOf } from "../foamers/charge";
@@ -285,8 +286,9 @@ export async function createGame<T extends BuiltGame>(hooks: GameHooks<T>): Prom
   const explosion = new ExplosionSystem(world, debris, [voxelMesh]);
   explosion.ignore(player.collider); // never pushed, never hurt
   const blastFx = new BlastFx(scene);
-  // R4-10b: the blast kick, decays in the render loop like melee.kick.
-  let blastKickLeft = 0;
+  // R4-10c: the blast kick, decays in the render loop like melee.kick. A
+// kick per blast (distance-scaled), summed and capped in viewClimb.
+  let blastKicks: { left: number; peak: number }[] = [];
   // Dart hits on a voxel wall carve a crater and throw foam debris.
   const impacts = new DartImpacts(darts, debris, voxelTargets, explosion);
   // ENG-08 stage 3b: one director and one nav grid for the level, baked
@@ -345,7 +347,12 @@ export async function createGame<T extends BuiltGame>(hooks: GameHooks<T>): Prom
     const prof = profile ? explosionData.profiles[profile] : undefined;
     audio.play("FX-explode", { position: p, volume: prof?.soundVolume ?? 1, rate: prof?.soundRate ?? 1 });
     blastFx.spawn(p, radius);
-    blastKickLeft = explosionData.fx.kickTime;
+    const playerPos = player.eye(1, _playerPos);
+    const peak = blastKickDeg(
+      playerPos.distanceTo(p), radius, prof?.kickScale ?? 1,
+      explosionData.fx, store.value.reduceShake,
+    );
+    if (peak > 0) blastKicks.push({ left: explosionData.fx.kickTime, peak });
   };
   // GAME-10a: the F02's foam balls. They have no physics bodies (kinematic
   // raycasts), so they need no place of their own in the physics order.
@@ -918,9 +925,8 @@ export async function createGame<T extends BuiltGame>(hooks: GameHooks<T>): Prom
    *  the drawn view up. The fixed step aims with it too, so a shot goes
    *  where the crosshair is drawn while the view climbs. */
   function viewClimb(): number {
-    const kick = blastKickLeft > 0
-      ? (explosionData.fx.kickDeg * Math.PI / 180) * (blastKickLeft / explosionData.fx.kickTime)
-      : 0;
+    const peaks = blastKicks.map((k) => k.peak * (k.left / explosionData.fx.kickTime));
+    const kick = totalKickDeg(peaks, explosionData.fx.kickDeg) * (Math.PI / 180);
     return loadout.active.climb + shield.kick + shield.parryKick + melee.kick + kick;
   }
 
@@ -932,7 +938,8 @@ export async function createGame<T extends BuiltGame>(hooks: GameHooks<T>): Prom
     } else pausedClock = renderJson.pausedFrame;
     if (!ui.paused) {
       blastFx.update(dt);
-      if (blastKickLeft > 0) blastKickLeft = Math.max(0, blastKickLeft - dt);
+      for (const k of blastKicks) k.left = Math.max(0, k.left - dt);
+      blastKicks = blastKicks.filter((k) => k.left > 0);
     }
     // Everything that moves on the fixed step is drawn alpha of the way
     // between its last two steps, so it moves smoothly at any refresh rate.
