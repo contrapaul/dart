@@ -121,6 +121,22 @@ export class DebrisSystem {
     }
   }
 
+  /** R4-20: raw-colour impact cubes. Same ring, cap and fade as every other
+   *  chunk; the colour is a THREE.Color in linear space (not a voxel material id). */
+  sprayImpact(at: THREE.Vector3, normal: THREE.Vector3, colour: THREE.Color,
+    count: number, size: number, speedShare = 1, life = this.lifetime) {
+    const n = normal.clone().normalize();
+    for (let k = 0; k < count; k++) {
+      const dir = new THREE.Vector3(
+        n.x + (Math.random() - 0.5) * 0.8,
+        n.y + Math.random() * 0.6 + 0.4,
+        n.z + (Math.random() - 0.5) * 0.8,
+      ).normalize();
+      const speed = (T.minSpeed + Math.random() * (T.maxSpeed - T.minSpeed)) * speedShare;
+      this.add(at, dir.multiplyScalar(speed).setY(dir.y + T.upBoost), size, colour, life);
+    }
+  }
+
   /** ENV-05: one loose chunk with a velocity the caller picked (a barrel's
    *  leak spray), so a seeded caller can aim it. The same ring slots and
    *  the same hard cap as every other chunk; the colour is a material id.
@@ -182,7 +198,7 @@ export class DebrisSystem {
     this.mesh.instanceMatrix.needsUpdate = true;
   }
 
-  private add(pos: THREE.Vector3, vel: THREE.Vector3, size: number, mat: number, life = this.lifetime) {
+  private add(pos: THREE.Vector3, vel: THREE.Vector3, size: number, mat: number | THREE.Color, life = this.lifetime) {
     const i = this.next;
     this.next = (this.next + 1) % this.slots.length;
     const s = this.slots[i];
@@ -208,7 +224,11 @@ export class DebrisSystem {
     s.life = life;
     s.prevT.copy(pos);
     s.prevQ.identity();
-    this.color.setRGB(this.colors[mat * 3], this.colors[mat * 3 + 1], this.colors[mat * 3 + 2]);
+    if (typeof mat === "number") {
+      this.color.setRGB(this.colors[mat * 3], this.colors[mat * 3 + 1], this.colors[mat * 3 + 2]);
+    } else {
+      this.color.copy(mat);
+    }
     this.mesh.setColorAt(i, this.color);
     this.mesh.instanceColor!.needsUpdate = true;
   }
