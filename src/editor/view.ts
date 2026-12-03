@@ -15,6 +15,7 @@ import { buildLights, sceneLights, type BuiltLights } from "../level/lights";
 import { applyLookEnvironment, applyLookToRenderer, resolveLook } from "../render/look";
 import { isUpright, yawOf } from "./group-transform";
 import { markerMode } from "./marker-mode";
+import { HiddenIds, drawnOut, pickSkipSet } from "./hide";
 
 // ED-02 stage 2: everything the editor draws and the camera that flies over
 // it. The page (src/editor/main.ts) owns the document and the panels; this
@@ -308,9 +309,32 @@ export class EditorView {
    *  page hands the set over each redraw; the pick unions it with its own
    *  skip parameter. */
   private lockedSkip = new Set<string>();
+  /** R4-05: ids hidden while editing, never saved, cleared on New and on
+   *  opening another map. The rebuild applies it, so a hidden thing stays
+   *  hidden. */
+  private hidden = new HiddenIds();
+
+  /** Applies the hidden set (and the starting-hidden flag) to every mesh
+   *  and marker in the scene. */
+  refreshVisibility() {
+    for (const prim of this.shownLevel?.prims ?? []) {
+      const mesh = this.meshes.get(prim.id);
+      if (mesh) mesh.visible = drawnOut(this.hidden, prim.id, prim.hidden === true, this.skippingHidden);
+    }
+    for (const [id, marker] of this.markerData) {
+      marker.object.visible = drawnOut(this.hidden, id, false, false);
+    }
+  }
 
   setLocked(ids: Set<string>) {
     this.lockedSkip = new Set(ids);
+  }
+
+  /** Forgets every hidden id (New, opening another map). The outliner's
+   *  rows are rebuilt by the same redraw, so the eyes reset too. */
+  clearHidden() {
+    this.hidden.clear();
+    this.refreshVisibility();
   }
 
 
@@ -437,6 +461,7 @@ export class EditorView {
   }
 
   private addMarker(id: string, marker: Marker) {
+    marker.object.visible = drawnOut(this.hidden, id, false, false);
     marker.object.userData.id = id;
     marker.object.traverse((child) => { child.userData.id = id; });
     this.markers.add(marker.object);
@@ -482,7 +507,7 @@ export class EditorView {
     // floor and a drag started from there).
     primMatrix(prim).decompose(mesh.position, mesh.quaternion, mesh.scale);
     mesh.userData.id = prim.id;
-    mesh.visible = !(this.skippingHidden && prim.hidden === true);
+    mesh.visible = drawnOut(this.hidden, prim.id, prim.hidden === true, this.skippingHidden);
     this.prims.add(mesh);
     this.meshes.set(prim.id, mesh);
   }
@@ -494,7 +519,7 @@ export class EditorView {
     this.skippingHidden = on;
     for (const prim of this.shownLevel?.prims ?? []) {
       const mesh = this.meshes.get(prim.id);
-      if (mesh && prim.hidden === true) mesh.visible = !on;
+      if (mesh) mesh.visible = drawnOut(this.hidden, prim.id, prim.hidden === true, on);
     }
   }
 
@@ -804,7 +829,7 @@ export class EditorView {
     // The skip set is what a caller already passes (a selected thing, a
     // box select); locked ids are added to it so a locked thing passes
     // through a pick.
-    const skipAll = new Set([...this.lockedSkip, ...(skip ?? [])]);
+    const skipAll = pickSkipSet(this.lockedSkip, this.hidden, skip);
     this.raycaster.setFromCamera(new THREE.Vector2(ndcX, ndcY), this.camera);
     // ED-34: the terrain is ground: a hit on it has no id, like the floor.
     const targets: THREE.Object3D[] = [...this.prims.children, ...this.shell.children];
@@ -825,7 +850,7 @@ export class EditorView {
         for (let node: THREE.Object3D | null = h.object; node; node = node.parent) {
           if (node.parent === this.markers) {
             const id = node.userData.id as string | undefined;
-            if (id && this.lockedSkip.has(id)) return false;
+            if (id && skipAll.has(id)) return false;
             return true;
           }
         }
@@ -1069,15 +1094,18 @@ export class EditorView {
     return mesh;
   }
 
-  /** True while a prim's mesh is shown (the outliner's eye state). */
+  /** True while a thing is hidden while editing (the outliner's eye
+   *  state), for prims and markers alike. */
   isHidden(id: string): boolean {
-    return this.meshes.get(id)?.visible === false;
+    return this.hidden.has(id);
   }
 
-  /** Hides a prim's mesh while editing (the outliner's eye, not saved). */
+  /** Hides or shows a thing while editing (the outliner's eye, not saved).
+   *  Survives rebuilds: the rebuild applies the set. */
   setVisible(id: string, visible: boolean) {
-    const mesh = this.meshes.get(id);
-    if (mesh) mesh.visible = visible;
+    if (visible) this.hidden.remove(id);
+    else this.hidden.add(id);
+    this.refreshVisibility();
   }
 
   /** True while the handles are being dragged, so clicks do not reselect. */

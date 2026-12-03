@@ -413,6 +413,22 @@ function partName(id: string): string {
   return id;
 }
 
+/** The eye on a row: hides or shows the thing while editing, not saved.
+ *  Reads the view's set, so the look survives a redraw. */
+function eyeButton(id: string): HTMLButtonElement {
+  const eye = document.createElement("button");
+  eye.type = "button";
+  eye.textContent = "o";
+  eye.title = "Hide or show while editing";
+  eye.classList.toggle("on", view.isHidden(id));
+  eye.addEventListener("click", () => {
+    const hidden = !view.isHidden(id);
+    view.setVisible(id, !hidden);
+    eye.classList.toggle("on", hidden);
+  });
+  return eye;
+}
+
 function buildOutliner() {
   const host = $("outlinerList");
   host.replaceChildren();
@@ -470,17 +486,8 @@ function buildOutliner() {
       name.textContent = prim.id;
       name.addEventListener("click", (e) => pick(prim.id, e.shiftKey));
       outlinerRenameable(row, name, prim.id);
-      const eye = document.createElement("button");
-      eye.type = "button";
-      eye.textContent = "o";
-      eye.title = "Hide or show while editing";
-      eye.addEventListener("click", () => {
-        const mesh = !view.isHidden(prim.id);
-        view.setVisible(prim.id, !mesh);
-        eye.classList.toggle("on", mesh);
-      });
       const lock = lockButton(prim.locked === true, () => togglePrimLock(prim));
-      row.append(name, eye, lock);
+      row.append(name, eyeButton(prim.id), lock);
       rows.append(row);
     }
     host.append(group);
@@ -498,11 +505,10 @@ function buildOutliner() {
       name.textContent = partName(entry.id);
       name.addEventListener("click", (e) => pick(entry.id, e.shiftKey));
       outlinerRenameable(row, name, entry.id);
+      row.append(name, eyeButton(entry.id));
       if (isLockableKind(kind) && "locked" in entry) {
         const lock = lockButton((entry as { locked?: boolean }).locked === true, () => toggleEntryLock(kind, entry.id));
-        row.append(name, lock);
-      } else {
-        row.append(name);
+        row.append(lock);
       }
       rows.append(row);
     }
@@ -2604,6 +2610,7 @@ let opening = false;
 
 function load(level: Level, key: string | null) {
   selected.clear();
+  view.clearHidden();
   savedKey = key;
   extraProblems = [];
   modelWarnings.clear();
