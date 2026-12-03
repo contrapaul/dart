@@ -56,7 +56,9 @@ export class BlastFx {
     for (let i = 0; i < FX.maxLights; i++) {
       const light = new THREE.PointLight(FX.lights.color, 0, FX.lights.range, 2);
       light.castShadow = false;
-      light.visible = false;
+      // Always on, at intensity 0 when idle: switching a light's visible
+      // changes the scene's light count, which recompiles every lit
+      // material (a stutter on the first blast). Review at merge.
       scene.add(light);
       this.lights.push(light);
     }
@@ -126,12 +128,10 @@ export class BlastFx {
       const light = this.lights[i]!;
       const slot = live[i];
       if (!slot || slot.age >= FX.flash.durationSeconds) {
-        light.visible = false;
         light.intensity = 0;
         continue;
       }
       const t = slot.age / FX.flash.durationSeconds;
-      light.visible = true;
       light.position.copy(slot.flash.position);
       light.intensity = FX.lights.intensity * (1 - t);
     }
