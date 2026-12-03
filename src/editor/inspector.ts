@@ -1,4 +1,5 @@
 import hazardData from "../../data/hazards.json";
+import renderData from "../../data/render.json";
 import type { Prim, PrimBehaviour, PrimShape, Vec3 } from "../level/format";
 import { isVoxelBreakable } from "../level/validate";
 import { GRID, LIMITS, PALETTE, ROTATE_STEP, snapAxis } from "./doc";
@@ -8,6 +9,7 @@ import { SURFACES, SURFACE_NAMES } from "../render/surfaces";
 // prim and calls back with a patch; the page turns the patch into one undo
 // step, so typing a number or picking a colour is one Ctrl+Z away.
 
+const MAX_GLOW = ((renderData as { glow?: { maxEmissive?: number } }).glow?.maxEmissive ?? 2);
 const HAZARD_LOOKS = (hazardData as { looks: Record<string, unknown> }).looks;
 const HAZARD_DEFAULTS = (hazardData as { defaults: { dps: number; slow: number } }).defaults;
 
@@ -161,6 +163,29 @@ export function buildPrimFields(host: HTMLElement, prims: Prim[], ctx: Inspector
     Object.fromEntries(SURFACE_NAMES.map((n) => [n, SURFACES[n]?.label ?? n])),
   ));
   host.append(surfaceLabel);
+
+  // R4-24: the glow fields, beside colour and surface. A hazard glows via
+  // its look, so the fields are hidden there (the validator refuses them).
+  if (first.behaviour !== "hazard") {
+    const glowLabel = label("glow");
+    const glowInput = numberInput(first.glow ?? 0, 0.1, (n) => {
+      const g = Math.max(0, Math.min(MAX_GLOW, n));
+      ctx.change({ glow: g, glowLight: g > 0 ? first.glowLight : false }, `glow ${g}`);
+      ctx.redraw();
+    });
+    glowLabel.append(glowInput);
+    host.append(glowLabel);
+    const lightLabel = document.createElement("label");
+    const light = document.createElement("input");
+    light.type = "checkbox";
+    light.checked = first.glowLight === true;
+    light.disabled = !(typeof first.glow === "number" && first.glow > 0);
+    light.addEventListener("change", () => {
+      ctx.change({ glowLight: light.checked }, "glow light");
+    });
+    lightLabel.append(document.createTextNode("glow light"), light);
+    host.append(lightLabel);
+  }
 
   const behaviourLabel = label("behaviour");
   behaviourLabel.append(selectField(

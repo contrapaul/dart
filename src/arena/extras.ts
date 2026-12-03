@@ -21,6 +21,7 @@ import {
 import { buildAmbushes } from "../level/ambush";
 import { applySky } from "../render/sky";
 import { buildLights, type BuiltLights } from "../level/lights";
+import { buildGlows, type BuiltGlows } from "../level/glow";
 import { QUALITY } from "../render/quality";
 import { PlacedFoamers } from "../level/placed";
 import foamerData from "../../data/foamers.json";
@@ -97,6 +98,8 @@ export interface ArenaBuilt extends BuiltGame {
   hazards: Hazards;
   /** ED-32: the level's lights, built here with the sky. */
   lights: BuiltLights;
+  /** R4-24: the real lights of the level's glowing prims. */
+  glows: BuiltGlows;
 }
 
 /** Builds the level file's geometry in the shared game's build hook. */
@@ -108,6 +111,8 @@ export function buildArena({ rapier, world, scene, mesherPool, renderer }: Build
   // ED-32: the level's lights and lighting, after the sky, before the
   // geometry goes in.
   const lights = buildLights(scene, LEVEL, QUALITY.preset);
+  // R4-24: the real lights of the glowing prims, built here with the hazards.
+  const glows = buildGlows(scene, LEVEL, QUALITY.preset);
   // R3-06 (the lead, from its request): the level's look in the game too,
   // as the editor view shows it. The low preset has no sky light.
   const look = resolveLook(LEVEL.lighting?.gi, undefined, !QUALITY.preset.shadows && !QUALITY.preset.antialias);
@@ -116,6 +121,7 @@ export function buildArena({ rapier, world, scene, mesherPool, renderer }: Build
   return {
     hazards,
     lights,
+    glows,
     blockedAt: hazards.blocksAt,
     voxels: level.voxels,
     voxelMesh: level.voxelMesh,
@@ -868,6 +874,7 @@ export function arenaExtras(
       level.models.handles.get(id)?.setShown(shown);
       hazards.setShown(id, shown);
       built.lights.handles.get(id)?.setVisible(shown);
+      built.glows.handles.get(id)?.setShown(shown);
       for (const b of onButtons.get(id) ?? []) b.setShown(shown);
       physics.setShown(id, shown);
       if (shown) placed.wake([id]);
@@ -914,6 +921,7 @@ export function arenaExtras(
     for (const h of level.models.handles.values()) h.setShown(false);
     for (const p of LEVEL.prims ?? []) if (p.behaviour === "hazard") hazards.setShown(p.id, !p.hidden);
     for (const l of LEVEL.lights ?? []) built.lights.handles.get(l.id)?.setVisible(!l.hidden);
+    for (const g of built.glows.handles.values()) g.setShown(!(LEVEL.prims ?? []).find((p) => p.id === g.id)?.hidden);
     for (const [id, state] of levelDoorStart) level.doors.get(id)?.setState(state);
     keys.reset();
     showKeys();
