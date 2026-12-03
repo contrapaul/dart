@@ -19,3 +19,4 @@ r4-10c: src/render/blast-fx.ts, src/render/blast-blobs.ts, src/render/blast-kick
 r4-25: src/editor/section.ts, tests/editor/section.test.ts, tasks/R4-25.md
 r4-23: tests/level/glow-material.test.ts, tasks/R4-23.md
 r4-11b: src/ui/wheel.ts, src/ui/wheel-view.ts, src/render/side-view.ts, tests/ui/wheel.test.ts, tests/ui/side-view.test.ts, tasks/R4-11b.md
+r4-24: src/level/glow.ts, tests/level/glow.test.ts, tasks/R4-24.md
