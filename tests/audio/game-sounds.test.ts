@@ -589,6 +589,22 @@ describe("card test 9: player", () => {
     expect(steps).toBeLessThanOrEqual(11);
   });
 
+  // Paul, 2026-12-03: sprint steps are their own recordings.
+  it("a sprint plays PL-sprint-hard steps, not PL-step-hard", () => {
+    const { player, world, sink, gs } = makeProbed();
+    const { state, input } = moveInput();
+    state.move.x = 1;
+    state.down.add("sprint");
+    const SPRINT = { ...NO, sprintHeld: true };
+    for (let i = 0; i < 240; i++) {
+      player.update(DT, input);
+      world.step();
+      gs.update(DT, SPRINT);
+    }
+    expect(countOf(ids(sink.log), "PL-sprint-hard")).toBeGreaterThan(3);
+    expect(countOf(ids(sink.log), "PL-step-hard")).toBe(0);
+  });
+
   it("no steps while airborne, and a jump plays PL-jump once", () => {
     const { player, world, sink, gs } = makeProbed();
     const { state, input } = moveInput();
@@ -664,7 +680,9 @@ describe("card test 9: player", () => {
 });
 
 describe("PT-04: the sound cuts", () => {
-  it("a weapon switch plays neither BX-holster nor BX-draw", () => {
+  // Paul, 2026-12-03: the switch sound is back, with his recordings: one
+  // BX-draw at each halfway swap, still no BX-holster.
+  it("a weapon switch plays BX-draw once at the swap, and no BX-holster", () => {
     const { lo, sink, gs } = makeProbed();
     const step = (c: typeof NO) => {
       lo.update(DT, c, AIM);
@@ -679,7 +697,7 @@ describe("PT-04: the sound cuts", () => {
     expect(lo.activeId()).toBe("B03");
     const seen = ids(sink.log);
     expect(countOf(seen, "BX-holster"), "no holster").toBe(0);
-    expect(countOf(seen, "BX-draw"), "no draw").toBe(0);
+    expect(countOf(seen, "BX-draw"), "one draw per switch").toBe(2);
   });
 
   it("the F10 starts no jet loop and the F06 still hums", async () => {

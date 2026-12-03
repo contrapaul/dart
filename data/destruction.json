@@ -33,7 +33,16 @@
     "upBoost": 1.5,
     "density": 0.25,
     "restitution": 0.3,
-    "friction": 0.8
+    "friction": 0.8,
+    "landing": {
+      "_note": "Paul, 2026-12-03: debris landing sounds. A chunk that was falling faster than minSpeed (m/s) and is stopped by more than half of that in one step has landed: one sound for it, once. scatterCount or more landing in one step are one DB-scatter instead. Two landing sounds are at least minGapSeconds apart (the rest of a shower is quiet). A chunk of mediumSize metres or more is DB-land-medium, of bigSize or more DB-land-big, else DB-land-small. A falling piece (a cut-loose island) at rest is DB-land-big from pieceBigRadius metres, else DB-land-medium.",
+      "minSpeed": 1.5,
+      "scatterCount": 4,
+      "minGapSeconds": 0.06,
+      "mediumSize": 0.25,
+      "bigSize": 0.5,
+      "pieceBigRadius": 0.8
+    }
   },
   "islands": {
     "maxSearchVoxels": 6000,

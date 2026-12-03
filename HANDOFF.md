@@ -94,6 +94,64 @@ pushed, waiting on review; the suite there is 1344 tests, 2 skipped.
 
 ## Log
 
+### 2026-12-03: Paul's first sound recordings in the game (Claude Opus 5.5)
+
+Asked (Paul): review the 85 recordings dropped in `src/audio/`, rename and
+move them into the live game, say what is wrong or unclear, and give the
+names to record under this afternoon. Debris recordings are all landings.
+
+Paul's answers: the four "b04" break-open takes go to B03's reload (B03 is
+the break-action); the insert-magazine take is B01, B04, B05 and B06's mag
+in; heavyimpact is the F05 charge impact; the blaster switch sound comes
+back (PT-04 had made it silent).
+
+Built:
+- The raw takes moved, unchanged, to `audio-raw/2026-12-03/` (gitignored,
+  as design/SOUNDS.md asks: raw recordings never go public).
+- `tools/sounds/takes.json` maps each raw take to a sound ID (with a cut
+  where a take holds more than one sound) and `tools/sounds/build.py`
+  writes `public/audio/<ID>-<NN>.mp3` (cut, silence trimmed, faded,
+  levelled to the loudness each ID's synth placeholder had, peaks under
+  -1 dBFS, at most 6 dB of limiting) and fills each ID's "files" line in
+  `data/sounds.json`. 103 files, 32 sounds, 872 KB.
+- New IDs, with synth placeholders copied from the nearest sound:
+  PL-sprint-hard (sprint steps; the game plays it while sprinting),
+  B05-mag-in, B06-mag-out and B06-mag-in (B06-reload is gone), B08-reload,
+  and DB-land-small, DB-land-medium, DB-land-big, DB-scatter.
+- Debris landing (there was no sound for it): a chunk falling faster than
+  1.5 m/s that is stopped plays once by its size, four or more in a step
+  are one DB-scatter, never two within 0.06 s (`src/voxel/debris.ts`
+  onLand, `data/destruction.json` debris.landing); a cut-loose piece at
+  rest plays DB-land-big from 0.8 m radius, else DB-land-medium.
+- Reload cues fitted to the takes: B02 one cue at 0 (take cut to 0.93 s
+  for the 1.0 s reload); B03 latch, open, eject, shell drop, load, close at
+  0.03, 0.1, 0.22, 0.42, 0.5, 0.92; B05 the reload at 0 (cut to three
+  darts) and mag in at 0.88; B06 out at 0.15, in at 0.75; B07 one cue at 0
+  (the whole 2.45 s take); B08 at 0.3.
+- BX-draw plays at the halfway swap of a blaster switch again.
+- The audio engine fetches and decodes every file at once instead of one
+  after another.
+- `design/SOUNDS.md`: the new IDs, a debris section, a Recorded section
+  (10), and the file name rule (one sound per file).
+
+Issues for Paul (also in the reply): heavyimpact 1 to 3 and the pump takes
+clip in the source (re-record a little lower); against the synth they
+replace, the button, the slug hits, B07 reload, B03 fire and the Foamer
+hits came out 8 to 11 dB quieter, and B03 open and close, PU-ammo and
+F05-impact about 3 dB (sharp clicks with little body; more limiting only
+distorted them), so check them by ear and raise volumes or record closer; the four DB levels are guesses; B01, B04 and
+B06 have no mag-out recording and B03 no latch, so those stay synth.
+
+Checks: `npm run check` green (1803 tests, 2 skipped; new: debris landing,
+sprint steps, the draw on a switch), `npm run smoke` green; in the browser
+all 103 files fetch and decode. Not heard: nothing was listened to in
+play (the pane takes no pointer lock and I cannot hear); levels are
+measured, not judged by ear.
+
+Not mine, left alone: an untracked `scratchpad/` folder in the repo root
+(an earlier audio map and rename script from this morning, out of date:
+it names files that no longer exist). It is not committed.
+
 ### 2026-11-30: model scale cube, breakable and voxel models, hollow colliders (Claude Opus 5.5)
 
 Asked (Paul): a yellow uniform node on the scale handles; a breakable

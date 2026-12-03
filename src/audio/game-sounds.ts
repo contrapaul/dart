@@ -13,8 +13,9 @@
 //   mod rebuild replaces the blaster's onShot.
 // - Cues: the active blaster's cue list for its state, sorted by at, is
 //   walked as progress crosses each cue's at, once per priming or reload.
-// - Switching: PT-04 (Paul): silent. The BX-holster and BX-draw calls are
-//   gone; the halfway swap of the loadout plays nothing.
+// - Switching: one BX-draw at the halfway swap of the loadout (PT-04 made
+//   it silent; Paul's recordings brought the draw back, 2026-12-03). No
+//   BX-holster.
 // - Dry fire: BX-dry when the trigger is pressed with an empty blaster
 //   and nothing to reload (a blaster with reserve auto-reloads instead).
 // - Mods: BX-mod-on and BX-mod-off when the active blaster's mod list
@@ -24,9 +25,10 @@
 // - Player: PlayerController.onMove (one callback field, in the style of
 //   onShot): jump, dash, mantle, dash-ready and land. Steps are watched
 //   instead: as long as the player is grounded and not dashing, the run
-//   goes on the stride accumulator, one PL-step-hard every walk (or
-//   sprint) stride in the data. No steps in the air, in a dash, or
-//   mantling (the player is not grounded then). The accumulator resets
+//   goes on the stride accumulator, one PL-step-hard every walk stride
+//   (PL-sprint-hard every sprint stride) in the data. No steps in the
+//   air, in a dash, or mantling (the player is not grounded then). The
+//   accumulator resets
 //   on a jump, dash, mantle or landing.
 // - Level: the AMB-level loop starts when GameSounds is built (the first
 //   click on both pages), is not spatial and runs until the page unloads.
@@ -154,13 +156,16 @@ export class GameSounds {
   // ---- blasters ----
 
   /** The active blaster: the shot wrap, the cues, the dry fire and the
-   *  mod sounds. (PT-04: the switch sounds and the B04 rev loop are gone.) */
+   *  mod sounds. (PT-04: the B04 rev loop is gone; the draw is back.) */
   private watchBlaster(controls: GameSoundsControls): void {
     const lo = this.loadout;
     const idx = lo.activeIndex;
     const b = lo.active;
     if (idx !== this.lastIdx) {
-      // PT-04 (Paul): the halfway swap is silent, no holster and no draw.
+      // PT-04 (Paul) made the swap silent; 2026-12-03 (Paul) the draw is
+      // back with his recordings, one at the halfway swap. Still no
+      // holster: the one sound covers the switch.
+      if (this.lastIdx !== -1) this.sink.play("BX-draw");
       this.lastIdx = idx;
       this.lastMods = lo.modsOf(idx).join(",");
       return; // the new blaster has not moved this step
@@ -256,7 +261,8 @@ export class GameSounds {
     const stride = this.sprint ? this.data.player.strideSprint : this.data.player.strideWalk;
     while (this.paceAcc >= stride) {
       this.paceAcc -= stride;
-      this.sink.play("PL-step-hard");
+      // Paul, 2026-12-03: sprint steps are their own recordings.
+      this.sink.play(this.sprint ? "PL-sprint-hard" : "PL-step-hard");
     }
   }
 

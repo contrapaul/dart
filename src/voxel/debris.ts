@@ -12,6 +12,11 @@ import tuning from "../../data/destruction.json";
 // Chunks live for `lifetime` seconds, shrink away over `fadeTime`, then free.
 
 const T = tuning.debris;
+const LAND = T.landing;
+
+/** Paul, 2026-12-03: what a debris landing sounds as, by the chunk's size,
+ *  or "scatter" for many landing at once. */
+export type DebrisLand = "small" | "medium" | "big" | "scatter";
 
 interface Slot {
   body: RAPIER.RigidBody | null;
@@ -22,6 +27,10 @@ interface Slot {
   /** Pose before the last step, for render interpolation. */
   prevT: THREE.Vector3;
   prevQ: THREE.Quaternion;
+  /** Vertical speed at the last step, to see a fall stopped. */
+  vy: number;
+  /** Landed once already: a chunk sounds one landing, not every bounce. */
+  landed: boolean;
 }
 
 export class DebrisSystem {
@@ -42,7 +51,7 @@ export class DebrisSystem {
     private rapier: Rapier, private world: RAPIER.World, cap = T.max,
     public lifetime: number = T.lifetime,
   ) {
-    this.slots = Array.from({ length: cap }, () => ({ body: null, age: 0, size: 0, life: lifetime, prevT: new THREE.Vector3(), prevQ: new THREE.Quaternion() }));
+    this.slots = Array.from({ length: cap }, () => ({ body: null, age: 0, size: 0, life: lifetime, prevT: new THREE.Vector3(), prevQ: new THREE.Quaternion(), vy: 0, landed: false }));
     this.mesh = new THREE.InstancedMesh(
       new THREE.BoxGeometry(1, 1, 1),
       createFoamMaterial({ cellsPerUnit: renderJson.foam.poreCellsPerVoxel, wrapCells: 0 }),
@@ -56,6 +65,13 @@ export class DebrisSystem {
       this.mesh.setColorAt(i, this.color.setRGB(1, 1, 1));
     }
   }
+
+  /** Paul, 2026-12-03: debris hitting the ground, for its landing sound
+   *  (data/destruction.json debris.landing). At most one call a step, and
+   *  none within minGapSeconds of the last. */
+  onLand: (kind: DebrisLand, at: THREE.Vector3) => void = () => {};
+  private sinceLand = Infinity;
+  private landAt = new THREE.Vector3();
 
   get live() {
     let n = 0;
@@ -116,14 +132,36 @@ export class DebrisSystem {
 
   /** Fixed step, before world.step(): age chunks and free the expired ones. */
   update(dt: number) {
+    let landed = 0;
+    let biggest = 0;
+    this.sinceLand += dt;
     for (const s of this.slots) {
       if (!s.body) continue;
       const t = s.body.translation();
       const r = s.body.rotation();
       s.prevT.set(t.x, t.y, t.z);
       s.prevQ.set(r.x, r.y, r.z, r.w);
+      // A fall stopped: it was going down fast and something took most of
+      // that away in one step.
+      const vy = s.body.linvel().y;
+      if (!s.landed && s.vy < -LAND.minSpeed && vy - s.vy > LAND.minSpeed / 2) {
+        s.landed = true;
+        if (landed === 0) this.landAt.set(t.x, t.y, t.z);
+        landed++;
+        biggest = Math.max(biggest, s.size);
+      }
+      s.vy = vy;
       s.age += dt;
       if (s.age >= s.life) this.free(s);
+    }
+    if (landed > 0 && this.sinceLand >= LAND.minGapSeconds) {
+      this.sinceLand = 0;
+      this.onLand(
+        landed >= LAND.scatterCount ? "scatter"
+          : biggest >= LAND.bigSize ? "big"
+            : biggest >= LAND.mediumSize ? "medium" : "small",
+        this.landAt,
+      );
     }
   }
 
@@ -164,6 +202,8 @@ export class DebrisSystem {
       s.body,
     );
     s.age = 0;
+    s.vy = vel.y;
+    s.landed = false;
     s.size = size;
     s.life = life;
     s.prevT.copy(pos);

@@ -27,7 +27,14 @@ and the tool are unnamed so far).
   them, and only the finished files go into `public/audio/`.
 - **File names:** the sound's ID plus a take number, for example
   `B01-fire-03.wav`. A whole session in one long file is fine too; then
-  say out loud which sound is next.
+  say out loud which sound is next. One sound per file is best: a take
+  with two sounds in it (a pump back and forward, four footsteps) has to
+  be cut before it can be used. mp3 works, WAV is better (each mp3 is
+  encoded again when it is finished).
+- **Finished files:** `python3 tools/sounds/build.py` turns the raw takes
+  listed in `tools/sounds/takes.json` into `public/audio/<ID>-<NN>.mp3`
+  (cut, trimmed, levelled) and fills `data/sounds.json`. Section 10 says
+  what is recorded so far.
 - **Sourced sounds:** CC0 is best. CC BY is fine (credited in
   `assets/MANIFEST.md`). No "non-commercial", "no derivatives" or
   "personal use" licences, because the repo is public and the files are
@@ -113,7 +120,8 @@ and the tool are unnamed so far).
 | B05-whistle | Precision dart in flight (whistler) | Later | 3 | Blaster: a whistler dart, or Code |
 | B05-pierce | Heavy round passing through a Foamer | Later | 4 | Foley: a punch through foam |
 | B05-bolt | Bolt worked between shots (played once on the bolt cycle; the game's merged id for bolt-back and bolt-fwd) | Later | 3 | Blaster |
-| B05-reload | Magazine out and in (the game's merged id for mag-out and mag-in, played twice on the reload cues) | Later | 3 | Blaster |
+| B05-reload | The reload: darts into the magazine (2026-12-03: Paul's take, cut to three darts to fit the 1.8 s reload), played at its start | Later | 3 | Blaster |
+| B05-mag-in | Magazine in, at the end of the reload (2026-12-03) | Later | 3 | Blaster |
 
 GAME-09e wired four of these into the game: `B05-fire`, `B05-whistle`,
 `B05-bolt` and `B05-reload`. The last two are one id each for what the
@@ -131,7 +139,8 @@ wiring yet (game-sounds.ts has no per-dart loop, as with B06-spin).
 | B06-spin | Motor at speed, deeper than B04 (GAME-09d placeholder id). Not played since PT-04, Paul (B06's spinUp is 0, so there is no wind-up to cover) | Later | 2 long | Blaster |
 | B06-fire | One mega dart, heavy | Later | 8 | Blaster: mega darts |
 | B06-belt | Drum or belt feeding (loop under fire) | Later | 2 long | Foley: a ratchet |
-| B06-reload | Drum or box out and in | Later | 3 each | Blaster |
+| B06-mag-out | Magazine out (was B06-reload, out and in as one, until 2026-12-03) | Later | 3 | Blaster |
+| B06-mag-in | Magazine in | Later | 3 | Blaster |
 | B06-bipod | Bipod down, bipod up | Later | 2 each | Foley |
 
 ### 2.8 B07 Collateral (launcher)
@@ -177,6 +186,20 @@ wiring yet (game-sounds.ts has no per-dart loop, as with B06-spin).
 | EX-cluster | Cluster bomblets, four small pops | Later | 3 | Layered from EX-small |
 | EX-debris | Voxel chunks raining down after a blast | Later | 4 | Foley: crumbled foam dropped on a board |
 | FX-explode | The shared explosion (GAME-09d): a foam pop with a puff | Later | 4 | Code plus Foley: pop a balloon full of foam bits |
+
+### 3.1 Debris hitting the ground
+
+2026-12-03, Paul: every debris recording is a landing. The game plays one
+when a falling chunk is stopped (`src/voxel/debris.ts`, numbers in
+`data/destruction.json` debris.landing), by the chunk's size, and when a
+cut-loose piece of wall comes to rest, by its size.
+
+| ID | Sound | Slice | Takes | Suggested source |
+|---|---|---|---|---|
+| DB-land-small | A small foam chunk landing | Yes | 6 | Foley: foam bits dropped on a board |
+| DB-land-medium | A fist-sized chunk, or a small piece of wall, landing | Yes | 6 | Foley |
+| DB-land-big | A big piece of wall landing | Yes | 6 | Foley: a foam block dropped |
+| DB-scatter | Many chunks landing at once (a pop, a blast) | Yes | 6 | Foley: a handful of foam bits thrown down |
 
 ## 4. Foamers
 
@@ -277,7 +300,8 @@ The other Foamers (IDs given when each is built):
 
 | ID | Sound | Slice | Takes | Suggested source |
 |---|---|---|---|---|
-| PL-step-hard | Footstep on concrete or brick (PT-04, Paul: volume cut about 80%, 0.7 to 0.14 in data/sounds.json) | Yes | 8 | Foley: trainers on concrete |
+| PL-step-hard | Footstep on concrete or brick, walking (PT-04, Paul: volume cut about 80%, 0.7 to 0.14 in data/sounds.json) | Yes | 8 | Foley: trainers on concrete |
+| PL-sprint-hard | Footstep on concrete or brick, sprinting (2026-12-03: Paul recorded sprint steps apart from walking ones) | Yes | 8 | Foley: trainers on concrete, running |
 | PL-step-wood | Footstep on wood | Yes | 8 | Foley |
 | PL-step-foam | Footstep on foam growth | Later | 8 | Foley: walk on a foam mat |
 | PL-jump | Jump push-off | Yes | 4 | Foley |
@@ -395,3 +419,38 @@ separate WAV files.
 
 None planned. If there is a narrator or a player voice later, it goes here
 (PLAN.md 8.3, [Paul]).
+
+## 10. Recorded
+
+2026-12-03, Paul's first session (85 takes, kept in `audio-raw/2026-12-03/`,
+mapped in `tools/sounds/takes.json`). Takes in the game per ID:
+
+| ID | Takes | From |
+|---|---|---|
+| PL-step-hard | 7 | single walking steps, and two-step takes cut in two |
+| PL-sprint-hard | 16 | single sprint steps, and two- and four-step takes cut apart |
+| FX-step-medium | 8 | Foamer steps, and a four-step take cut apart |
+| DT-hit-foamer | 5 | dart into a Foamer |
+| DT-slug-hit | 4 | the heavy Foamer hits |
+| F05-impact | 3 | the heavy impacts (they clip: re-record lower) |
+| DT-hit-hard | 4 | dart on a solid wall |
+| DT-floor | 4 | dart bounces |
+| B01-pump-back, B01-pump-fwd | 3 each | each pump take cut in two (they clip slightly) |
+| B01-mag-in | 3 | two mag loads and the shared insert-magazine take |
+| B02-reload | 1 | cut to its first four sounds to fit the 1.0 s reload |
+| B03-fire | 4 | |
+| B03-break-open, B03-eject, B03-load, B03-close | 1, 1, 2, 1 | Paul's break-open reload takes (labelled B04), and a shell load |
+| B04-mag-in, B05-mag-in, B06-mag-in | 1 each | the shared insert-magazine take |
+| B05-bolt | 2 | |
+| B05-reload | 1 | cut to three darts to fit the 1.8 s reload |
+| B06-mag-out | 1 | |
+| B07-reload | 1 | the whole reload, 2.45 s of 2.5 s |
+| B08-reload | 1 | |
+| BX-draw | 2 | the blaster switch, played again since 2026-12-03 |
+| PU-ammo | 1 | |
+| ENV-button-press | 1 | |
+| DB-land-small, DB-land-medium, DB-land-big, DB-scatter | 4, 5, 5, 6 | |
+
+Recorded but not in the game yet: two clicks of a dart pushed into a
+magazine (`dartloadmag1`, `dartloadmag2`); no sound loads darts one at a
+time yet (proposed ID BX-dart-in).

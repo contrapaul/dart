@@ -132,23 +132,28 @@ export class AudioEngine implements AudioSink {
     if (ctx.state === "suspended") void ctx.resume();
     const A = DATA as SoundTable;
     const entries = new Map<string, SoundEntry>();
-    for (const [id, raw] of Object.entries(A.sounds)) {
-      const samples = renderRecipe(raw.synth as Parameters<typeof renderRecipe>[0]);
-      const placeholder = ctx.createBuffer(1, samples.length, SAMPLE_RATE);
-      placeholder.copyToChannel(new Float32Array(samples), 0);
-      const takes: AudioBuffer[] = [];
-      for (const file of raw.files) {
+    // Every file is fetched and decoded at once (2026-12-03: a hundred
+    // recordings one after another kept the first sounds waiting); each
+    // sound's takes stay in data order.
+    const loaded = await Promise.all(Object.entries(A.sounds).map(async ([id, raw]) => {
+      const takes = await Promise.all(raw.files.map(async (file) => {
         try {
           const res = await fetch("/audio/" + file);
           if (!res.ok) throw new Error(file + " -> " + res.status);
-          const ab = await res.arrayBuffer();
-          takes.push(await ctx.decodeAudioData(ab));
+          return await ctx.decodeAudioData(await res.arrayBuffer());
         } catch {
           // A file that is missing or wrong: warn and fall back to the
           // placeholder, which is always appended below.
           console.warn("audio: " + id + " file " + file + " failed to load; playing the placeholder");
+          return null;
         }
-      }
+      }));
+      return [id, raw, takes.filter((t): t is AudioBuffer => t !== null)] as const;
+    }));
+    for (const [id, raw, takes] of loaded) {
+      const samples = renderRecipe(raw.synth as Parameters<typeof renderRecipe>[0]);
+      const placeholder = ctx.createBuffer(1, samples.length, SAMPLE_RATE);
+      placeholder.copyToChannel(new Float32Array(samples), 0);
       entries.set(id, {
         takes,
         placeholder,

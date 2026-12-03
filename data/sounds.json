@@ -10,8 +10,237 @@
   "refDistance": 2,
   "maxDistance": 40,
   "sounds": {
+    "PL-sprint-hard": {
+      "files": ["PL-sprint-hard-01.mp3", "PL-sprint-hard-02.mp3", "PL-sprint-hard-03.mp3", "PL-sprint-hard-04.mp3", "PL-sprint-hard-05.mp3", "PL-sprint-hard-06.mp3", "PL-sprint-hard-07.mp3", "PL-sprint-hard-08.mp3", "PL-sprint-hard-09.mp3", "PL-sprint-hard-10.mp3", "PL-sprint-hard-11.mp3", "PL-sprint-hard-12.mp3", "PL-sprint-hard-13.mp3", "PL-sprint-hard-14.mp3", "PL-sprint-hard-15.mp3", "PL-sprint-hard-16.mp3"],
+      "volume": 0.14,
+      "jitter": 0.1,
+      "maxVoices": 3,
+      "synth": {
+        "noise": {
+          "dur": 0.11,
+          "attack": 0.004,
+          "decay": 0.08,
+          "lowpass": 900,
+          "highpass": 80,
+          "lowpassEnd": 250
+        },
+        "gain": 0.7
+      }
+    },
+    "B05-mag-in": {
+      "_note": "GAME-09e (Paul): the thin box magazine out and in, used by the B05 reload cues (SOUNDS.md 2.6 splits it into mag-out and mag-in).",
+      "files": ["B05-mag-in-01.mp3"],
+      "volume": 0.8,
+      "jitter": 0.05,
+      "maxVoices": 2,
+      "synth": {
+        "layers": [
+          {
+            "click": {
+              "dur": 0.06,
+              "freq": 800
+            },
+            "gain": 0.6
+          },
+          {
+            "noise": {
+              "dur": 0.1,
+              "attack": 0.002,
+              "decay": 0.08,
+              "lowpass": 1200,
+              "highpass": 250
+            },
+            "gain": 0.35
+          }
+        ]
+      }
+    },
+    "B06-mag-out": {
+      "_note": "GAME-09d (Paul): the drum box out and in, used by the B06 reload cues.",
+      "files": ["B06-mag-out-01.mp3"],
+      "volume": 0.85,
+      "jitter": 0.05,
+      "maxVoices": 2,
+      "synth": {
+        "layers": [
+          {
+            "click": {
+              "dur": 0.06,
+              "freq": 700
+            },
+            "gain": 0.7
+          },
+          {
+            "noise": {
+              "dur": 0.12,
+              "attack": 0.002,
+              "decay": 0.1,
+              "lowpass": 900,
+              "highpass": 200
+            },
+            "gain": 0.4
+          }
+        ]
+      }
+    },
+    "B06-mag-in": {
+      "_note": "GAME-09d (Paul): the drum box out and in, used by the B06 reload cues.",
+      "files": ["B06-mag-in-01.mp3"],
+      "volume": 0.85,
+      "jitter": 0.05,
+      "maxVoices": 2,
+      "synth": {
+        "layers": [
+          {
+            "click": {
+              "dur": 0.06,
+              "freq": 700
+            },
+            "gain": 0.7
+          },
+          {
+            "noise": {
+              "dur": 0.12,
+              "attack": 0.002,
+              "decay": 0.1,
+              "lowpass": 900,
+              "highpass": 200
+            },
+            "gain": 0.4
+          }
+        ]
+      }
+    },
+    "B08-reload": {
+      "_note": "GAME-09d (Paul): the drum box out and in, used by the B06 reload cues.",
+      "files": ["B08-reload-01.mp3"],
+      "volume": 0.85,
+      "jitter": 0.05,
+      "maxVoices": 2,
+      "synth": {
+        "layers": [
+          {
+            "click": {
+              "dur": 0.06,
+              "freq": 700
+            },
+            "gain": 0.7
+          },
+          {
+            "noise": {
+              "dur": 0.12,
+              "attack": 0.002,
+              "decay": 0.1,
+              "lowpass": 900,
+              "highpass": 200
+            },
+            "gain": 0.4
+          }
+        ]
+      }
+    },
+    "DB-land-small": {
+      "files": ["DB-land-small-01.mp3", "DB-land-small-02.mp3", "DB-land-small-03.mp3", "DB-land-small-04.mp3"],
+      "volume": 0.6,
+      "jitter": 0.1,
+      "maxVoices": 4,
+      "synth": {
+        "layers": [
+          {
+            "click": {
+              "dur": 0.04,
+              "freq": 900
+            },
+            "gain": 0.55
+          },
+          {
+            "crackle": {
+              "dur": 0.2,
+              "rate": 20,
+              "decay": 0.04
+            },
+            "gain": 0.4
+          }
+        ]
+      }
+    },
+    "DB-land-medium": {
+      "files": ["DB-land-medium-01.mp3", "DB-land-medium-02.mp3", "DB-land-medium-03.mp3", "DB-land-medium-04.mp3", "DB-land-medium-05.mp3"],
+      "volume": 0.7,
+      "jitter": 0.1,
+      "maxVoices": 3,
+      "synth": {
+        "layers": [
+          {
+            "click": {
+              "dur": 0.04,
+              "freq": 900
+            },
+            "gain": 0.55
+          },
+          {
+            "crackle": {
+              "dur": 0.2,
+              "rate": 20,
+              "decay": 0.04
+            },
+            "gain": 0.4
+          }
+        ]
+      }
+    },
+    "DB-land-big": {
+      "files": ["DB-land-big-01.mp3", "DB-land-big-02.mp3", "DB-land-big-03.mp3", "DB-land-big-04.mp3", "DB-land-big-05.mp3"],
+      "volume": 0.8,
+      "jitter": 0.1,
+      "maxVoices": 2,
+      "synth": {
+        "layers": [
+          {
+            "click": {
+              "dur": 0.04,
+              "freq": 900
+            },
+            "gain": 0.55
+          },
+          {
+            "crackle": {
+              "dur": 0.2,
+              "rate": 20,
+              "decay": 0.04
+            },
+            "gain": 0.4
+          }
+        ]
+      }
+    },
+    "DB-scatter": {
+      "files": ["DB-scatter-01.mp3", "DB-scatter-02.mp3", "DB-scatter-03.mp3", "DB-scatter-04.mp3", "DB-scatter-05.mp3", "DB-scatter-06.mp3"],
+      "volume": 0.7,
+      "jitter": 0.1,
+      "maxVoices": 2,
+      "synth": {
+        "layers": [
+          {
+            "click": {
+              "dur": 0.04,
+              "freq": 900
+            },
+            "gain": 0.55
+          },
+          {
+            "crackle": {
+              "dur": 0.2,
+              "rate": 20,
+              "decay": 0.04
+            },
+            "gain": 0.4
+          }
+        ]
+      }
+    },
     "BX-draw": {
-      "files": [],
+      "files": ["BX-draw-01.mp3", "BX-draw-02.mp3"],
       "volume": 0.8,
       "jitter": 0.04,
       "maxVoices": 2,
@@ -161,7 +390,7 @@
       }
     },
     "B01-pump-back": {
-      "files": [],
+      "files": ["B01-pump-back-01.mp3", "B01-pump-back-02.mp3", "B01-pump-back-03.mp3"],
       "volume": 0.8,
       "jitter": 0.06,
       "maxVoices": 2,
@@ -178,7 +407,7 @@
       }
     },
     "B01-pump-fwd": {
-      "files": [],
+      "files": ["B01-pump-fwd-01.mp3", "B01-pump-fwd-02.mp3", "B01-pump-fwd-03.mp3"],
       "volume": 0.9,
       "jitter": 0.05,
       "maxVoices": 2,
@@ -232,7 +461,7 @@
       }
     },
     "B01-mag-in": {
-      "files": [],
+      "files": ["B01-mag-in-01.mp3", "B01-mag-in-02.mp3", "B01-mag-in-03.mp3"],
       "volume": 0.85,
       "jitter": 0.04,
       "maxVoices": 2,
@@ -305,7 +534,7 @@
       }
     },
     "B02-reload": {
-      "files": [],
+      "files": ["B02-reload-01.mp3"],
       "volume": 0.85,
       "jitter": 0.04,
       "maxVoices": 2,
@@ -332,7 +561,7 @@
       }
     },
     "B03-fire": {
-      "files": [],
+      "files": ["B03-fire-01.mp3", "B03-fire-02.mp3", "B03-fire-03.mp3", "B03-fire-04.mp3"],
       "volume": 0.95,
       "jitter": 0.06,
       "maxVoices": 2,
@@ -391,7 +620,7 @@
       }
     },
     "B03-break-open": {
-      "files": [],
+      "files": ["B03-break-open-01.mp3"],
       "volume": 0.8,
       "jitter": 0.05,
       "maxVoices": 2,
@@ -418,7 +647,7 @@
       }
     },
     "B03-eject": {
-      "files": [],
+      "files": ["B03-eject-01.mp3"],
       "volume": 0.85,
       "jitter": 0.06,
       "maxVoices": 2,
@@ -479,7 +708,7 @@
       }
     },
     "B03-load": {
-      "files": [],
+      "files": ["B03-load-01.mp3", "B03-load-02.mp3"],
       "volume": 0.8,
       "jitter": 0.05,
       "maxVoices": 2,
@@ -503,7 +732,7 @@
       }
     },
     "B03-close": {
-      "files": [],
+      "files": ["B03-close-01.mp3"],
       "volume": 0.95,
       "jitter": 0.05,
       "maxVoices": 2,
@@ -622,7 +851,7 @@
       }
     },
     "B04-mag-in": {
-      "files": [],
+      "files": ["B04-mag-in-01.mp3"],
       "volume": 0.85,
       "jitter": 0.04,
       "maxVoices": 2,
@@ -701,34 +930,6 @@
         "loop": true
       }
     },
-    "B06-reload": {
-      "_note": "GAME-09d (Paul): the drum box out and in, used by the B06 reload cues.",
-      "files": [],
-      "volume": 0.85,
-      "jitter": 0.05,
-      "maxVoices": 2,
-      "synth": {
-        "layers": [
-          {
-            "click": {
-              "dur": 0.06,
-              "freq": 700
-            },
-            "gain": 0.7
-          },
-          {
-            "noise": {
-              "dur": 0.12,
-              "attack": 0.002,
-              "decay": 0.1,
-              "lowpass": 900,
-              "highpass": 200
-            },
-            "gain": 0.4
-          }
-        ]
-      }
-    },
     "B05-fire": {
       "_note": "GAME-09e (Paul): one precision dart, a sharp crack: higher and shorter than B06-fire (SOUNDS.md 2.6).",
       "files": [],
@@ -764,7 +965,7 @@
     },
     "B05-bolt": {
       "_note": "GAME-09e (Paul): the bolt worked between shots (the card's id; SOUNDS.md 2.6 splits it into bolt-back and bolt-fwd for the recording pass).",
-      "files": [],
+      "files": ["B05-bolt-01.mp3", "B05-bolt-02.mp3"],
       "volume": 0.7,
       "jitter": 0.05,
       "maxVoices": 2,
@@ -792,7 +993,7 @@
     },
     "B05-reload": {
       "_note": "GAME-09e (Paul): the thin box magazine out and in, used by the B05 reload cues (SOUNDS.md 2.6 splits it into mag-out and mag-in).",
-      "files": [],
+      "files": ["B05-reload-01.mp3"],
       "volume": 0.8,
       "jitter": 0.05,
       "maxVoices": 2,
@@ -883,7 +1084,7 @@
       }
     },
     "DT-hit-foamer": {
-      "files": [],
+      "files": ["DT-hit-foamer-01.mp3", "DT-hit-foamer-02.mp3", "DT-hit-foamer-03.mp3", "DT-hit-foamer-04.mp3", "DT-hit-foamer-05.mp3"],
       "volume": 0.9,
       "jitter": 0.06,
       "maxVoices": 8,
@@ -915,7 +1116,7 @@
       }
     },
     "DT-hit-hard": {
-      "files": [],
+      "files": ["DT-hit-hard-01.mp3", "DT-hit-hard-02.mp3", "DT-hit-hard-03.mp3", "DT-hit-hard-04.mp3"],
       "volume": 0.9,
       "jitter": 0.06,
       "maxVoices": 8,
@@ -1040,7 +1241,7 @@
       }
     },
     "DT-floor": {
-      "files": [],
+      "files": ["DT-floor-01.mp3", "DT-floor-02.mp3", "DT-floor-03.mp3", "DT-floor-04.mp3"],
       "volume": 0.7,
       "jitter": 0.1,
       "maxVoices": 6,
@@ -1068,7 +1269,7 @@
       }
     },
     "DT-slug-hit": {
-      "files": [],
+      "files": ["DT-slug-hit-01.mp3", "DT-slug-hit-02.mp3", "DT-slug-hit-03.mp3", "DT-slug-hit-04.mp3"],
       "volume": 1,
       "jitter": 0.05,
       "maxVoices": 4,
@@ -1100,7 +1301,7 @@
       }
     },
     "FX-step-medium": {
-      "files": [],
+      "files": ["FX-step-medium-01.mp3", "FX-step-medium-02.mp3", "FX-step-medium-03.mp3", "FX-step-medium-04.mp3", "FX-step-medium-05.mp3", "FX-step-medium-06.mp3", "FX-step-medium-07.mp3", "FX-step-medium-08.mp3"],
       "volume": 0.7,
       "jitter": 0.12,
       "maxVoices": 4,
@@ -1589,7 +1790,7 @@
       }
     },
     "PL-step-hard": {
-      "files": [],
+      "files": ["PL-step-hard-01.mp3", "PL-step-hard-02.mp3", "PL-step-hard-03.mp3", "PL-step-hard-04.mp3", "PL-step-hard-05.mp3", "PL-step-hard-06.mp3", "PL-step-hard-07.mp3"],
       "volume": 0.14,
       "jitter": 0.1,
       "maxVoices": 3,
@@ -2345,7 +2546,7 @@
       }
     },
     "PU-ammo": {
-      "files": [],
+      "files": ["PU-ammo-01.mp3"],
       "volume": 0.9,
       "jitter": 0.06,
       "maxVoices": 5,
@@ -2441,7 +2642,7 @@
       }
     },
     "F05-impact": {
-      "files": [],
+      "files": ["F05-impact-01.mp3", "F05-impact-02.mp3", "F05-impact-03.mp3"],
       "volume": 0.95,
       "jitter": 0.08,
       "maxVoices": 3,
@@ -3657,7 +3858,7 @@
       }
     },
     "ENV-button-press": {
-      "files": [],
+      "files": ["ENV-button-press-01.mp3"],
       "volume": 0.75,
       "jitter": 0.05,
       "maxVoices": 2,
@@ -3823,7 +4024,7 @@
     },
     "B07-reload": {
       "_note": "GAME-09f (Paul): a launcher round pushed into the drum: a soft thud.",
-      "files": [],
+      "files": ["B07-reload-01.mp3"],
       "volume": 0.75,
       "jitter": 0.1,
       "maxVoices": 3,
@@ -3958,39 +4159,39 @@
     "B02": [
       {
         "state": "reloading",
-        "at": 0.7,
+        "at": 0,
         "sound": "B02-reload"
       }
     ],
     "B03": [
       {
         "state": "reloading",
-        "at": 0.05,
+        "at": 0.03,
         "sound": "B03-latch"
       },
       {
         "state": "reloading",
-        "at": 0.15,
+        "at": 0.1,
         "sound": "B03-break-open"
       },
       {
         "state": "reloading",
-        "at": 0.35,
+        "at": 0.22,
         "sound": "B03-eject"
       },
       {
         "state": "reloading",
-        "at": 0.55,
+        "at": 0.42,
         "sound": "B03-shell-drop"
       },
       {
         "state": "reloading",
-        "at": 0.65,
+        "at": 0.5,
         "sound": "B03-load"
       },
       {
         "state": "reloading",
-        "at": 0.75,
+        "at": 0.92,
         "sound": "B03-close"
       }
     ],
@@ -4014,25 +4215,25 @@
       },
       {
         "state": "reloading",
-        "at": 0.15,
+        "at": 0,
         "sound": "B05-reload"
       },
       {
         "state": "reloading",
-        "at": 0.75,
-        "sound": "B05-reload"
+        "at": 0.88,
+        "sound": "B05-mag-in"
       }
     ],
     "B06": [
       {
         "state": "reloading",
         "at": 0.15,
-        "sound": "B06-reload"
+        "sound": "B06-mag-out"
       },
       {
         "state": "reloading",
         "at": 0.75,
-        "sound": "B06-reload"
+        "sound": "B06-mag-in"
       }
     ],
     "B07": [
@@ -4048,18 +4249,15 @@
       },
       {
         "state": "reloading",
-        "at": 0.15,
+        "at": 0,
         "sound": "B07-reload"
-      },
+      }
+    ],
+    "B08": [
       {
         "state": "reloading",
-        "at": 0.5,
-        "sound": "B07-reload"
-      },
-      {
-        "state": "reloading",
-        "at": 0.85,
-        "sound": "B07-reload"
+        "at": 0.3,
+        "sound": "B08-reload"
       }
     ]
   },

@@ -46,6 +46,7 @@ import { FallingPieces } from "../voxel/pieces";
 import { Crates, burstCrate } from "../voxel/crates";
 import type { RemovedVoxel } from "../voxel/carve";
 import renderJson from "../../data/render.json";
+import destructionData from "../../data/destruction.json";
 import { QUALITY } from "../render/quality";
 import { carveBounds } from "./shared";
 import { damageOf } from "./attack";
@@ -301,7 +302,7 @@ export async function createGame<T extends BuiltGame>(hooks: GameHooks<T>): Prom
   // Darts stuck to a broken-off island fall off as loose darts.
   pieces.onBreak = (c, r) => darts.releaseInSphere(c, r);
   // A piece that comes to rest may block a cell: re-bake its patch.
-  pieces.onRest = (c, r) => levelAI.pieceRested(c, r);
+  // The rest hook is set below, once the audio exists (it adds the landing).
   impacts.onCarve = (target, removed) => {
     if (target !== voxelMesh) return;
     carveReport(removed);
@@ -493,6 +494,16 @@ export async function createGame<T extends BuiltGame>(hooks: GameHooks<T>): Prom
     paused: () => paused,
     onReady: () => applySettings(store.value, camera, health, hud, audio, shield, zoom),
   });
+  // Paul, 2026-12-03: debris landing on the ground, with his recordings:
+  // chunks by size or a scatter (src/voxel/debris.ts), and a cut-loose
+  // piece coming to rest by its radius (after the AI's own rest hook).
+  debris.onLand = (kind, at) => {
+    audio.play(kind === "scatter" ? "DB-scatter" : `DB-land-${kind}`, { position: at });
+  };
+  pieces.onRest = (c, r) => {
+    levelAI.pieceRested(c, r);
+    audio.play(r >= destructionData.debris.landing.pieceBigRadius ? "DB-land-big" : "DB-land-medium", { position: c });
+  };
   // GAME-08: the foam vacuum, E on a weakened stagger: the lock, the
   // suck, and the blasters' reserves credited with the type's shares.
   // After the audio: its loops and one-shots ride on the engine's sink.
