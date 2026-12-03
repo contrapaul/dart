@@ -37,6 +37,7 @@ import { buildLevelFields } from "./sky";
 import { deleteLevel, listLevels, pictureDue, putLevel } from "./store";
 import { TunePanel } from "./blaster-tune";
 import { modelDragPatch } from "./model-drag";
+import { lightDragPatch } from "./light-drag";
 import { buildMapsScreen } from "./maps-screen";
 import { acceptClose, playUrl } from "./play";
 import { capProblem, clipText, groupMembers, idsInRect, makeClip, pasteClip, pasteMove, readClip, type Clip } from "./clipboard";
@@ -2228,17 +2229,12 @@ function partPatch(part: NonNullable<typeof dragStart>["parts"][number], move: V
     if (patch?.scale) void voxelCapProblem(doc.level, { ...model, ...patch }).then((t) => setModelWarning(part.id, t));
     return patch;
   }
-  if (part.kind !== "lights") return dragPatch(part, move, turnY, ratio, snapOn ? GRID : 0, rotateSnap);
-  const patch: Record<string, unknown> = {};
-  if (move.some((n) => Math.abs(n) > 1e-4)) {
-    const pos: Vec3 = [part.pos[0] + move[0], part.pos[1] + move[1], part.pos[2] + move[2]];
-    patch.pos = snapOn ? snapVec3(pos, GRID) : pos;
+  if (part.kind === "lights") {
+    const light = doc.find<LevelLight>("lights", part.id);
+    if (!light) return null;
+    return lightDragPatch(light, move, turnAll ?? [0, turnY, 0], ratio, snapOn ? GRID : 0, snapOn ? rotateSnap : 0, EDITOR.lights.minRange, EDITOR.lights.maxRange, rotTo);
   }
-  if (Math.abs(turnY) > 1e-4) {
-    const y = (((part.rot[1] + turnY) % 360) + 360) % 360;
-    patch.rot = [part.rot[0], y, part.rot[2]];
-  }
-  return Object.keys(patch).length ? patch : null;
+  return dragPatch(part, move, turnY, ratio, snapOn ? GRID : 0, rotateSnap);
 }
 
 // ED-37: a selection of two or more turns and scales as one object about the

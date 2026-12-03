@@ -217,8 +217,10 @@ function doorMarker(d: LevelDoor): THREE.Mesh {
   return ghostBox(d.pos, d.size, doorColour(d), ((d.rotY ?? 0) * Math.PI) / 180);
 }
 
-/** A light: a glowing sphere in its colour, and for a spot a wireframe cone
- *  showing its full angle and its range, turned by rot (degrees XYZ). */
+/** A light: a glowing sphere in its colour, and, shown while it is
+ *  selected, its range: a faint wire sphere for a point light, the cone
+ *  for a spot, turned by rot (degrees XYZ). The range child is named
+ *  "range" so the view can show it only for the selection. */
 function lightMarker(l: LevelLight): THREE.Group {
   const group = new THREE.Group();
   const colour = new THREE.Color(l.colour);
@@ -227,18 +229,26 @@ function lightMarker(l: LevelLight): THREE.Group {
     new THREE.MeshStandardMaterial({ color: l.colour, emissive: colour, emissiveIntensity: 1.4, roughness: 0.4 }),
   );
   group.add(bulb);
+  const range = Math.max(1, l.range);
+  let rangeMesh: THREE.Mesh;
   if (l.kind === "spot") {
-    const range = Math.max(1, l.range);
     const radius = Math.tan(Math.min(89, (l.angle ?? 45) / 2) * (Math.PI / 180)) * range;
     // The cone's tip sits at the light and its open end at the range,
     // pointing down -Y like the real light.
-    const cone = new THREE.Mesh(
+    rangeMesh = new THREE.Mesh(
       new THREE.ConeGeometry(radius, range, 24, 1, true),
-      new THREE.MeshBasicMaterial({ color: colour, wireframe: true, transparent: true, opacity: 0.5 }),
+      new THREE.MeshBasicMaterial({ color: colour, wireframe: true, transparent: true, opacity: 0.35 }),
     );
-    cone.position.y = -range / 2;
-    group.add(cone);
+    rangeMesh.position.y = -range / 2;
+  } else {
+    rangeMesh = new THREE.Mesh(
+      new THREE.SphereGeometry(range, 16, 12),
+      new THREE.MeshBasicMaterial({ color: colour, wireframe: true, transparent: true, opacity: 0.15 }),
+    );
   }
+  rangeMesh.name = "range";
+  rangeMesh.visible = false;
+  group.add(rangeMesh);
   const r = l.rot ?? [0, 0, 0];
   group.rotation.set(r[0] * (Math.PI / 180), r[1] * (Math.PI / 180), r[2] * (Math.PI / 180), "XYZ");
   group.position.set(l.pos[0], l.pos[1], l.pos[2]);
