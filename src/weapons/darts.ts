@@ -90,6 +90,8 @@ export interface DartRestEvent {
 // or per step after that.
 
 const TUNE = { ...tuning };
+// R4-03: the share of the player's own velocity a fired dart takes.
+const CARRY = TUNE.playerCarry;
 const FADE = 0.3;          // seconds a resting dart takes to shrink to zero
 const REST_SPEED = 1.5;    // m/s: below this speed on the ground, a dart rests
 const SINK = 0.3;          // tip depth into the surface, in dart lengths
@@ -176,6 +178,13 @@ export class DartSystem {
    *  ExplosionSystem when the page passes one. */
   onDetonate: (point: THREE.Vector3, type: DartTypeName, clustered: boolean) => void =
     () => {};
+
+  /** R4-03: the player's own velocity, added to every dart this system
+   *  fires by playerCarry (data/darts.json). The muzzle moves with the
+   *  player, so a dart that ignored that motion left the muzzle behind
+   *  sideways while strafing. The page writes it each fixed step; left at
+   *  zero (the tests) a dart's flight is exactly as it was. */
+  readonly carry = new THREE.Vector3();
 
   private world: RAPIER.World;
   private ignore: RAPIER.Collider;
@@ -285,6 +294,9 @@ export class DartSystem {
     if (this._dn.lengthSq() < 1e-9) this._dn.set(0, 0, -1);
     this._dn.normalize();
     s.vel.copy(this._dn).multiplyScalar(spec.speed);
+    // R4-03: the muzzle moves with the player, so the dart leaves it with
+    // that motion too, or it drifts off the muzzle while strafing.
+    s.vel.addScaledVector(this.carry, CARRY);
     s.quat.setFromUnitVectors(AXIS_Z, this._dn);
     s.prevPos.copy(s.pos);
     s.prevQuat.copy(s.quat);

@@ -449,7 +449,6 @@ export async function createGame<T extends BuiltGame>(hooks: GameHooks<T>): Prom
 
   // Scratch vectors for the aim math; allocated once (aim.ts carries its
   // own).
-  const _muzzleCam = new THREE.Vector3();
   const _muzzle = new THREE.Vector3();
   const _aimDir = new THREE.Vector3();
   const _playerPos = new THREE.Vector3();
@@ -805,8 +804,20 @@ export async function createGame<T extends BuiltGame>(hooks: GameHooks<T>): Prom
       // says when the blaster may not fire (the disc is up, or out in the
       // world). A running charge drives the player in here instead (the
       // step above skipped it).
-      loadout.activeViewmodel.muzzleCameraPoint(0, _muzzleCam);
-      updateAim(camera, world, player.collider, _muzzleCam, _muzzle, _aimDir);
+      // R4-03: the muzzle moves with the player, so a dart that leaves it
+      // takes a share of the player's own velocity (data/darts.json
+      // playerCarry), or it falls behind the muzzle sideways while strafing.
+      darts.carry.copy(player.vel);
+      // R4-03: the aim from the player's own pose, not from the drawn
+      // camera, which is a render frame behind (a muzzle read through it
+      // fired a step to the left while strafing right). eye(0) is the pose
+      // the renderer interpolates from, so the dart's own first step lands
+      // it on the muzzle the frame draws (see Loadout.aim).
+      Loadout.aim(
+        camera, world, player.collider,
+        { eye: player.eye(0, eye), yaw: player.yaw, pitch: player.pitch + viewClimb() },
+        loadout.activeViewmodel, 0, _muzzle, _aimDir,
+      );
       // ARM-01: only a one-handed blaster leaves a hand for the shield.
       shield.handFree = loadout.active.spec.hands === 1;
       const se = shield.update(dt, {
@@ -883,6 +894,13 @@ export async function createGame<T extends BuiltGame>(hooks: GameHooks<T>): Prom
     input.endStep();
   }
 
+  /** R4-03: the view's climb, the blaster's recoil and the kicks that tilt
+   *  the drawn view up. The fixed step aims with it too, so a shot goes
+   *  where the crosshair is drawn while the view climbs. */
+  function viewClimb(): number {
+    return loadout.active.climb + shield.kick + shield.parryKick + melee.kick;
+  }
+
   function renderFrame(dt: number, alpha: number): void {
     if (ui.paused) {
       pausedClock += dt;
@@ -902,8 +920,7 @@ export async function createGame<T extends BuiltGame>(hooks: GameHooks<T>): Prom
     // pitch is unchanged, so releasing the trigger brings the view back up).
     // The parry's kick rides the same tilt as the blaster's climb and the
     // block's (GAME-04 stage 2).
-    const climb = loadout.active.climb + shield.kick + shield.parryKick + melee.kick;
-    camera.rotation.set(player.pitch + climb, player.yaw, 0);
+    camera.rotation.set(player.pitch + viewClimb(), player.yaw, 0);
     // The active blaster's viewmodel animates once per render frame.
     // GAME-08: lowered while the vacuum runs (added to the switch's dip).
     loadout.lowered = vacuum.active ? VacData.vacuum.blasterDip : 0;
@@ -1135,8 +1152,11 @@ export async function createGame<T extends BuiltGame>(hooks: GameHooks<T>): Prom
       },
       pause: (on: boolean) => setPaused(on),
       fire: () => {
-        loadout.activeViewmodel.muzzleCameraPoint(0, _muzzleCam);
-        updateAim(camera, world, player.collider, _muzzleCam, _muzzle, _aimDir);
+        Loadout.aim(
+          camera, world, player.collider,
+          { eye: player.eye(0, eye), yaw: player.yaw, pitch: player.pitch + viewClimb() },
+          loadout.activeViewmodel, 0, _muzzle, _aimDir,
+        );
         loadout.update(STEP, { fireHeld: false, firePressed: true, reloadPressed: false }, _aimDir);
         darts.update(STEP);
         world.step();
@@ -1152,8 +1172,11 @@ export async function createGame<T extends BuiltGame>(hooks: GameHooks<T>): Prom
         // the press below is the throw, as it is for a player who waits.
         for (let i = 0; i < 30 && (shield.state !== "raised" || shield.raise < 1); i++)
           fixedStep(STEP);
-        loadout.activeViewmodel.muzzleCameraPoint(0, _muzzleCam);
-        updateAim(camera, world, player.collider, _muzzleCam, _muzzle, _aimDir);
+        Loadout.aim(
+          camera, world, player.collider,
+          { eye: player.eye(0, eye), yaw: player.yaw, pitch: player.pitch + viewClimb() },
+          loadout.activeViewmodel, 0, _muzzle, _aimDir,
+        );
         // One fire press, one step: the shield turns it into the throw.
         const e = shield.update(STEP, {
           fireHeld: true, firePressed: true, shieldHeld: true, shieldPressed: false,
