@@ -43,7 +43,7 @@ import type { NavBounds } from "../ai/nav-grid";
 import { Hud } from "../ui/hud";
 import { WheelView, type WheelViewInput } from "../ui/wheel-view";
 import { sideView } from "../render/side-view";
-import { buildSword } from "./meleeView";
+import { buildWeapon } from "./meleeView";
 import type { VoxelVolume } from "../voxel/chunk";
 import { DebrisSystem } from "../voxel/debris";
 import { MesherPool } from "../voxel/mesher-pool";
@@ -539,13 +539,13 @@ export async function createGame<T extends BuiltGame>(hooks: GameHooks<T>): Prom
   const wheelView = wheelEl ? new WheelView(wheelEl) : null;
   let wheelOpen = false;
   let wheelPointer = { x: 0, y: 0 };
-  // The sword model is built once and reused (the pickup and the wheel
-  // both show the same code-built sword).
-  let swordModel: ReturnType<typeof buildSword> | null = null;
-  function meleeModel(id: string): ReturnType<typeof buildSword> | null {
-    if (id !== "M01") return null; // only the sword is code-built today
-    if (!swordModel) swordModel = buildSword();
-    return swordModel;
+  // Each hand weapon's code-built model, built once for its side view
+  // (R4-12 made buildWeapon for every weapon the melee knows).
+  const meleeModels = new Map<string, ReturnType<typeof buildWeapon>>();
+  function meleeModel(id: string): ReturnType<typeof buildWeapon> {
+    let model = meleeModels.get(id);
+    if (!model) meleeModels.set(id, model = buildWeapon(id));
+    return model;
   }
   function openWheel(): void {
     if (!wheelView) return;
@@ -564,10 +564,10 @@ export async function createGame<T extends BuiltGame>(hooks: GameHooks<T>): Prom
       });
     }
     const meleeNodes: WheelViewInput[] = [];
-    if (melee.armed) {
-      const id = melee.weaponId;
+    // Every hand weapon the player owns (lead, after R4-12 merged: the
+    // wheel showed the active one only).
+    for (const id of melee.armed ? melee.ownedIds : []) {
       const name = (meleeData.weapons as Record<string, { name?: string }>)[id]?.name ?? id;
-      const model = meleeModel(id);
       meleeNodes.push({
         id,
         label: name,
@@ -575,8 +575,8 @@ export async function createGame<T extends BuiltGame>(hooks: GameHooks<T>): Prom
         reserve: 0,
         magSize: 0,
         type: id,
-        image: model ? sideView(`melee:${id}`, model) : null,
-        active: true,
+        image: sideView(`melee:${id}`, meleeModel(id)),
+        active: id === melee.weaponId,
         melee: true,
       });
     }
@@ -782,11 +782,9 @@ export async function createGame<T extends BuiltGame>(hooks: GameHooks<T>): Prom
             const entry = loadout.wheelNodes().find((e) => e.node.id === sel.id);
             if (entry) loadout.select(entry.index);
           } else if (sel && sel.ring === "melee") {
-            // The melee swap: melee.ts has no setWeapon yet (R4-12b's
-            // territory, see docs/requests/r4-11b.md); an optional hook
-            // calls it the moment it exists.
-            const hook = melee as unknown as { setWeapon?: (id: string) => void };
-            hook.setWeapon?.(sel.id);
+            // R4-12's select swaps the active hand weapon (its view
+            // follows through melee.onWeaponChange).
+            melee.select(sel.id);
           }
         }
       } else if (wheel.held && !wheelOpen) {
