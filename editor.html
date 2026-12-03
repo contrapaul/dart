@@ -57,6 +57,10 @@
       <div id="toolHint" hidden></div>
       <div id="handleBar" role="toolbar" aria-label="Handles" hidden></div>
       <button id="resetCameraBtn" type="button" title="Reset the camera to where the level opens, behind the player start (Home)">Reset camera</button>
+      <div id="sectionControl" title="Section view: hide everything above the height (X)">
+        <button id="sectionBtn" type="button" title="Section view: hide everything above the height (X)">Section: off</button>
+        <input id="sectionHeight" type="number" min="0" step="0.5" value="0" title="Section height in metres" />
+      </div>
     </div>
     <div id="dialogs" hidden><div class="panel" id="dialogBody"></div></div>
     <script type="module" src="/src/editor/main.ts"></script>

@@ -1188,3 +1188,38 @@ button.on {
 .blaster-tune .tuneReset { min-width: 44px; }
 .blaster-tune .tuneReset:disabled { opacity: 0.35; cursor: default; }
 .blaster-tune .tuneButtons { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+
+/* Section view: a floating control under the Reset camera button. */
+#sectionControl {
+  position: absolute;
+  top: 4.2rem;
+  right: 17.6rem;
+  z-index: 2;
+  display: flex;
+  gap: 0.3rem;
+  align-items: center;
+}
+
+#sectionBtn {
+  font-size: 12px;
+  padding: 0.25rem 0.6rem;
+  background: rgba(20, 12, 40, 0.9);
+  border: 1px solid rgba(255, 210, 63, 0.35);
+  color: #ffd23f;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+#sectionBtn.on {
+  background: rgba(255, 210, 63, 0.18);
+}
+
+#sectionHeight {
+  width: 4.2rem;
+  font-size: 12px;
+  padding: 0.25rem 0.35rem;
+  background: rgba(20, 12, 40, 0.9);
+  border: 1px solid rgba(255, 210, 63, 0.35);
+  border-radius: 4px;
+  color: #fff;
+}

@@ -33,6 +33,7 @@ export const HELP: HelpSection[] = [
       ["Terrain size", "Select the terrain (click it, or its row in the outliner). Its inspector sets its size in metres, keeping everything shaped and painted, and moves its middle and base height."],
       ["3, then drag a face", "With one box selected, each face has a handle. Drag it to pull or push that face; the other side stays put. The size shows by the cursor."],
       ["G", "Grid snap on or off."],
+      ["X", "Section view: hide everything above the height. The floating control under Reset camera holds the toggle and the height (metres, 0.5 step)."],
       ["Ctrl+D, Delete", "Duplicate, delete."],
       ["Ctrl+Z, Ctrl+Y", "Undo, redo."],
       ["Tab", "Play from the player start. The level plays over the editor."],

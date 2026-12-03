@@ -271,6 +271,34 @@ function setModelWarning(id: string, text: string | null) {
 // fight brings it in. In the editor it is drawn see-through so it can be seen
 // and clicked; this button stops drawing those prims at all, for a look at the
 // level exactly as it begins. It changes nothing in the level.
+// R4-25: the section view. The button and the X key toggle it, the input
+// sets the height in metres (0.5 step, at least 0). The status line and the
+// button text update like the Hidden things toggle.
+const sectionBtn = $("sectionBtn");
+const sectionHeightInput = $<HTMLInputElement>("sectionHeight");
+let sectionHeight = 0;
+function sectionStatus() {
+  status.textContent = view.section === null
+    ? "Section off."
+    : `Section on: hide above ${view.section} m`;
+}
+function toggleSection() {
+  view.setSection(view.section === null ? sectionHeight : null);
+  sectionBtn.classList.toggle("on", view.section !== null);
+  sectionBtn.textContent = view.section !== null ? "Section: on" : "Section: off";
+  sectionStatus();
+}
+sectionBtn.addEventListener("click", toggleSection);
+sectionHeightInput.addEventListener("input", () => {
+  const n = Number(sectionHeightInput.value);
+  if (!Number.isFinite(n)) return;
+  // Snap to the 0.5 m grid and keep it in range: the height is a view
+  // setting, so it is clamped, not saved.
+  sectionHeight = Math.max(0, Math.round(n * 2) / 2);
+  if (view.section !== null) view.setSection(sectionHeight);
+  sectionStatus();
+});
+
 $("hiddenBtn").addEventListener("click", () => {
   view.setSkipHidden(!view.skipHidden);
   $("hiddenBtn").classList.toggle("on", view.skipHidden);
@@ -2056,6 +2084,8 @@ window.addEventListener("keydown", (e) => {
     snapOn = !snapOn;
     view.setSnap(snapOn);
   }
+  // R4-25: the section view toggles with X.
+  if (e.code === "KeyX") toggleSection();
   // W, A, S, D, Q and E fly the camera (Paul, 2026-11-27), so the handle
   // modes are on 1, 2 and 3.
   if (e.code === "Digit1") setMode("translate");
