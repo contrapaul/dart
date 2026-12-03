@@ -17,7 +17,7 @@ import { Shield } from "../player/shield";
 import { DartSystem } from "../weapons/darts";
 import { Loadout } from "../weapons/loadout";
 import { updateAim } from "../weapons/aim";
-import { DartImpacts, type VoxelTarget } from "../weapons/impacts";
+import { DartImpacts, type VoxelTarget, type PlainTarget, type HazardCrossed } from "../weapons/impacts";
 import { ExplosionSystem } from "../weapons/explosion";
 import explosionData from "../../data/explosion.json";
 import { blastKickDeg, totalKickDeg } from "../render/blast-kick";
@@ -95,6 +95,11 @@ export interface BuiltGame {
   /** ED-03b: an extra "Foamers do not walk here" test for the nav bake
    *  (the arena's damaging hazards). Omitted: voxels only, as before. */
   blockedAt?: (x: number, y: number, z: number) => boolean;
+  /** R4-22: the plain impact targets of the level (terrain, shell boxes,
+   *  solid prims). Omitted: no plain impacts. */
+  impacts?: PlainTarget[];
+  /** R4-22: the hazards whose entry point a dart may cross. Omitted: null. */
+  hazards?: HazardCrossed | null;
 }
 
 /** The hooks. The first block is called by the loop; the second is the
@@ -294,6 +299,8 @@ export async function createGame<T extends BuiltGame>(hooks: GameHooks<T>): Prom
   let blastKicks: { left: number; peak: number }[] = [];
   // Dart hits on a voxel wall carve a crater and throw foam debris.
   const impacts = new DartImpacts(darts, debris, voxelTargets, explosion);
+  impacts.setPlainTargets(built.impacts ?? []);
+  impacts.setHazards(built.hazards ?? null);
   // ENG-08 stage 3b: one director and one nav grid for the level, baked
   // over the level's bounds and re-baked where a carve or a resting piece
   // changed the ground.

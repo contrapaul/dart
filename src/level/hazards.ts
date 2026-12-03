@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { primContains, primGeometry, primMatrix } from "./prim-geometry";
 import type { Prim, PrimHazard } from "./format";
 import tuning from "../../data/hazards.json";
+import destruction from "../../data/destruction.json";
 import { HazardTickState, type HazardSpec } from "./hazard-rules";
 
 /** Reused by blocksAt, so the caller can pass it without binding. */
@@ -28,6 +29,8 @@ interface HazardMesh {
   readonly mesh: THREE.Mesh;
   readonly material: THREE.MeshStandardMaterial;
   readonly rect: HazardRect;
+  /** The look's colour (a THREE.Color, as the material uses it). */
+  readonly colour: THREE.Color;
   shown: boolean;
 }
 
@@ -105,6 +108,7 @@ export class Hazards {
         prim,
         spec,
         inverse: primMatrix(prim).invert(),
+        colour: new THREE.Color(look.color),
         mesh,
         material,
         rect: worldRect(mesh, prim),
@@ -136,6 +140,31 @@ export class Hazards {
       );
     };
     return material;
+  }
+
+  /** R4-22: the first point along the segment [from, to] inside a shown
+   *  hazard (its entry, so cubes are thrown where the dart entered, not at
+   *  the wall behind it). Samples the segment at impact.samples steps; the
+   *  first inside sample wins. The look's colour is returned, and the
+   *  entry point lands in `lastEntry`; null when the segment misses every
+   *  shown hazard. */
+  readonly lastEntry = new THREE.Vector3();
+  private readonly samplePoint = new THREE.Vector3();
+  crossed(from: THREE.Vector3, to: THREE.Vector3): THREE.Color | null {
+    const samples = destruction.impact?.samples ?? 16;
+    const probe = this.samplePoint;
+    for (let i = 1; i <= samples; i++) {
+      const t = i / samples;
+      probe.lerpVectors(from, to, t);
+      for (const hazard of this.hazards) {
+        if (!hazard.shown) continue;
+        if (primContains(hazard.prim, hazard.inverse, probe)) {
+          this.lastEntry.copy(probe);
+          return hazard.colour;
+        }
+      }
+    }
+    return null;
   }
 
   setShown(id: string, shown: boolean): void {

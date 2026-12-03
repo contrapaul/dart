@@ -59,6 +59,10 @@ export interface DartHit {
   speed: number;              // m/s at impact
   type: DartTypeName;
   collider: RAPIER.Collider;  // what was hit
+  /** R4-22: the position the dart started this flight step from (cloned).
+   *  Optional only because a few tests build a hand-made hit; every real
+   *  hit carries it. */
+  from?: THREE.Vector3;
   /** The material of the voxel hit, filled in by DartImpacts in its onHit
    *  subscription (which the darts fire before the dart sound's own read),
    *  or a Foamer part's "foamer" label from the Foamer system. Null when
@@ -123,6 +127,8 @@ interface Slot {
   quat: THREE.Quaternion;
   prevPos: THREE.Vector3;  // pose before the last step, for render interpolation
   prevQuat: THREE.Quaternion;
+  /** R4-22: where this flight leg started (the muzzle, or the bounce point). */
+  flightStart: THREE.Vector3;
   scale: number;
   restT: number;         // seconds in flight, or resting, then fading
   order: number;         // allocation order, for oldest-first recycling
@@ -245,6 +251,7 @@ export class DartSystem {
         quat: new THREE.Quaternion(),
         prevPos: new THREE.Vector3(),
         prevQuat: new THREE.Quaternion(),
+        flightStart: new THREE.Vector3(),
         scale: 1,
         restT: 0,
         order: 0,
@@ -290,6 +297,7 @@ export class DartSystem {
     s.spec = spec;
     s.canStick = true;
     s.pos.copy(origin);
+    s.flightStart.copy(origin);
     this._dn.copy(direction);
     if (this._dn.lengthSq() < 1e-9) this._dn.set(0, 0, -1);
     this._dn.normalize();
@@ -496,6 +504,7 @@ export class DartSystem {
         speed,
         type: s.type,
         collider: hit.collider,
+        from: s.flightStart.clone(),
         material: null,
         shot: s.shot,
         foamerKey: null,
@@ -592,6 +601,7 @@ export class DartSystem {
             speed: dartHit.speed,
             type: s.type,
             collider: dartHit.collider,
+            from: (dartHit.from ?? dartHit.point).clone(),
             material: dartHit.material,
             shot: dartHit.shot,
             foamerKey: key,
@@ -629,6 +639,7 @@ export class DartSystem {
         s.vel.z = (s.vel.z - 2 * d * n.z) * s.spec.restitution;
         // Step off the surface a touch so it does not re-hit the same face.
         s.pos.copy(this._hp).addScaledVector(n, 0.004);
+        s.flightStart.copy(s.pos);
         return;
       }
       // Reflect the velocity about the surface normal, scaled by restitution.
@@ -640,6 +651,7 @@ export class DartSystem {
       s.vel.multiplyScalar(s.spec.restitution);
       // Step off the surface a touch so it does not re-hit the same face.
       s.pos.copy(this._hp).addScaledVector(n, 0.004);
+      s.flightStart.copy(s.pos);
       if (s.vel.length() < REST_SPEED && n.y > 0.7) {
         // Resting: lies flat on the surface along its flight heading and
         // stops being simulated.
