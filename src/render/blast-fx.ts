@@ -7,6 +7,7 @@ import * as THREE from "three";
 import fxJson from "../../data/explosion.json";
 import { sampleCurve, type CurveSample } from "./blast-curve";
 import { buildBlastRing } from "./blast-ring";
+import { BlastBlobs } from "./blast-blobs";
 
 const FX = fxJson.fx;
 
@@ -22,6 +23,8 @@ export class BlastFx {
   readonly group = new THREE.Group();
 
   private readonly slots: Slot[] = [];
+  private readonly blobs: BlastBlobs;
+  private readonly lights: THREE.PointLight[] = [];
   private readonly _curve: CurveSample = { scale: 0, opacity: 0 };
   private liveCount = 0;
 
@@ -48,6 +51,15 @@ export class BlastFx {
       this.group.add(flash, ringMesh.mesh);
       this.slots.push({ flash, ring: ringMesh.mesh, age: 0, radius: 0, active: false });
     }
+    this.blobs = new BlastBlobs(scene, FX);
+    // Pooled light kiss: never more than fx.maxLights, no shadows.
+    for (let i = 0; i < FX.maxLights; i++) {
+      const light = new THREE.PointLight(FX.lights.color, 0, FX.lights.range, 2);
+      light.castShadow = false;
+      light.visible = false;
+      scene.add(light);
+      this.lights.push(light);
+    }
     scene.add(this.group);
   }
 
@@ -70,11 +82,15 @@ export class BlastFx {
     slot.ring.material.opacity = FX.ring.opacityStart;
     slot.flash.visible = true;
     slot.ring.visible = true;
+    this.blobs.spawn(point, radius, FX.maxLive);
+    // Wake the newest blasts' lights; update() fades them out.
+    this.syncLights();
   }
 
   /** Advance every live blast by dt seconds. The page calls this from its
    *  render hook, so the effect follows frame time and freezes when paused. */
   update(dt: number): void {
+    this.blobs.update(dt, FX);
     for (const slot of this.slots) {
       if (!slot.active) continue;
       slot.age += dt;
@@ -98,6 +114,26 @@ export class BlastFx {
         slot.ring.scale.setScalar(ring.scale);
         slot.ring.material.opacity = ring.opacity;
       }
+    }
+    this.syncLights();
+  }
+
+  /** Flash the newest live blasts with the pooled lights, fading over the flash's duration. */
+  private syncLights(): void {
+    if (!this.lights.length) return;
+    const live = this.slots.filter((s) => s.active).sort((a, b) => a.age - b.age);
+    for (let i = 0; i < this.lights.length; i++) {
+      const light = this.lights[i]!;
+      const slot = live[i];
+      if (!slot || slot.age >= FX.flash.durationSeconds) {
+        light.visible = false;
+        light.intensity = 0;
+        continue;
+      }
+      const t = slot.age / FX.flash.durationSeconds;
+      light.visible = true;
+      light.position.copy(slot.flash.position);
+      light.intensity = FX.lights.intensity * (1 - t);
     }
   }
 
