@@ -20,6 +20,8 @@ export type DebrisLand = "small" | "medium" | "big" | "scatter";
 
 interface Slot {
   body: RAPIER.RigidBody | null;
+  /** The body's one collider, for `owns` (null when the slot is free). */
+  collider: RAPIER.Collider | null;
   age: number;
   size: number;
   /** Seconds this chunk lasts (the ring's lifetime unless the caller gave one). */
@@ -51,7 +53,7 @@ export class DebrisSystem {
     private rapier: Rapier, private world: RAPIER.World, cap = T.max,
     public lifetime: number = T.lifetime,
   ) {
-    this.slots = Array.from({ length: cap }, () => ({ body: null, age: 0, size: 0, life: lifetime, prevT: new THREE.Vector3(), prevQ: new THREE.Quaternion(), vy: 0, landed: false }));
+    this.slots = Array.from({ length: cap }, () => ({ body: null, collider: null, age: 0, size: 0, life: lifetime, prevT: new THREE.Vector3(), prevQ: new THREE.Quaternion(), vy: 0, landed: false }));
     this.mesh = new THREE.InstancedMesh(
       new THREE.BoxGeometry(1, 1, 1),
       createFoamMaterial({ cellsPerUnit: renderJson.foam.poreCellsPerVoxel, wrapCells: 0 }),
@@ -149,6 +151,13 @@ export class DebrisSystem {
     this.add(at, vel, size, mat, life);
   }
 
+  /** True when `c` is one of the live chunks. Compares objects only, so it
+   *  is safe on a collider another hit handler already removed. */
+  owns(c: RAPIER.Collider): boolean {
+    for (const s of this.slots) if (s.collider === c) return true;
+    return false;
+  }
+
   /** Fixed step, before world.step(): age chunks and free the expired ones. */
   update(dt: number) {
     let landed = 0;
@@ -212,7 +221,7 @@ export class DebrisSystem {
         .setLinvel(vel.x, vel.y, vel.z)
         .setAngvel({ x: (Math.random() - 0.5) * 12, y: (Math.random() - 0.5) * 12, z: (Math.random() - 0.5) * 12 }),
     );
-    this.world.createCollider(
+    s.collider = this.world.createCollider(
       this.rapier.ColliderDesc.cuboid(size / 2, size / 2, size / 2)
         .setDensity(T.density)
         .setRestitution(T.restitution)
@@ -239,6 +248,7 @@ export class DebrisSystem {
   private free(s: Slot) {
     this.world.removeRigidBody(s.body!);
     s.body = null;
+    s.collider = null;
     const i = this.slots.indexOf(s);
     this.mesh.setMatrixAt(i, this.m4.makeScale(0, 0, 0));
   }

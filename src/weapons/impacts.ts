@@ -122,7 +122,10 @@ export class DartImpacts {
     // R4-22: a hit on anything else. A hazard first (the dart keeps flying
     // through it; cubes are thrown at its entry point, never at the wall
     // behind it), then the plain targets. A carved voxel volume never
-    // reaches here, so no plain impact is thrown for one.
+    // reaches here, so no plain impact is thrown for one. A hit on a loose
+    // cube throws nothing: cubes thrown into the dart's path fed on
+    // themselves and kept the dart hanging in the liquid.
+    if (this.debris.owns(hit.collider)) return;
     if (this.hazards) {
       const from = hit.from ?? hit.point;
       const colour = this.hazards.crossed(from, hit.point);

@@ -537,8 +537,11 @@ export class DartSystem {
       // Push dynamic bodies along the flight direction at the impact point.
       // The push never changes a body's speed by more than maxPushSpeed: a
       // foam chunk weighs a few grams, and the full impulse would fling it
-      // at hundreds of m/s.
-      if (hitBody && hitDynamic) {
+      // at hundreds of m/s. A body removed inside onHit (a popped Foamer,
+      // or an impact cube the hit's own new cubes pushed out of the ring)
+      // must not be touched: Rapier panics and the game stops.
+      const bodyGone = hitBody !== null && !this.world.getRigidBody(hitBody.handle);
+      if (hitBody && hitDynamic && !bodyGone) {
         const k = Math.min(s.spec.impulse, hitBody.mass() * tuning.maxPushSpeed);
         hitBody.applyImpulseAtPoint(
           { x: this._dn.x * k, y: this._dn.y * k, z: this._dn.z * k },
@@ -617,7 +620,6 @@ export class DartSystem {
       // A body removed inside onHit (a popped Foamer) has nothing left to
       // stick to: the dart bounces off where it was and, like a released
       // dart, does not stick again (not even to the foam chunks).
-      const bodyGone = hitBody !== null && !this.world.getRigidBody(hitBody.handle);
       if (bodyGone) s.canStick = false;
       if (s.spec.sticks && s.canStick && !bodyGone) {
         this.stick(s, hit, hitBody);

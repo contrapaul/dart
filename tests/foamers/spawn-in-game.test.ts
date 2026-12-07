@@ -148,4 +148,27 @@ describe("SPAWN-01: a teleporting Foamer", () => {
     expect(f2.spawnLeft).toBeGreaterThan(0);
     expect(r.foamers.spawnFx.group.parent).toBe(r.foamers.group);
   });
+
+  // BUG: a hazard (parryDamage) or a blast could put a Foamer down while it
+  // still arrived; the arrival then switched the removed part colliders
+  // and Rapier panicked, freezing the game.
+  it("takes no hazard or blast damage while the arrival runs", async () => {
+    const r = rig();
+    const player = new THREE.Vector3(0, 1.6, 3);
+    const f = r.foamers.spawn(new THREE.Vector3(0, 0, 0), player, "F01", false, true)!;
+    await settle(f.parts.get("body")!.mesh, r.world);
+    const before = f.health;
+    expect(() => {
+      for (let i = 0; i < 120; i++) {
+        r.foamers.parryDamage(f, 1e6);
+        r.foamers.blastDamage(f, 1e6);
+        tick(r, player);
+        if (f.spawnLeft <= 0) break;
+      }
+    }).not.toThrow();
+    expect(f.spawnLeft).toBe(0);
+    expect(f.health).toBe(before);
+    expect(f.state).not.toBe("down");
+  });
 });
+

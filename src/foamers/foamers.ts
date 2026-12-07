@@ -2423,6 +2423,9 @@ export class FoamerSystem {
    *  part break and the pop (a bounce is never a popping hit). */
   parryDamage(f: Foamer, amount: number): void {
     if (f.state === "down") return;
+    // SPAWN-01: an arriving Foamer takes no damage (a hazard under it put
+    // it down mid-arrival, and the arrival then touched removed colliders).
+    if (f.spawnLeft > 0) return;
     // GAME-09b: a kill held for a shot is decided; a bounce does not join it.
     if (f.dyingHit) return;
     f.health -= amount;
@@ -2456,6 +2459,7 @@ export class FoamerSystem {
   ): void {
     if (f.state === "down") return;
     if (f.dyingHit) return;
+    if (f.spawnLeft > 0) return; // SPAWN-01: no damage while it arrives
     const healthBefore = f.health;
     f.health -= amount;
     f.addDamage(this.time, amount);

@@ -91,8 +91,46 @@ pushed, waiting on review; the suite there is 1344 tests, 2 skipped.
   `tools/check-no-em-dash.mjs` for that reason.
 - **A check that has never failed proves nothing.** Every gate added on
   2026-11-12 was made to fail once on purpose before it was trusted.
+- **Never touch a Rapier body or collider after the onHit chain without
+  checking it still exists.** Anything in the chain can remove bodies (a
+  popped Foamer, an impact cube pushed out of the debris ring), and a call
+  on a removed one panics inside the wasm ("unreachable"). The physics
+  world is then broken and the game loop stops with everything frozen.
+  Use `world.getRigidBody(handle)`, or compare objects (`debris.owns`).
 
 ## Log
+
+### 2026-12-07: hazard freeze fixed; Foamer load lag not reproduced (Claude Opus 5.5)
+
+Asked: shooting into a hazard froze the game with darts stuck in the air,
+and the game lags when Foamers load in, by the same amount whatever the
+number.
+
+- **Hazard freeze (an R4-22 regression).** A dart hit an impact cube
+  inside a hazard; the hazard check threw more cubes; with the debris ring
+  full a new cube freed the oldest, which could be the cube just hit; the
+  dart then read that removed body's mass and Rapier panicked. Reproduced
+  in the browser (buckshot fills the ring, then a ball round). Fixed in
+  two places: `darts.ts` checks the body still exists before the push (the
+  check that already guarded sticking moved up), and `impacts.ts` throws
+  no cubes for a hit on a loose cube (`DebrisSystem.owns`, which compares
+  objects, so it is safe on a collider an earlier handler removed).
+- **Found on the way: an arriving Foamer on a hazard froze the game the
+  same way.** The hazard's `parryDamage` put it down mid-arrival and the
+  arrival then switched its removed colliders. `parryDamage` and
+  `blastDamage` now do nothing while `spawnLeft > 0`, as SPAWN-01 says the
+  arrival takes no damage.
+- Tests: `tests/weapons/hazard-freeze.test.ts` (2) and a new case in
+  `tests/foamers/spawn-in-game.test.ts`; all three failed first.
+  `npm run check` green, 1908 passed. Both crash sequences replayed in the
+  browser without error.
+- **Foamer load lag: not reproduced.** Spawning 1, 8 or 10 Foamers of new
+  types, plain or teleporting, in a visible pane kept every frame under
+  17 ms. There is no shader warm-up anywhere in the game, so a first-draw
+  compile is a candidate on another browser, but that is a guess. Waiting
+  on Paul: which level, when (level start, a trigger, a wave), how long,
+  and which browser.
+
 
 ### 2026-12-03: round 4, Paul's fifteen items (Claude Opus 5.5 lead; Inkling-2-Mini on the Spark and both V100s; one DeepSeek V4.1 Flash session)
 
