@@ -18,7 +18,9 @@ import type { VoxelVolume } from "../voxel/chunk";
 // file's; the debris ring cap is the debris system's, as everywhere else.
 // Every number is in data/darts.json's rail entry, none here.
 //
-// The wall half of the round is in impacts.ts (the voxel bore), not here.
+// The wall half of the round is `boreWall` below: it hooks the same hit
+// chain (the page hands it the level's voxel volumes and the debris
+// system), so impacts.ts needed no change.
 
 const RAIL = dartTuning.types.rail;
 
@@ -155,8 +157,8 @@ export class RailSystem {
    *  material stops it as any dart stops), and false when the wall gave out
    *  first and the round comes out the far side.
    *
-   *  DartImpacts calls this from its carve path; nothing here touches the
-   *  dart system. */
+   *  `wallPath` calls this from the hit chain; nothing here moves the dart,
+   *  it only says the round is spent or carried through the hole. */
   boreWall(
     target: RailVoxelTarget, point: THREE.Vector3, dir: THREE.Vector3, shotId: number,
   ): WallBore {
