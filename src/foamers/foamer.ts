@@ -262,6 +262,10 @@ export class Foamer {
   /** GAME-10k: parries its shield has taken. At the spec's parriesToBreak
    *  it breaks off (the page's shared onBonk path counts them). */
   parriesTaken = 0;
+  /** R5-10: the head burst has already fired for this Foamer (once; the
+   *  burst leaves the head attached, so the wear check must not burst it
+   *  again). */
+  headBursted = false;
   /** GAME-10k: whether its tell part is drawn with the parry material
    *  now (the system's stepTell re-asserts it while it is on). */
   tellOn = false;

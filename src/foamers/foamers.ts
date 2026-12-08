@@ -11,6 +11,7 @@ import dartTuning from "../../data/darts.json";
 import { materialId, material, EMPTY, linearColorTable } from "../voxel/materials";
 import { CHUNK_SIZE } from "../voxel/chunk";
 import { carveSphere } from "../voxel/carve";
+import { chooseBurstVoxels } from "./head-burst";
 import { Foamer, type FoamerSpec, type GameRig } from "./foamer";
 import type { FoamerPart } from "./foamer-part";
 import { armourOf, plateFaces } from "./armour";
@@ -2319,7 +2320,7 @@ export class FoamerSystem {
       this.resolveKill(f, hit);
       return;
     }
-    if (part.spec.kind !== "body" && (part.hp <= 0 || worn)) this.breakPart(f, part);
+    if (part.spec.kind !== "body" && (part.hp <= 0 || worn)) this.breakPart(f, part, hit);
     // GAME-07: crossing into the finishable band starts the long stagger,
     // once, for the finisher to land. Not on the killing hit, and not one
     // that is being carried elsewhere (fall, down, finisher) already.
@@ -3064,6 +3065,40 @@ export class FoamerSystem {
     });
   }
 
+  /** R5-10: the fatal headshot burst. Carves about `fraction` of the
+   *  head's voxels away at once, centred on the hit point (the head
+   *  centre when there is no hit), biased away from the shot so the far
+   *  side blows out more. The chunks go through the debris ring with a
+   *  strong outward kick (`chunkSpeed` over the ring's own speed), capped
+   *  at `maxChunks`. */
+  private burstHead(f: Foamer, part: FoamerPart, hit?: DartHit) {
+    const spec = f.spec.headBurst;
+    const size = part.spec.size;
+    const vs = part.volume.voxelSize;
+    let centre: THREE.Vector3;
+    let localDir: { x: number; y: number; z: number } | null = null;
+    if (hit) {
+      centre = part.worldToVoxel(_v.copy(hit.point)).clone();
+      const r = part.body.rotation();
+      _q.set(r.x, r.y, r.z, r.w).invert();
+      const d = _v.copy(hit.direction).applyQuaternion(_q);
+      const len = d.length();
+      if (len > 1e-6) localDir = { x: d.x / len, y: d.y / len, z: d.z / len };
+    } else {
+      centre = new THREE.Vector3(size[0] / 2, size[1] / 2, size[2] / 2);
+    }
+    const removed = chooseBurstVoxels(
+      part.volume, size, centre.x, centre.y, centre.z, localDir, spec.fraction,
+    );
+    for (const v of removed) part.volume.set(v.x, v.y, v.z, EMPTY);
+    // Cap the chunks handed to the debris ring (count is its own round of
+    // voxels / 9, so slice to maxChunks chunks' worth; the cap is hard).
+    const capped = removed.slice(0, spec.maxChunks * 9);
+    if (capped.length > 0) {
+      this.debris.spawn(capped, centre, vs, (v) => part.voxelToWorld(v), spec.chunkSpeed);
+    }
+  }
+
   /** Paint the wound: every solid voxel of the part within the dart's carve
    *  radius plus coreShell voxels of the hit becomes foam-core (the
    *  card's coreShell, as RigView.carve drew it). */
@@ -3131,13 +3166,35 @@ export class FoamerSystem {
   /** Break a part (and everything parented under it). It leaves targets and
    *  the Foamer's parts, the stump is painted, one dynamic piece falls, and
    *  the Foamer staggers. A stagger during a windup cancels the attack. */
-  private breakPart(f: Foamer, part: FoamerPart) {
+  private breakPart(f: Foamer, part: FoamerPart, hit?: DartHit) {
     // A dart can hit a part that is already fallen, and a pose can move it
     // under another: ignore the part while the system is handling it. A
     // Foamer that has gone down is a ragdoll: its parts do not break any
     // more, so a second break in the same step cannot stagger it out of
     // "down".
     if (!f.parts.has(part.spec.id) || part.spec.kind === "body" || f.state === "down") return;
+    // R5-10: the head never leaves the Foamer. The head bursts instead:
+    // about fraction of its voxels fly out as a heavy foam burst and the
+    // rest stay attached, then the down is the ordinary one. A boss type
+    // (headOffDowns false) keeps today's pop-off behaviour.
+    if (part.spec.kind === "head" && f.spec.headOffDowns) {
+      if (!f.headBursted) {
+        f.headBursted = true;
+        this.burstHead(f, part, hit);
+      }
+      this.goDown(f);
+      // A short extra impulse to the body along the shot, so the topple
+      // reads as a heavy hit.
+      if (hit) {
+        const spec = f.spec.headBurst;
+        for (const p of f.parts.values()) {
+          if (p.spec.parent !== null) continue;
+          const v = p.body.linvel();
+          p.body.setLinvel({ x: v.x + hit.direction.x * spec.bodyImpulse, y: v.y, z: v.z + hit.direction.z * spec.bodyImpulse }, true);
+        }
+      }
+      return;
+    }
     const rig = f.rig;
     // Children that already broke off earlier are not in parts any more.
     const ids = partAndChildren(rig, part.spec.id).filter((id) => f.parts.has(id));
@@ -3229,20 +3286,9 @@ export class FoamerSystem {
       age: 0, sinking: false, sinkSpeed: 0,
     });
     // PT-02 (Paul, 2026-11-08): the head coming off is death whatever the
-    // health, replacing D12's head and an arm. Checked here rather than at
-    // the call sites so every cause counts: a dart, the once-per-step wear
-    // check, a parry, or a blast that carved the head away (which breaks it
-    // on the next step's wear check). The head has already gone out as a
-    // foam piece above, and the down is the ordinary one: the same topple,
-    // fizz and dissolve, the same counters as a kill. A type with no head
-    // part (the F06 blob, the F09 turret) never gets here with one, and a
-    // hit whose damage also spent the health is decided by resolveKill
-    // before this runs, so a pop is still a pop. A boss that must keep
-    // fighting with its head off sets headOffDowns false in its type.
-    if (part.spec.kind === "head" && f.spec.headOffDowns) {
-      this.goDown(f);
-      return;
-    }
+    // health. R5-10: the head does not come off any more (it bursts and
+    // stays attached), but every cause that would have taken it still
+    // downs the Foamer at the top of this function.
     // R4-06: a type whose own legsLostToDown says so goes down at once when
     // that many legs are gone, the same way it goes down when its health
     // runs out. Checked here so every cause that takes a leg off counts.

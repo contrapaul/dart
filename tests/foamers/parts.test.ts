@@ -164,13 +164,20 @@ function freeDirs(f: Foamer, part: FoamerPart): [number, number, number][] {
  *  that re-hits it, so each shot flies in from a different clear side. */
 async function breakOff(r: ReturnType<typeof rig>, player: THREE.Vector3, f: Foamer, id: string) {
   for (let i = 0; i < 8 && f.parts.has(id); i++) {
-    const dirs = freeDirs(f, f.parts.get(id)!);
+    const part = f.parts.get(id)!;
+    const dirs = freeDirs(f, part);
     const dir = dirs[(i * 3) % dirs.length] ?? dirs[0]!;
-    fireAt(r, f.parts.get(id)!, dir);
-    for (let j = 0; j < 60 && f.parts.has(id); j++) tick(r, player);
-    if (f.parts.has(id)) await settle(f.parts.get(id)!.mesh, r.world);
+    fireAt(r, part, dir);
+    // R5-10: when the part is the head, the break is a burst: the Foamer
+    // goes down and the part stays in f.parts, so break out on the down.
+    for (let j = 0; j < 60 && f.parts.has(id) && (f.state !== "down" || part.spec.kind !== "head"); j++) tick(r, player);
+    if (f.parts.has(id) && f.state !== "down") await settle(f.parts.get(id)!.mesh, r.world);
   }
-  if (f.parts.has(id)) throw new Error(`${id} did not break`);
+  // A head "breaks" by staying attached (the burst); other parts by
+  // leaving f.parts.
+  const gone = !f.parts.has(id);
+  const headStayed = f.parts.has(id) && f.parts.get(id)!.spec.kind === "head" && f.state === "down";
+  if (!gone && !headStayed) throw new Error(`${id} did not break`);
 }
 
 /** Step until the foamer is walking again: the stagger after a break is
@@ -313,9 +320,13 @@ describe("Foamer parts (ENG-10, rig F01)", () => {
     await connect(r, player, head);
     await settle(head.mesh, r.world);
     expect(head.hp, "head hp").toBeCloseTo(0);
-    expect(f.parts.has("head"), "head broke").toBe(false);
-    expect(r.targets, "head left targets").not.toContain(head);
-    expect(r.foamers.broken.length, "one head piece").toBe(1);
+    // R5-10: the head does not leave the Foamer. It bursts (the dart's
+    // carve plus the burst) and stays attached.
+    expect(f.parts.has("head"), "head burst and stayed").toBe(true);
+    // On the down the parts leave the shared target list (darts pass
+    // through), exactly as a pop does.
+    expect(r.targets, "head left targets at the down").not.toContain(head);
+    expect(r.foamers.broken.length, "no head piece").toBe(0);
     expect(f.health, "head dart drops health by 2")
       .toBeCloseTo(f.maxHealth - 1 * h.hit * h.total - 0.5);
   });

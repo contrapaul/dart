@@ -100,9 +100,11 @@ describe("range page spawner controls (ENG-11)", () => {
     expect(r.foamers.broken.length).toBe(0);
     expect(r.targets.length).toBe(0);
     // Everything both Foamers brought into the world is gone: only the
-    // rig's own body (the ignore colliders' fixed body) remains, and the
-    // system's scene group is empty again.
-    expect(bodyCount(r.world)).toBe(1);
+    // rig's own body (the ignore colliders' fixed body) remains. Loose
+    // foam chunks from a head burst are the shared debris ring's own
+    // (real world bodies that live on their own clock), so they are
+    // allowed to remain.
+    expect(bodyCount(r.world)).toBe(1 + r.debris.live);
     expect(r.foamers.group.children.length).toBe(0);
   });
 
