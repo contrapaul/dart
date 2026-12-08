@@ -295,6 +295,7 @@ export class Loadout {
     fresh.reserve = Math.min(old.reserve, spec.reserveMax);
     fresh.mag = Math.min(old.mag, spec.magSize);
     fresh.dartType = old.dartType;
+    fresh.fireType = old.fireType;
     fresh.shots = old.shots;
     fresh.onShot = (n) => { this.viewmodels[i].onShot(n); };
     this.blasters[i] = fresh;
@@ -306,7 +307,10 @@ export class Loadout {
 
   /** Set the dart type on a blaster (the range panel's dart buttons). */
   setDartType(i: number, t: DartTypeName): void {
+    // R5-09: the range's choice is what fires, and it renames the ammo too,
+    // so a blaster whose round differs from its ammo (B09) follows the pick.
     this.blasters[i].dartType = t;
+    this.blasters[i].fireType = t;
   }
   dartType(i: number): DartTypeName { return this.blasters[i].dartType; }
   /** The mods that are on for the active blaster. */

@@ -74,6 +74,27 @@
       "carveRadius": 0.24,
       "pierce": 0
     },
+    "rail": {
+      "_note": "R5-09: B09's rail round (design/blasters/B09.md): the launcher round's body fired flat and very fast, no arc and no blast. pierce 6 carries it through six Foamers. The bore numbers are its own: boreRadius is the hole's radius in metres, boreDepth the most solid voxel metres it bores through a breakable wall before it stops, boreMaxVoxels the hard cap on voxels removed by one shot, damage the health each Foamer it passes takes (its own rail system applies it; the per-part dart damage table in data/foamers.json is asked to carry 0 for rail, so a rail hit is scored once). Start values for Paul to tune on the range.",
+      "speed": 160,
+      "gravityScale": 0,
+      "drag": 0.12,
+      "length": 0.24,
+      "radius": 0.036,
+      "tipShare": 0.15,
+      "bodyColor": "#ffd23f",
+      "tipColor": "#ff4fa3",
+      "sticks": false,
+      "restitution": 0.2,
+      "impulse": 3.0,
+      "fireInterval": 0.1,
+      "carveRadius": 0.35,
+      "pierce": 6,
+      "boreRadius": 0.35,
+      "boreDepth": 2.5,
+      "boreMaxVoxels": 400,
+      "damage": 140
+    },
     "precision": {
       "_note": "GAME-09e: the precision dart, B05's whistler (design/blasters/B05.md): fast, flat, thin, a small carve, high damage (the damage table in data/foamers.json). pierce: how many Foamers it flies through before it stops (a wall or the floor always stops it). The heavier-rounds mod reads pierce 3 there. Start values for Paul to tune on the range.",
       "speed": 60,

@@ -28,6 +28,7 @@
     "weapon6": ["Digit6"],
     "weapon7": ["Digit7"],
     "weapon8": ["Digit8"],
+    "weapon9": ["Digit9"],
     "pause": ["KeyP"],
     "mute": ["KeyM"]
   },

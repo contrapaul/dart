@@ -70,6 +70,10 @@ export interface BlasterSpec {
   hands: 1 | 2;
   mode: BlasterMode;
   dartType: DartTypeName;
+  /** R5-09: the dart type that actually leaves the muzzle. Usually
+   *  dartType; B09 names launcher ammo but fires the `rail` round, so the
+   *  two differ and the launcher reserve and pickups stay shared. */
+  fireAs: DartTypeName;
   dartsPerShot: number;
   spreadDeg: number;
   magSize: number;
@@ -153,6 +157,8 @@ let shotSeq = 0;
 interface RawMod {
   mode?: string;
   dartType?: string;
+  /** R5-09: a mod's own fired round (a blaster may name one ammo, fire another). */
+  fireAs?: string;
   dartsPerShot?: number;
   spreadDeg?: number;
   magSize?: number;
@@ -188,6 +194,9 @@ interface RawBlaster {
   model: string;
   mode: string;
   dartType: string;
+  /** R5-09: the dart type this blaster actually fires when it differs from
+   *  the ammo name in dartType (B09: launcher ammo, the rail round). */
+  fireAs?: string;
   dartsPerShot: number;
   spreadDeg: number;
   magSize: number;
@@ -233,6 +242,9 @@ export function resolveSpec(blasterId: string, activeMods: string[] = []): Blast
     hands: raw.hands ?? 2,
     mode: raw.mode as BlasterMode,
     dartType: raw.dartType as DartTypeName,
+    // R5-09: fireAs follows dartType (a mod's own dartType included) unless
+    // the data names a round of its own.
+    fireAs: (raw.fireAs ?? raw.dartType) as DartTypeName,
     dartsPerShot: raw.dartsPerShot,
     spreadDeg: raw.spreadDeg,
     magSize: raw.magSize,
@@ -269,7 +281,13 @@ export function resolveSpec(blasterId: string, activeMods: string[] = []): Blast
     const mod = raw.mods?.[m];
     if (!mod) continue;
     if (mod.mode !== undefined) s.mode = mod.mode as BlasterMode;
-    if (mod.dartType !== undefined) s.dartType = mod.dartType as DartTypeName;
+    if (mod.dartType !== undefined) {
+      // A mod that renames the ammo renames the round too, unless it named a
+      // fireAs of its own (R5-09: fireAs tracks dartType).
+      if (mod.fireAs === undefined && s.fireAs === s.dartType) s.fireAs = mod.dartType as DartTypeName;
+      s.dartType = mod.dartType as DartTypeName;
+    }
+    if (mod.fireAs !== undefined) s.fireAs = mod.fireAs as DartTypeName;
     if (mod.dartsPerShot !== undefined) s.dartsPerShot = mod.dartsPerShot;
     if (mod.spreadDeg !== undefined) s.spreadDeg = mod.spreadDeg;
     if (mod.magSize !== undefined) s.magSize = mod.magSize;
@@ -339,6 +357,9 @@ function tiltUp(out: THREE.Vector3, dir: THREE.Vector3, deg: number): void {
 export class Blaster {
   readonly spec: BlasterSpec;
   dartType: DartTypeName;
+  /** R5-09: what leaves the muzzle this shot (spec.fireAs, or what the
+   *  range panel last set). dartType stays the ammo name. */
+  fireType: DartTypeName;
   mag: number;
   reserve: number;
   /** Shots fired so far, one per magazine round spent (AUD-01: the fire
@@ -396,6 +417,7 @@ export class Blaster {
     this.muzzle = muzzle;
     this.rng = rng ?? Math.random;
     this.dartType = spec.dartType;
+    this.fireType = spec.fireAs;
     this.mag = spec.magSize;
     this.reserve = spec.reserveStart;
     this.fireClock = spec.fireInterval;
@@ -627,7 +649,7 @@ export class Blaster {
     coneDir(_dir, this._aimDir, spreadDeg, this.rng);
     const o = this.muzzle(i);
     this.shot.muzzle.copy(o);
-    this.darts.fire(o, _dir, this.dartType, this.shot);
+    this.darts.fire(o, _dir, this.fireType, this.shot);
     this.onShot(i);
   }
 
