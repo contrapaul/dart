@@ -15,6 +15,7 @@ import { Foamer, type FoamerSpec, type GameRig } from "./foamer";
 import type { FoamerPart } from "./foamer-part";
 import { armourOf, plateFaces } from "./armour";
 import { SpawnFx } from "./spawn-fx";
+import { voxelFoamMaterial } from "../render/foam-material";
 import { deepMerge, onTuningChange, tuning, type FoamerTune } from "../core/tuning";
 import { SPAWN_IN, spawnInPose } from "./spawn-in";
 import { SPURT, spurtsFoam } from "./spurt";
@@ -3335,6 +3336,34 @@ export class FoamerSystem {
     }
     this.world.removeRigidBody(p.body);
     this.broken.splice(i, 1);
+  }
+
+  /** Compiles, at load, the shaders the first Foamer and the first arrival
+   *  draw with: the shared foam on a part mesh (vertex colours, shadows) and
+   *  the arrival's ring, column and chunks. Firefox compiles a shader on the
+   *  main thread when it is first drawn, which stalled the frame a Foamer
+   *  first appeared, by the same amount whatever the count (Paul,
+   *  2026-12-07). Call once, after the level's lights are in the scene;
+   *  the scene is left as it was. */
+  prewarm(renderer: { compile(scene: THREE.Object3D, camera: THREE.Camera): unknown }, camera: THREE.Camera): void {
+    let scene: THREE.Object3D = this.group;
+    while (scene.parent) scene = scene.parent;
+    if (scene === this.group) return; // not in a scene yet
+    const geometry = new THREE.BufferGeometry();
+    geometry.setAttribute("position", new THREE.Float32BufferAttribute([0, 0, 0, 1, 0, 0, 0, 1, 0], 3));
+    geometry.setAttribute("normal", new THREE.Float32BufferAttribute([0, 0, 1, 0, 0, 1, 0, 0, 1], 3));
+    geometry.setAttribute("color", new THREE.Float32BufferAttribute([1, 1, 1, 1, 1, 1, 1, 1, 1], 3));
+    const probe = new THREE.Mesh(geometry, voxelFoamMaterial());
+    probe.castShadow = probe.receiveShadow = true;
+    this.group.add(probe);
+    const fxAttached = this.spawnFx.group.parent === this.group;
+    if (!fxAttached) this.group.add(this.spawnFx.group);
+    const restore = this.spawnFx.showForWarmUp();
+    renderer.compile(scene, camera);
+    restore();
+    if (!fxAttached) this.group.remove(this.spawnFx.group);
+    this.group.remove(probe);
+    geometry.dispose();
   }
 
   /** Take every live, downed and broken Foamer out of the scene: their

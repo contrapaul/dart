@@ -170,5 +170,33 @@ describe("SPAWN-01: a teleporting Foamer", () => {
     expect(f.health).toBe(before);
     expect(f.state).not.toBe("down");
   });
+
+  // Paul (2026-12-07, Firefox): a pause the first time Foamers appear, the
+  // same whatever the count. The shaders compile at load instead.
+  it("prewarm shows a foam part and a whole arrival to the compile, then leaves the scene as it was", async () => {
+    const { voxelFoamMaterial } = await import("../../src/render/foam-material");
+    const r = rig();
+    const scene = new THREE.Scene();
+    scene.add(r.foamers.group);
+    const countBefore = r.foamers.group.children.length;
+    const seen: THREE.Material[] = [];
+    const renderer = {
+      compile(root: THREE.Object3D) {
+        root.traverseVisible((o) => {
+          const m = (o as THREE.Mesh).material;
+          if (m && !Array.isArray(m)) seen.push(m);
+        });
+      },
+    };
+    r.foamers.prewarm(renderer, new THREE.PerspectiveCamera());
+    expect(seen).toContain(voxelFoamMaterial());
+    const basic = seen.filter((m) => m instanceof THREE.MeshBasicMaterial);
+    expect(basic.some((m) => m.blending === THREE.AdditiveBlending)).toBe(true); // the ring
+    expect(basic.filter((m) => m.blending !== THREE.AdditiveBlending).length).toBeGreaterThanOrEqual(2); // column, chunks
+    expect(r.foamers.group.children.length).toBe(countBefore);
+    let shown = 0;
+    r.foamers.group.traverseVisible((o) => { if ((o as THREE.Mesh).isMesh) shown++; });
+    expect(shown).toBe(0);
+  });
 });
 

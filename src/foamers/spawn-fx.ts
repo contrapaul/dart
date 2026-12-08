@@ -204,4 +204,20 @@ export class SpawnFx {
       s.group.visible = false;
     }
   }
+
+  /** The shader warm-up (FoamerSystem.prewarm): shows every mesh of one
+   *  idle arrival so a compile reaches its materials, and returns the
+   *  function that puts them back. */
+  showForWarmUp(): () => void {
+    const slot = this.slots.find((s) => !s.active);
+    if (!slot) return () => {};
+    const meshes = [slot.ring, slot.column, ...slot.chunks.map((c) => c.mesh)];
+    const was = meshes.map((m) => m.visible);
+    slot.group.visible = true;
+    for (const m of meshes) m.visible = true;
+    return () => {
+      slot.group.visible = false;
+      meshes.forEach((m, i) => { m.visible = was[i]!; });
+    };
+  }
 }

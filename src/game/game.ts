@@ -1115,6 +1115,9 @@ export async function createGame<T extends BuiltGame>(hooks: GameHooks<T>): Prom
     darts.syncRender(alpha);
     // The spatial listener follows the camera each render frame.
     audio.engine?.updateListener();
+    // Firefox stalls the frame a shader is first drawn: compile the first
+    // Foamer's and the first arrival's before the game counts as running.
+    if (!bootDone) foamers.prewarm(renderer, camera);
     renderer.render(scene, camera);
     // PT-10: the first drawn frame is when the game counts as running: the
     // boot report gets its last step, and only now may a click take the

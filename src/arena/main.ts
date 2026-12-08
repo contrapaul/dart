@@ -84,7 +84,7 @@ async function run(chosen: { level: Level; name: string }) {
       camera: game.camera, player: game.player, voxels: game.voxels,
       voxelMesh: game.voxelMesh, debris: game.debris, pieces: game.pieces,
       darts: game.darts, loadout: game.loadout, impacts: game.impacts,
-      foamers: game.foamers, health: game.health, loop: game.loop,
+      foamers: game.foamers, health: game.health, loop: game.loop, renderer: game.renderer,
       runner, built: game.built.level,
     },
   });

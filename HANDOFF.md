@@ -100,6 +100,32 @@ pushed, waiting on review; the suite there is 1344 tests, 2 skipped.
 
 ## Log
 
+### 2026-12-08: Foamer first-appearance stall (Firefox); folder clean-up (Claude Opus 5.5)
+
+Asked: the lag when Foamers load in, now known to be on Firefox; and clear
+out the many dart folders in Documents/GitHub.
+
+- **Cause, measured in the browser:** the first Foamer drawn compiled one
+  new shader program (the shared foam on a part mesh, when the level has no
+  foam blocks), and the first teleport two more (the arrival's ring, and
+  its column and chunks). Chrome compiles in parallel and hid it; Firefox
+  compiles on the main thread, so the frame stalls once, whatever the
+  number of Foamers.
+- **Fix:** `FoamerSystem.prewarm(renderer, camera)` shows a foam probe
+  mesh and one whole arrival (`SpawnFx.showForWarmUp`), calls
+  `renderer.compile`, and puts the scene back. `game.ts` calls it once,
+  just before the first frame is drawn. In the browser, after the fix, a
+  first teleport and a new type compile no new programs. Test in
+  `tests/foamers/spawn-in-game.test.ts`. The dev hook `__arena` now carries
+  `renderer` (to read `renderer.info.programs`).
+- **Not verified in Firefox itself**; only Chromium was measured here.
+  Foamer projectiles (balls, blobs, waves, pellets, heal, wall) still
+  compile on first use; not warmed, as nobody has reported them.
+- **Folders:** removed the 18 `dart-r4-*` worktrees (clean, every commit
+  in main) and their `swarm/r4-*` branches, and the stale
+  `swarm/r4-21-prev-20261203-1536` (only a blocked note). Kept
+  `dart-bench-deepseek` and `dart-bench-inkling`: 4 unmerged commits each.
+
 ### 2026-12-07: hazard freeze fixed; Foamer load lag not reproduced (Claude Opus 5.5)
 
 Asked: shooting into a hazard froze the game with darts stuck in the air,
