@@ -6,6 +6,15 @@ import { Blaster, resolveSpec, type BlasterControls, type DartFiring } from "../
 import dartTuning from "../../data/darts.json";
 import blastersJson from "../../data/blasters.json";
 import inputJson from "../../data/input.json";
+import { linearColorTable } from "../../src/voxel/materials";
+import { greedyMesh } from "../../src/voxel/mesher";
+import type { Mesher } from "../../src/voxel/pieces";
+import { DebrisSystem } from "../../src/voxel/debris";
+import { DartImpacts, type VoxelTarget } from "../../src/weapons/impacts";
+import { FoamerSystem } from "../../src/foamers/foamers";
+import type { Foamer } from "../../src/foamers/foamer";
+import type { FoamerPart } from "../../src/foamers/foamer-part";
+import { RailSystem } from "../../src/weapons/rail";
 
 // R5-09: B09, the railgun. It fires B07's launcher ammo as a new `rail`
 // round that flies dead straight, pierces up to six Foamers, takes a heavy
@@ -148,5 +157,198 @@ describe("R5-09: the launcher reserve is shared with B07", () => {
     expect(b07.reserve).toBe(10);
     expect(b01.reserve).toBe(10);
     expect(pickups.count("ammo")).toBe(0);
+  });
+});
+
+// ---- the round against Foamers (real rigs, real dart system) ------------
+
+function fakeMesher(): Mesher {
+  const colors = linearColorTable();
+  return { mesh: (padded) => Promise.resolve(greedyMesh(padded, colors)) };
+}
+
+/** An arena with a floor, a dart system, a debris system, a Foamer system
+ *  and the rail system behind them all (so its hit runs after the Foamer
+ *  system put the key on the hit). */
+function railRig() {
+  const world = new RAPIER.World({ x: 0, y: -9.81, z: 0 });
+  world.createCollider(RAPIER.ColliderDesc.cuboid(40, 0.5, 40).setTranslation(0, -0.5, 0));
+  const pb = world.createRigidBody(RAPIER.RigidBodyDesc.fixed());
+  const ignore = world.createCollider(
+    RAPIER.ColliderDesc.capsule(0.5, 0.3).setTranslation(0, 0, 200), pb,
+  );
+  const darts = new DartSystem(new THREE.Scene(), world, RAPIER, ignore);
+  const debris = new DebrisSystem(RAPIER, world);
+  const targets: VoxelTarget[] = [];
+  const foamers = new FoamerSystem(RAPIER, world, fakeMesher(), debris, darts, targets);
+  new DartImpacts(darts, debris, targets);
+  const rail = new RailSystem(darts);
+  rail.setFoamers(foamers);
+  return { world, darts, debris, foamers, rail, targets };
+}
+
+const EYE = new THREE.Vector3(0, 1.6, 30);
+
+async function settle(r: ReturnType<typeof railRig>) {
+  for (const f of r.foamers.list) {
+    for (const part of f.parts.values()) {
+      for (;;) {
+        part.mesh.update();
+        if (!part.mesh.busy) break;
+        await new Promise((x) => setTimeout(x, 0));
+      }
+    }
+  }
+  for (let i = 0; i < 5; i++) {
+    r.darts.update(DT);
+    r.foamers.update(DT, EYE);
+    r.world.step();
+  }
+}
+
+function fly(r: ReturnType<typeof railRig>, steps: number) {
+  for (let i = 0; i < steps; i++) {
+    r.darts.update(DT);
+    r.foamers.update(DT, EYE);
+    r.world.step();
+    if (r.darts.stats().flying === 0) return;
+  }
+}
+
+/** Three F01s in a row down the sight line, too healthy to die, so a pass
+ *  is measured on live bodies. */
+async function lineUp(r: ReturnType<typeof railRig>, n: number, spacing: number) {
+  const list: Foamer[] = [];
+  for (let i = 0; i < n; i++) {
+    const f = r.foamers.spawn(new THREE.Vector3(0, 0, -4 - i * spacing), EYE, "F01")!;
+    f.health = 1000;
+    for (const part of f.parts.values()) part.hp = 9999;   // stay standing
+    list.push(f);
+  }
+  await settle(r);
+  return list;
+}
+
+/** Every voxel one part holds. */
+function voxelsIn(part: FoamerPart): number {
+  let n = 0;
+  const [sx, sy, sz] = part.spec.size;
+  for (let x = 0; x < sx; x++)
+    for (let y = 0; y < sy; y++)
+      for (let z = 0; z < sz; z++)
+        if (part.volume.get(x, y, z) !== 0) n++;
+  return n;
+}
+
+/** Every voxel a Foamer's parts hold. */
+function voxelCount(f: Foamer): number {
+  let n = 0;
+  for (const part of f.parts.values()) n += voxelsIn(part);
+  return n;
+}
+
+/** The material id at a world point inside one part (0 = gone). */
+function voxelIn(part: FoamerPart, p: THREE.Vector3): number {
+  const c = part.worldToVoxel(p.clone());
+  const [sx, sy, sz] = part.spec.size;
+  if (c.x < 0 || c.y < 0 || c.z < 0) return 0;
+  if (c.x >= sx || c.y >= sy || c.z >= sz) return 0;
+  return part.volume.get(Math.floor(c.x), Math.floor(c.y), Math.floor(c.z));
+}
+
+describe("R5-09: the rail round through Foamers", () => {
+  it("1. fired along a line of three Foamers it passes through all three and damages each", async () => {
+    const r = railRig();
+    const three = await lineUp(r, 3, 1.7);
+    // Which Foamer each hit landed on, whichever part of it it met.
+    const owner = new Map<number, number>();
+    three.forEach((f, i) => {
+      owner.set(f.root.handle, i);
+      for (const p of f.parts.values()) owner.set(p.body.handle, i);
+    });
+    const hits: number[] = [];
+    const prev = r.darts.onHit;
+    r.darts.onHit = (hit) => {
+      const h = hit.collider.parent()?.handle;
+      if (h !== undefined && owner.has(h)) hits.push(owner.get(h)!);
+      prev(hit);
+    };
+    const before = three.map((f) => f.health);
+    const b = new Blaster(resolveSpec("B09"), r.darts, () => new THREE.Vector3(0, 1.1, -1), lcg(5));
+    b.update(DT, TAP, AIM);
+    fly(r, 60 * 3);
+    expect(hits).toContain(0);
+    expect(hits).toContain(1);
+    expect(hits).toContain(2);
+    // Each took the round's damage once, and only once.
+    const D = dartTuning.types.rail.damage;
+    expect(three[0].health).toBeCloseTo(before[0] - D, 6);
+    expect(three[1].health).toBeCloseTo(before[1] - D, 6);
+    expect(three[2].health).toBeCloseTo(before[2] - D, 6);
+    expect(r.rail.stats.passes).toBe(3);
+    // It is still flying: the round did not stop inside the third one.
+    expect(r.darts.stats().flying).toBe(1);
+  });
+
+  it("2. it carves voxels near the line in each Foamer it passed", async () => {
+    const r = railRig();
+    const three = await lineUp(r, 3, 1.7);
+    const owner = new Map<number, number>();
+    const partOf = new Map<number, FoamerPart>();
+    three.forEach((f, i) => {
+      owner.set(f.root.handle, i);
+      for (const p of f.parts.values()) {
+        owner.set(p.body.handle, i);
+        partOf.set(p.body.handle, p);
+      }
+    });
+    // The first time the round meets each Foamer: the part and the point.
+    const entries: { index: number; part: FoamerPart; p: THREE.Vector3;
+      dir: THREE.Vector3 }[] = [];
+    const seen = new Set<number>();
+    const prev = r.darts.onHit;
+    r.darts.onHit = (hit) => {
+      const h = hit.collider.parent()?.handle;
+      if (h !== undefined && owner.has(h)) {
+        const i = owner.get(h)!;
+        if (!seen.has(i)) {
+          seen.add(i);
+          entries.push({
+            index: i, part: partOf.get(h)!,
+            p: hit.point.clone(), dir: hit.direction.clone(),
+          });
+        }
+      }
+      prev(hit);
+    };
+    const aside = r.foamers.spawn(new THREE.Vector3(3, 0, -4), EYE, "F01")!;
+    aside.health = 1000;
+    for (const part of aside.parts.values()) part.hp = 9999;
+    await settle(r);
+    const asideBefore = voxelCount(aside);
+    const before = three.map(voxelCount);
+    const partBefore = new Map<FoamerPart, number>();
+    for (const f of three) for (const p of f.parts.values()) partBefore.set(p, voxelsIn(p));
+    const b = new Blaster(resolveSpec("B09"), r.darts, () => new THREE.Vector3(0, 1.1, -1), lcg(5));
+    b.update(DT, TAP, AIM);
+    fly(r, 60 * 3);
+    expect(entries.length, "the round met all three").toBe(3);
+    for (const e of entries) {
+      const f = three[e.index];
+      // The part it met is holed where the line came in and along it.
+      expect(voxelIn(e.part, e.p), `Foamer ${e.index} is holed at the entry`).toBe(0);
+      const deep = e.p.clone().addScaledVector(e.dir, 0.3);
+      expect(voxelIn(e.part, deep), `Foamer ${e.index} is holed down the line`).toBe(0);
+      expect(voxelCount(f), `Foamer ${e.index} lost voxels`).toBeLessThan(before[e.index]);
+      expect(voxelsIn(e.part), `Foamer ${e.index}'s part is bored`).toBeLessThan(
+        partBefore.get(e.part)!,
+      );
+      // Bored, not erased: some of it is left.
+      expect(voxelCount(f), `Foamer ${e.index} is not erased`).toBeGreaterThan(0);
+    }
+    // The control: a Foamer standing aside from the line lost nothing.
+    expect(voxelCount(aside), "the one aside from the line is untouched")
+      .toBe(asideBefore);
+    expect(r.rail.stats.foamerVoxels).toBeGreaterThan(0);
   });
 });
