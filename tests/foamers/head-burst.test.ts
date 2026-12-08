@@ -1,7 +1,7 @@
 import { beforeAll, describe, expect, it } from "vitest";
 import * as THREE from "three";
 import RAPIER from "@dimforge/rapier3d-compat";
-import { linearColorTable } from "../../src/voxel/materials";
+import { linearColorTable, materialId } from "../../src/voxel/materials";
 import { greedyMesh } from "../../src/voxel/mesher";
 import type { Mesher } from "../../src/voxel/pieces";
 import { DebrisSystem } from "../../src/voxel/debris";
@@ -35,6 +35,18 @@ function rig() {
   new DartImpacts(darts, debris, targets);
   world.step();
   return { world, darts, debris, targets, foamers };
+}
+
+function coreCount(part: { volume: { chunks: Map<number, { get(x: number, y: number, z: number): number }> }; spec: { size: [number, number, number] } }) {
+  const CORE = materialId("foam-core");
+  let n = 0;
+  const s = part.spec.size;
+  for (const chunk of part.volume.chunks.values())
+    for (let y = 0; y < s[1]; y++)
+      for (let z = 0; z < s[2]; z++)
+        for (let x = 0; x < s[0]; x++)
+          if (chunk.get(x, y, z) === CORE) n++;
+  return n;
 }
 
 function tick(r: ReturnType<typeof rig>, player: THREE.Vector3, dt = DT) {
@@ -103,6 +115,7 @@ describe("R5-10: the head burst in the Foamer", () => {
     expect(left, "between 20% and 40% left").toBeGreaterThanOrEqual(0.2);
     expect(left, "between 20% and 40% left").toBeLessThanOrEqual(0.4);
     expect(r.foamers.broken.length, "no pop-off piece").toBe(0);
+    expect(coreCount(head!), "the hole shows a foam-core rim").toBeGreaterThan(0);
     expect(f.health, "health unspent by the burst").toBeGreaterThan(0);
     expect(f.health, "the dart's own health damage still applied").toBeLessThanOrEqual(health);
   });

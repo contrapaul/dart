@@ -3091,6 +3091,15 @@ export class FoamerSystem {
       part.volume, size, centre.x, centre.y, centre.z, localDir, spec.fraction,
     );
     for (const v of removed) part.volume.set(v.x, v.y, v.z, EMPTY);
+    // The hole's rim shows the foam core, like a wound cuts a shell of it.
+    for (const v of removed) {
+      for (const [dx, dy, dz] of [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]]) {
+        const x = v.x + dx, y = v.y + dy, z = v.z + dz;
+        if (x < 0 || x >= size[0] || y < 0 || y >= size[1] || z < 0 || z >= size[2]) continue;
+        const m = part.volume.get(x, y, z);
+        if (m !== EMPTY && m !== CORE) part.volume.set(x, y, z, CORE);
+      }
+    }
     // Cap the chunks handed to the debris ring (count is its own round of
     // voxels / 9, so slice to maxChunks chunks' worth; the cap is hard).
     const capped = removed.slice(0, spec.maxChunks * 9);
