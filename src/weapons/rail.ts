@@ -244,11 +244,6 @@ export class RailSystem {
     // strength is the round's own damage: a rail round does not lose
     // anything with distance. The per-part dart damage table carries 0 for
     // rail, so the pass is scored once, here.
-    this.foamers.blastDamage(f, RAIL.damage, {
-      point: hit.point,
-      carveRadius: RAIL.boreRadius,
-      strength: RAIL.damage,
-    });
     // The hole: the near side and one radius past the entry. The exit call
     // carries it on out through the body.
     this.pass = {
@@ -259,7 +254,15 @@ export class RailSystem {
       to: RAIL.boreRadius,
       hit,
     };
+    // Lead fix: the hole first, the damage after. A kill can pop the Foamer,
+    // which removes its bodies at once; a carve after that touched removed
+    // Rapier bodies and the engine panicked (RuntimeError: unreachable).
     this.bore(f, this.pass.entry, this.pass.dir, -RAIL.boreRadius, this.pass.to, shotId);
+    this.foamers.blastDamage(f, RAIL.damage, {
+      point: hit.point,
+      carveRadius: RAIL.boreRadius,
+      strength: RAIL.damage,
+    });
   }
 
   private onPierceExit(entry: DartHit, leave: DartHit | null): void {
@@ -300,7 +303,9 @@ export class RailSystem {
     from: number, to: number, shotId: number,
   ): void {
     const foamers = this.foamers;
-    if (!foamers) return;
+    // A Foamer popped by the pass's damage has left the list and its bodies
+    // are gone: the exit half of its bore must not touch them.
+    if (!foamers || !foamers.list.includes(f)) return;
     let used = this.removed.get(shotId) ?? 0;
     for (let d = from; d <= to; d += RAIL.boreRadius) {
       _p.copy(dir).multiplyScalar(d).add(entry);

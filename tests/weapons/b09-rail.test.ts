@@ -257,6 +257,17 @@ function voxelIn(part: FoamerPart, p: THREE.Vector3): number {
 }
 
 describe("R5-09: the rail round through Foamers", () => {
+  it("lead: kills the Foamers it passes (they pop up close) without touching their removed bodies", async () => {
+    const r = railRig();
+    const three: Foamer[] = [];
+    for (let i = 0; i < 3; i++) three.push(r.foamers.spawn(new THREE.Vector3(0, 0, -3 - i * 1.7), EYE, "F01")!);
+    await settle(r);
+    const b = new Blaster(resolveSpec("B09"), r.darts, () => new THREE.Vector3(0, 1.1, -1), lcg(5));
+    b.update(DT, TAP, AIM);
+    expect(() => fly(r, 60 * 3)).not.toThrow();
+    for (const f of three) expect(f.health).toBeLessThanOrEqual(0);
+  });
+
   it("1. fired along a line of three Foamers it passes through all three and damages each", async () => {
     const r = railRig();
     const three = await lineUp(r, 3, 1.7);
