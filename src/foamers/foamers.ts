@@ -2303,6 +2303,9 @@ export class FoamerSystem {
     // checked once per step in update.
     const worn = part.voxelCount <= part.startVoxels * (1 - f.spec.partDamage.wearBreak);
     if (f.health <= 0) {
+      // R5-10 (lead): a fatal headshot that kills by health, not by
+      // breaking the head, bursts the head too (resolveKill's down).
+      if (part.spec.kind === "head" && !f.headKillHit) f.headKillHit = hit;
       // GAME-09b review: a chunk shot's first dart is usually not enough to
       // decide the kill on its own (a weakened F01 dies to one dart's ~1.5
       // damage), so hold the kill: mark it dying and keep its colliders, so
@@ -2388,6 +2391,13 @@ export class FoamerSystem {
       // GAME-09b: the shot blows a hole through it instead.
       this.chunk(f, hit, verdict.impact);
     } else {
+      // R5-10 (lead): killed by a headshot, the head bursts and stays on.
+      const headHit = f.headKillHit;
+      const head = headHit ? [...f.parts.values()].find((p) => p.owns(headHit.collider)) : undefined;
+      if (headHit && head && f.spec.headOffDowns && !f.headBursted) {
+        f.headBursted = true;
+        this.burstHead(f, head, headHit);
+      }
       this.goDown(f, hit ?? undefined, downPushOf(spec, verdict.impact));
     }
   }

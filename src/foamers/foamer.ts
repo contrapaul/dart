@@ -266,6 +266,9 @@ export class Foamer {
    *  burst leaves the head attached, so the wear check must not burst it
    *  again). */
   headBursted = false;
+  /** R5-10 (lead): the dart on the head whose damage spent the health, so
+   *  the kill's down bursts the head as a head break does. */
+  headKillHit: DartHit | null = null;
   /** GAME-10k: whether its tell part is drawn with the parry material
    *  now (the system's stepTell re-asserts it while it is on). */
   tellOn = false;

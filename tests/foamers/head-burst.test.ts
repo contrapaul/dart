@@ -201,3 +201,24 @@ describe("R5-10: the head burst in the Foamer", () => {
     expect(r.debris.live, "no second burst").toBeLessThanOrEqual(liveBefore + 1);
   });
 });
+
+describe("R5-10 (lead): a headshot that kills by health bursts the head too", () => {
+  it("an F01 on its last health, shot in the head, goes down with 20-40% of the head left", async () => {
+    const r = rig();
+    const f = await make(r, "F01");
+    f.health = 0.5;
+    const head0 = f.parts.get("head")!;
+    const start = head0.startVoxels;
+    const c = head0.voxelToWorld(new THREE.Vector3(
+      head0.spec.size[0] / 2, head0.spec.size[1] / 2, head0.spec.size[2] / 2));
+    r.darts.fire(new THREE.Vector3(c.x, c.y, c.z + 1), new THREE.Vector3(0, 0, -1), "standard");
+    for (let i = 0; i < 240 && f.state !== "down"; i++) tick(r, PLAYER);
+    expect(f.state).toBe("down");
+    expect(f.health).toBeLessThanOrEqual(0);
+    const head = f.parts.get("head");
+    expect(head, "the head stays attached").toBeTruthy();
+    const left = head!.voxelCount / start;
+    expect(left).toBeGreaterThanOrEqual(0.2);
+    expect(left).toBeLessThanOrEqual(0.4);
+  });
+});
