@@ -73,3 +73,12 @@ export function pickNode(
   }
   return null;
 }
+
+/** Where the wheel's hub sits on a w by h screen (R5, Paul 2026-12-08: the
+ *  upper right). reachX and reachY are how far the wheel spreads from its
+ *  hub, so the whole wheel stays on screen. A screen too small for that
+ *  centres it instead. Picking reads the pointer's offset from the hub, so
+ *  where the wheel is drawn changes nothing about choosing. */
+export function wheelCentre(w: number, h: number, reachX: number, reachY: number): { x: number; y: number } {
+  return { x: Math.max(w - reachX, w / 2), y: Math.min(reachY, h / 2) };
+}

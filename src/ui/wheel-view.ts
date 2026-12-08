@@ -5,7 +5,7 @@
 // The wheel is a look, not a pause menu: it never blocks input, it sits
 // above the canvas with pointer-events off.
 
-import { pickNode, nodeAngle, type WheelNode } from "./wheel";
+import { pickNode, nodeAngle, wheelCentre, type WheelNode } from "./wheel";
 
 /** The look constants (DOM module, the plan allows either; kept here so no
  *  extra data file exists). Tuning knobs are paul's call later. */
@@ -15,6 +15,10 @@ export const WHEEL_LOOK = {
   innerRadiusPx: 50,    // where the hand weapon nodes sit
   innerBand: { innerRadiusPx: 16, outerRadiusPx: 70 },
   nodeSizePx: 96,
+  /** How far the wheel spreads from its hub (outer ring plus half a node
+   *  plus a margin), to keep it on screen in the upper right. */
+  reachXPx: 130 + 48 + 16,
+  reachYPx: 130 + 62 + 16,
 } as const;
 
 export interface WheelViewInput {
@@ -63,12 +67,17 @@ export class WheelView {
     this.blasterIds = blasters.map((b) => b.id);
     this.meleeIds = melee.map((m) => m.id);
     this.root.innerHTML = "";
-    const w = this.root.clientWidth;
-    const h = this.root.clientHeight;
-    this.center = { x: w / 2, y: h / 2 };
+    // Shown before measuring: a hidden root reads 0 by 0, which put the
+    // wheel's centre at the top left corner, mostly off screen.
+    this.root.hidden = false;
+    const w = this.root.clientWidth || window.innerWidth;
+    const h = this.root.clientHeight || window.innerHeight;
+    this.center = wheelCentre(w, h, WHEEL_LOOK.reachXPx, WHEEL_LOOK.reachYPx);
     this.pointer = { x: 0, y: 0 };
     const hub = document.createElement("div");
     hub.className = "wheel-hub";
+    hub.style.left = `${this.center.x}px`;
+    hub.style.top = `${this.center.y}px`;
     this.root.appendChild(hub);
     blasters.forEach((b, i) => {
       const a = nodeAngle(i, blasters.length);

@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { pickRing, pickNode, nodeAngle, angDiff } from "../../src/ui/wheel";
+import { pickRing, pickNode, nodeAngle, angDiff, wheelCentre } from "../../src/ui/wheel";
 
 const BLASTERS = { innerRadiusPx: 85, outerRadiusPx: 165 };
 const MELEE = { innerRadiusPx: 16, outerRadiusPx: 70 };
@@ -61,5 +61,23 @@ describe("wheel: pickNode", () => {
   });
   it("routes to the blaster ring only when melee weapons do not exist, in the blaster band", () => {
     expect(pickNode(130, 0, 4, 0, BLASTERS, MELEE)?.ring).toBe("blasters");
+  });
+});
+
+describe("wheel: where it sits on screen (R5, Paul: upper right)", () => {
+  it("sits in the upper right with the whole wheel on screen", () => {
+    const c = wheelCentre(1280, 720, 190, 200);
+    expect(c.x).toBe(1280 - 190);
+    expect(c.y).toBe(200);
+  });
+  it("never goes off the left or top on a small screen", () => {
+    const c = wheelCentre(300, 200, 190, 200);
+    expect(c.x).toBe(150);
+    expect(c.y).toBe(100);
+  });
+  it("is never at the corner when the size reads as zero", () => {
+    const c = wheelCentre(0, 0, 190, 200);
+    expect(c.x).toBeGreaterThanOrEqual(0);
+    expect(c.y).toBeGreaterThanOrEqual(0);
   });
 });
