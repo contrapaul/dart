@@ -80,6 +80,14 @@ export interface DartHit {
    *  system. The dart's ray cast ignores them from here on, so a dart that
    *  went through a Foamer never meets its far side. Absent otherwise. */
   foamerBodies?: number[];
+  /** R5-09: set by a hit subscriber (the rail round's wall bore) to spend
+   *  the round where it met the surface: stepFlying frees the slot instead
+   *  of bouncing the dart. Absent unless a subscriber spent it. */
+  spent?: boolean;
+  /** R5-09: set by a hit subscriber that bored the round clean through a
+   *  voxel volume: the round carries on from this point (just past the far
+   *  side of the hole) along its direction instead of bouncing. */
+  carried?: THREE.Vector3;
 }
 
 /** Where a dart came to rest on a surface. `point` is the dart's own
@@ -532,6 +540,22 @@ export class DartSystem {
         // The round's own blast consumed it: nothing is left flying,
         // resting or stuck.
         this.killSlot(s);
+        return;
+      }
+      // R5-09: a hit subscriber spent the round here (the rail round's wall
+      // bore, when the shot's depth or voxel budget is used up, or it met
+      // voxel it cannot cut): it does not bounce, it drops out of the sky.
+      if (dartHit.spent) {
+        this.killSlot(s);
+        return;
+      }
+      // R5-09: the round bored clean through the volume it met: it carries
+      // on from the far side of the hole, the way a dart that pierced a
+      // Foamer steps past the face it went in through.
+      if (dartHit.carried) {
+        s.pos.copy(dartHit.carried);
+        s.flightStart.copy(s.pos);
+        if (s.pos.y < KILL_Y) this.killSlot(s);
         return;
       }
       // Push dynamic bodies along the flight direction at the impact point.

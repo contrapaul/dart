@@ -352,3 +352,106 @@ describe("R5-09: the rail round through Foamers", () => {
     expect(r.rail.stats.foamerVoxels).toBeGreaterThan(0);
   });
 });
+
+// ---- the round against voxel walls --------------------------------------
+
+import { VoxelVolume } from "../../src/voxel/chunk";
+import { materialId } from "../../src/voxel/materials";
+import { VolumeMesh } from "../../src/voxel/volume-mesh";
+import type { RailVoxelTarget } from "../../src/weapons/rail";
+
+const VS = 0.2;                 // the test wall's voxel edge, metres
+const WALL_FRONT = -5;          // world z of the face the round meets
+
+/** A breakable voxel wall across the sight line, `thickness` metres deep,
+ *  with its colliders built (and rebuilt as it is bored) by a VolumeMesh. */
+function wallRig(thickness: number) {
+  const world = new RAPIER.World({ x: 0, y: -9.81, z: 0 });
+  world.createCollider(RAPIER.ColliderDesc.cuboid(40, 0.5, 40).setTranslation(0, -0.5, 0));
+  const pb = world.createRigidBody(RAPIER.RigidBodyDesc.fixed());
+  const ignore = world.createCollider(
+    RAPIER.ColliderDesc.capsule(0.5, 0.3).setTranslation(0, 0, 200), pb,
+  );
+  const darts = new DartSystem(new THREE.Scene(), world, RAPIER, ignore);
+  const debris = new DebrisSystem(RAPIER, world);
+  const nx = Math.round(4 / VS), ny = Math.round(4 / VS);
+  const nz = Math.max(1, Math.round(thickness / VS));
+  const volume = new VoxelVolume(VS);
+  volume.fillBox(0, 0, 0, nx - 1, ny - 1, nz - 1, materialId("foam-orange"));
+  const mesh = new VolumeMesh(
+    volume, fakeMesher(), RAPIER, world, new THREE.Vector3(-2, 0, WALL_FRONT - thickness),
+  );
+  const rail = new RailSystem(darts);
+  rail.setVoxelTargets([mesh as unknown as RailVoxelTarget], debris);
+  // The voxel on the shot line, `d` metres past the front face.
+  const at = (d: number) => volume.get(
+    Math.floor(2 / VS), Math.floor(1.1 / VS), Math.floor((thickness - d) / VS),
+  );
+  return { world, darts, debris, volume, mesh, rail, at, thickness };
+}
+
+async function pump(mesh: VolumeMesh) {
+  for (let i = 0; i < 20; i++) {
+    mesh.update();
+    await new Promise((x) => setTimeout(x, 0));
+    if (!mesh.busy) return;
+  }
+}
+
+async function shootWall(r: ReturnType<typeof wallRig>, steps: number) {
+  await pump(r.mesh);
+  const b = new Blaster(resolveSpec("B09"), r.darts, () => new THREE.Vector3(0, 1.1, -1), lcg(5));
+  b.update(DT, TAP, AIM);
+  const m = new THREE.Matrix4();
+  const p = new THREE.Vector3();
+  const mesh = (r.darts as unknown as { meshes: Record<string, THREE.InstancedMesh> }).meshes.rail;
+  let z = 0;
+  for (let i = 0; i < steps; i++) {
+    r.darts.update(DT);
+    r.world.step();
+    r.darts.syncRender();
+    if (mesh.count > 0) {
+      mesh.getMatrixAt(0, m);
+      m.decompose(p, new THREE.Quaternion(), new THREE.Vector3());
+      z = p.z;
+    }
+    await pump(r.mesh);
+  }
+  return z;
+}
+
+describe("R5-09: the rail round through voxel walls", () => {
+  it("3a. into a wall thicker than boreDepth it removes voxels up to that depth and stops", async () => {
+    const T = dartTuning.types.rail;
+    const r = wallRig(4);
+    expect(r.at(0.5)).not.toBe(0);                 // solid to start with
+    const z = await shootWall(r, 60);
+    expect(r.rail.stats.wallVoxels).toBeGreaterThan(0);
+    // The tunnel: open along the line as far as the shot's depth.
+    expect(r.at(0.3)).toBe(0);
+    expect(r.at(T.boreDepth - 0.5)).toBe(0);
+    // And solid again past it (the last sphere reaches boreRadius further).
+    expect(r.at(T.boreDepth + T.boreRadius + 0.3)).not.toBe(0);
+    // The round is spent: nothing left flying (z never went behind the wall).
+    expect(r.darts.stats().flying).toBe(0);
+    expect(z).toBeGreaterThan(WALL_FRONT);
+  });
+
+  it("3b. into a thin wall it bores clean through and comes out the far side", async () => {
+    const r = wallRig(0.4);
+    const z = await shootWall(r, 10);
+    expect(r.at(0.1)).toBe(0);
+    expect(r.at(0.3)).toBe(0);                     // the whole depth is open
+    expect(r.rail.stats.wallVoxels).toBeGreaterThan(0);
+    // It is still flying, behind the wall it came through.
+    expect(r.darts.stats().flying).toBe(1);
+    expect(z).toBeLessThan(WALL_FRONT - 0.4);
+  });
+
+  it("3c. the shot's voxel budget is a hard cap", async () => {
+    const T = dartTuning.types.rail;
+    const r = wallRig(4);
+    await shootWall(r, 60);
+    expect(r.rail.stats.wallVoxels).toBeLessThanOrEqual(T.boreMaxVoxels);
+  });
+});

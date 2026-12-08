@@ -356,6 +356,13 @@ export async function createGame<T extends BuiltGame>(hooks: GameHooks<T>): Prom
   // takes its damage and loses the voxels along the line (data/darts.json).
   const rail = new RailSystem(darts);
   rail.setFoamers(foamers);
+  // The level's voxel volumes are the wall it bores, through the same
+  // debris system and the same island drop a dart carve uses.
+  rail.setVoxelTargets(voxelTargets, debris);
+  rail.onCarve = (target, removed) => {
+    if (target !== voxelMesh) return;
+    carveReport(removed);
+  };
   // GAME-09d: a blast damages Foamers through the non-dart path (see
   // Foamers.blastDamage), and plays FX-explode at the point.
   explosion.foamers = foamers;

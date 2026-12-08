@@ -1,6 +1,9 @@
 import * as THREE from "three";
 import type { DartSystem, DartHit } from "./darts";
 import dartTuning from "../../data/darts.json";
+import { carveSphere, type RemovedVoxel } from "../voxel/carve";
+import { EMPTY, material } from "../voxel/materials";
+import type { VoxelVolume } from "../voxel/chunk";
 
 // R5-09: B09 the railgun's own work. The `rail` round flies straight (its
 // dart type's gravityScale 0) and pierces (data/darts.json's pierce 6), so
@@ -24,6 +27,40 @@ const RAIL = dartTuning.types.rail;
 export interface RailFoamer {
   readonly centre: THREE.Vector3;
   readonly root: { handle: number };
+}
+
+/** One voxel volume, as far as the wall bore needs it (the same shape
+ *  DartImpacts' VoxelTarget has, kept structural so rail.ts does not import
+ *  impacts.ts). */
+export interface RailVoxelTarget {
+  volume: VoxelVolume;
+  owns(collider: { handle: number }): boolean;
+  worldToVoxel(v: THREE.Vector3): THREE.Vector3;
+  voxelToWorld(v: THREE.Vector3): THREE.Vector3;
+  /** Multiplies the carve radius, as VoxelTarget's does. */
+  carveScale?: number;
+}
+
+/** What one wall bore did. */
+export interface WallBore {
+  /** The voxels it removed, for the caller to throw as debris. */
+  removed: RemovedVoxel[];
+  /** True when the round is spent: the shot's solid depth or voxel budget
+   *  is used up, or it met voxel it cannot cut. False when the wall was
+   *  thin enough to come out the far side of. */
+  stopped: boolean;
+  /** How far along the line the tunnel reaches, metres from `point`. The
+   *  caller carries a round that is not spent to just past it. */
+  reached: number;
+}
+
+/** What the system calls on the debris system for the wall bore (the same
+ *  call a dart carve makes, so the chunks and the ring cap are unchanged). */
+export interface RailDebris {
+  spawn(
+    removed: RemovedVoxel[], centre: THREE.Vector3, voxelSize: number,
+    toWorld: (v: THREE.Vector3) => THREE.Vector3, speedShare?: number,
+  ): void;
 }
 
 /** What the system calls on the Foamer system: the same structural subset
@@ -52,15 +89,26 @@ interface Pass {
 }
 
 const _p = new THREE.Vector3();
+const _carried = new THREE.Vector3();
+// The solid steps of one wall march, reused (a bore allocates nothing per hit).
+const _steps: number[] = [];
 
 export class RailSystem {
-  readonly stats = { passes: 0, foamerVoxels: 0 };
+  readonly stats = { passes: 0, foamerVoxels: 0, wallVoxels: 0 };
+  /** Called after a wall bore that removed voxels, with the target and the
+   *  removed ones, exactly like DartImpacts.onCarve (the pages drop the
+   *  islands cut loose by the bore there). */
+  onCarve: (target: RailVoxelTarget, removed: RemovedVoxel[]) => void = () => {};
   private foamers: RailTargets | null = null;
+  private targets: RailVoxelTarget[] = [];
+  private debris: RailDebris | null = null;
   private pass: Pass | null = null;
   /** Voxels the bore has removed per shot id, for the per-shot cap. */
   private removed = new Map<number, number>();
+  /** Metres of solid voxel each shot has bored through, for boreDepth. */
+  private depths = new Map<number, number>();
 
-  constructor(darts: DartSystem) {
+  constructor(private darts: DartSystem) {
     const previous = darts.onHit;
     darts.onHit = (hit) => {
       previous(hit);
@@ -80,16 +128,111 @@ export class RailSystem {
     this.foamers = foamers;
   }
 
+  /** The voxel volumes the round can bore (the page's DartImpacts targets,
+   *  the level's own volume first), and the debris system for its chunks.
+   *  Both are already built when the page makes this system. */
+  setVoxelTargets(targets: RailVoxelTarget[], debris: RailDebris | null): void {
+    this.targets = targets;
+    this.debris = debris;
+  }
+
   /** Forget the per-shot bore counts (a page between levels, or a test). */
   reset(): void {
     this.removed.clear();
+    this.depths.clear();
     this.pass = null;
   }
 
+  /** Bore the round's tunnel through one voxel wall, from `point` along
+   *  `dir`, on this shot (id). The march steps one voxel at a time and
+   *  counts only what it can cut, so the shot's total is the metres of
+   *  solid voxel it has bored through (boreDepth), not the metres of air.
+   *  The carve is the level's own carveSphere, set down every boreRadius
+   *  along the line, so the spheres overlap into a tunnel.
+   *
+   *  Returns stopped true when the round is spent (the shot's depth or its
+   *  voxel budget is gone, or it met voxel it cannot cut: an indestructible
+   *  material stops it as any dart stops), and false when the wall gave out
+   *  first and the round comes out the far side.
+   *
+   *  DartImpacts calls this from its carve path; nothing here touches the
+   *  dart system. */
+  boreWall(
+    target: RailVoxelTarget, point: THREE.Vector3, dir: THREE.Vector3, shotId: number,
+  ): WallBore {
+    const removed: RemovedVoxel[] = [];
+    const size = target.volume.voxelSize;
+    const radius = RAIL.boreRadius * (target.carveScale ?? 1);
+    const used = this.removed.get(shotId) ?? 0;
+    let budget = RAIL.boreMaxVoxels - used;
+    // What this shot has already bored through, in metres of solid voxel.
+    let depth = this.depths.get(shotId) ?? 0;
+    if (budget <= 0 || depth >= RAIL.boreDepth) return { removed, stopped: true, reached: 0 };
+    let stopped = false;
+    let reached = 0;
+    // 1. Walk the line and note where it is solid, one voxel step at a time,
+    // before anything is carved: carving as it went would have the round
+    // walking through the hole it just opened and counting no depth. Air
+    // costs the shot nothing, so a thin wall is bored and the round comes
+    // out the far side; an indestructible voxel stops it as any dart stops.
+    const steps = _steps;
+    let n = 0;
+    let lastSolid = -Infinity;
+    for (let d = 0; d <= RAIL.boreDepth + radius * 2; d += size) {
+      _p.copy(dir).multiplyScalar(d + size * 0.5).add(point);
+      target.worldToVoxel(_p);
+      const m = target.volume.get(Math.floor(_p.x), Math.floor(_p.y), Math.floor(_p.z));
+      if (m === EMPTY) {
+        // Past the far side of the wall: nothing left to cut.
+        if (n > 0 && d - lastSolid > radius * 2) break;
+        continue;
+      }
+      const mat = material(m);
+      if (!mat || mat.indestructible) { stopped = true; break; }
+      depth += size;
+      lastSolid = d;
+      reached = d + size;
+      steps[n] = d;                      // module scratch: grows once
+      n++;
+      if (depth >= RAIL.boreDepth) { stopped = true; break; }
+    }
+    this.depths.set(shotId, depth);
+    // 2. Set the blast's sphere down along what it found, every boreRadius,
+    // so the spheres overlap into a tunnel. The shot's voxel budget is a
+    // hard cap: at 400 a bore is a tunnel, not a demolished wall.
+    let sinceCarve = 0;
+    for (let k = 0; k < n; k++) {
+      sinceCarve += size;
+      if (sinceCarve < radius && k < n - 1) continue;
+      sinceCarve = 0;
+      _p.copy(dir).multiplyScalar(steps[k] + size * 0.5).add(point);
+      target.worldToVoxel(_p);
+      const gone = carveSphere(target.volume, _p.x, _p.y, _p.z, radius / size);
+      if (gone.length === 0) continue;
+      for (const v of gone) removed.push(v);
+      budget -= gone.length;
+      this.stats.wallVoxels += gone.length;
+      if (budget <= 0) break;
+    }
+    this.removed.set(shotId, used + removed.length);
+    return { removed, stopped, reached };
+  }
+
+  /** The dart system's hit chain. A rail round that met a Foamer's part is
+   *  the card's pass: the heavy damage and the hole along the line. One
+   *  that met a voxel volume is the wall: the bore. */
   private onHit(hit: DartHit): void {
-    if (hit.type !== "rail" || !this.foamers) return;
+    if (hit.type !== "rail") return;
     const key = hit.foamerKey;
-    if (typeof key !== "number") return;          // a wall, the floor, a chunk
+    if (typeof key !== "number") {
+      // Not a Foamer's part: the wall bore takes the hit when it met a voxel
+      // volume (the level, a crate). Anything else (the floor, a shell box)
+      // is left to the dart's ordinary bounce.
+      const target = this.targets.find((t) => t.owns(hit.collider));
+      if (target) this.wallPath(hit, target);
+      return;
+    }
+    if (!this.foamers) return;
     const f = this.foamers.list.find((x) => x.root.handle === key);
     if (!f) return;
     const shotId = hit.shot?.id ?? 0;
@@ -124,6 +267,26 @@ export class RailSystem {
     if (!leave) return;                            // the body is gone to debris
     const to = _p.copy(leave.point).sub(pass.entry).dot(pass.dir);
     if (to > pass.to) this.bore(pass.foamer, pass.entry, pass.dir, pass.to, to, pass.shotId);
+  }
+
+  /** One wall hit: bore along the round's line, throw the foam out of the
+   *  hole and spend the round when the shot's depth or budget is gone. */
+  private wallPath(hit: DartHit, target: RailVoxelTarget): void {
+    const shotId = hit.shot?.id ?? 0;
+    const bore = this.boreWall(target, hit.point, hit.direction, shotId);
+    hit.spent = bore.stopped;
+    // A wall thinner than the round's depth: it carries on from the far end
+    // of the tunnel instead of bouncing off the face it met.
+    if (!bore.stopped && bore.reached > 0) {
+      hit.carried = _carried.copy(hit.direction)
+        .multiplyScalar(bore.reached + target.volume.voxelSize)
+        .add(hit.point);
+    }
+    if (bore.removed.length === 0) return;
+    const size = target.volume.voxelSize;
+    this.debris?.spawn(bore.removed, hit.point, size, (v) => target.voxelToWorld(v));
+    this.darts.releaseInSphere(hit.point, RAIL.boreRadius + size);
+    this.onCarve(target, bore.removed);
   }
 
   /** Carve the line from `from` to `to` (metres along `dir` from `entry`)

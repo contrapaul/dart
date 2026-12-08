@@ -88,7 +88,7 @@
       "restitution": 0.2,
       "impulse": 3.0,
       "fireInterval": 0.1,
-      "carveRadius": 0.35,
+      "carveRadius": 0,
       "pierce": 6,
       "boreRadius": 0.35,
       "boreDepth": 2.5,
