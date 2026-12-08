@@ -10,6 +10,7 @@
       "precision": 8,
       "precisionHeavy": 10,
       "launcher": 4,
+      "rail": 0,
       "ball": 1.5,
       "buck": 11,
       "b01slug": 6

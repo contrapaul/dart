@@ -1,6 +1,6 @@
 {
   "_note": "The three slice blasters (GAME-09), keyed by id, in level order. Units: metres, seconds, degrees. Common fields, then one block for the fire mode: pump (primeTime), auto (fireInterval, spinUp, spinDown, recoil), break (fireInterval). A mod's fields override the blaster's; nested blocks (recoil) merge key by key. Starting values from the blaster cards, marked to tune on the range. Viewmodel placement numbers are first guesses; the reviewer sets them.",
-  "order": ["B01", "B02", "B03", "B04", "B05", "B06", "B07", "B08"],
+  "order": ["B01", "B02", "B03", "B04", "B05", "B06", "B07", "B08", "B09"],
   "switchTime": 0.35,
   "impact": { "_note": "PT-03: the shared distance half of the impact rule (src/foamers/impact.ts). near is 1 within fullMetres of the muzzle and falls in a straight line to 0 at zeroMetres; a blaster (B03) or a mod may carry its own impact block and override this. An explosion's kill ignores it and uses near 1. Start values for Paul to tune on the range.", "fullMetres": 2, "zeroMetres": 10 },
   "B01": {
@@ -129,5 +129,16 @@
       "control": { "_note": "GAME-09g mod 1 (Paul): recoil control and reduced movement penalty: much less spread and climb, and the firing slow eased to 0.85.", "recoil": { "spreadPerShot": 0.1, "spreadMax": 3, "climbDegPerShot": 0.15, "climbDegMax": 4 }, "fireMoveShare": 0.85 },
       "twin": { "_note": "GAME-09g mod 2 (Paul), restated 2026-11-10: the mod adds the ENTIRE second six-barrel assembly, not one extra barrel, and both clusters spin on their own axes while firing. Half the fireInterval, the auto shot alternating the two clusters' muzzles. The model keeps `mod_twin` hidden unless this mod is on; the viewmodel spins its `barrels_2` node beside `barrels`.", "fireInterval": 0.0175, "muzzles": ["muzzle_1", "muzzle_2"], "show": ["mod_twin"] }
     }
+  },
+  "B09": {
+    "_note": "R5-09: the railgun (design/blasters/B09.md). Pump-action on B07's launcher ammo (the same reserve and the same pickups: dartType is launcher), but it fires the new `rail` round: flat, 160 m/s, no blast, pierce 6. Each Foamer it passes takes its rail damage and loses every voxel part within boreRadius of the line; a breakable voxel wall is bored to boreDepth. `fireAs` is the dart type that actually leaves the muzzle; dartType stays the ammo name, so B07 and B09 share the launcher pool. Look: B07's model for now, Paul writes the name, the model and the story. Start values for Paul to tune on the range.",
+    "name": "[Paul]", "model": "/models/blasters/B07.glb",
+    "mode": "pump", "dartType": "launcher", "fireAs": "rail", "dartsPerShot": 1, "spreadDeg": 0,
+    "magSize": 3, "reserveMax": 18, "reserveStart": 12,
+    "primeTime": 1.1, "reloadTime": 2.4, "autoReload": true,
+    "muzzles": ["muzzle_1"],
+    "viewmodel": { "position": [0.18, -0.22, -0.32], "rotationDeg": [2, 5, 0], "scale": 0.85, "support": { "node": "pump", "at": [0, -0.003, -0.415] } },
+    "motion": { "kick": 0.08, "tiltDeg": 5, "return": 12, "triggerDeg": 15, "pumpTravel": 0.07, "drumStepDeg": 60, "magDrop": 0.18 },
+    "mods": {}
   }
 }

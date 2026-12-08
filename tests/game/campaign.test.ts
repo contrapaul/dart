@@ -30,10 +30,12 @@ describe("the campaign rules (LVL-05)", () => {
     expect(ownedAt("1-4")).toEqual(["B02", "B01", "B04", "B03"]);
   });
 
-  it("found covers all seven blasters, each once", () => {
+  it("found covers all eight blasters, each once", () => {
     const ids = Object.values(CAMPAIGN_FOUND);
-    expect(ids).toHaveLength(7);
-    expect(new Set(ids).size).toBe(7);
+    // R5-09: B09 the railgun joins the plan (its level id is a placeholder
+    // for Paul: 3-2, after B08's 3-1).
+    expect(ids).toHaveLength(8);
+    expect(new Set(ids).size).toBe(8);
     // Every one is a real blaster, and the B02 is the start set's, not a find.
     const order = (blastersJson as { order: string[] }).order;
     for (const id of ids) expect(order, id).toContain(id);

@@ -19,6 +19,7 @@ import { Loadout } from "../weapons/loadout";
 import { updateAim } from "../weapons/aim";
 import { DartImpacts, type VoxelTarget, type PlainTarget, type HazardCrossed } from "../weapons/impacts";
 import { ExplosionSystem } from "../weapons/explosion";
+import { RailSystem } from "../weapons/rail";
 import explosionData from "../../data/explosion.json";
 import { blastKickDeg, totalKickDeg } from "../render/blast-kick";
 import { FoamerSystem } from "../foamers/foamers";
@@ -350,6 +351,18 @@ export async function createGame<T extends BuiltGame>(hooks: GameHooks<T>): Prom
   // Foamer system: spawn, bonk, dart damage, pop. This is the first enemy,
   // GAME-03.
   const foamers = new FoamerSystem(rapier, world, mesherPool, debris, darts, voxelTargets);
+  // R5-09: B09's rail round. Built after the Foamer system, so its own hit
+  // runs after the key was put on the hit: each Foamer the round passes
+  // takes its damage and loses the voxels along the line (data/darts.json).
+  const rail = new RailSystem(darts);
+  rail.setFoamers(foamers);
+  // The level's voxel volumes are the wall it bores, through the same
+  // debris system and the same island drop a dart carve uses.
+  rail.setVoxelTargets(voxelTargets, debris);
+  rail.onCarve = (target, removed) => {
+    if (target !== voxelMesh) return;
+    carveReport(removed);
+  };
   // GAME-09d: a blast damages Foamers through the non-dart path (see
   // Foamers.blastDamage), and plays FX-explode at the point.
   explosion.foamers = foamers;
@@ -907,7 +920,7 @@ export async function createGame<T extends BuiltGame>(hooks: GameHooks<T>): Prom
       // muzzle from the active viewmodel, the aim 50 m down the view, and
       // the loadout's fixed step, then the darts.
       for (let i = 0; i < loadout.ids.length; i++) {
-        const key = ["weapon1", "weapon2", "weapon3", "weapon4", "weapon5", "weapon6", "weapon7", "weapon8"][i];
+        const key = ["weapon1", "weapon2", "weapon3", "weapon4", "weapon5", "weapon6", "weapon7", "weapon8", "weapon9"][i];
         if (input.wasPressed(key as "weapon1")) {
           if (wheelOpen) {
             wheelView?.hide();

@@ -220,7 +220,8 @@ describe("GAME-09e: B05 Shrike", () => {
     // end for the same reason (key 7). GAME-09g: B08 joins at the end
     // (key 8).
     // Paul, 2026-11-12: key N selects BN, so the order is by number.
-    expect(blastersJson.order).toEqual(["B01", "B02", "B03", "B04", "B05", "B06", "B07", "B08"]);
+    // R5-09: B09 the railgun joins at the end (key 9).
+    expect(blastersJson.order).toEqual(["B01", "B02", "B03", "B04", "B05", "B06", "B07", "B08", "B09"]);
   });
 });
 
