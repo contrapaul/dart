@@ -100,6 +100,94 @@ pushed, waiting on review; the suite there is 1344 tests, 2 skipped.
 
 ## Log
 
+### 2026-12-08: round 5, Paul's six items (Claude Opus 5.5 lead; Qwen 3.8 Flash Next on the Spark, Inkling-2-Mini on both V100s)
+
+Asked (Paul): remove the bench folders; three fast sample levels with
+blasters around the map (lead only, no helpers); the blaster wheel moved
+to the upper right (it was mostly off screen top left); plan a Blueprints
+tool (2D vector drawing to geometry, floors, overlays, copy between floors,
+markers, jump to and from the 3D builder); find why blasters load slowly;
+B09, a railgun on launcher ammo that punches through Foamers and deep into
+breakable walls; a fatal headshot keeps the head on and bursts about 70%.
+
+Built:
+- **Bench folders** removed (`git worktree remove`); branches kept.
+- **Wheel** (lead, `33c7748`): it measured its box while hidden (0 by 0),
+  so its centre was the top left corner. Now shown first, then measured,
+  and centred `WHEEL_LOOK.reachXPx`/`reachYPx` in from the top right
+  (`wheelCentre` in `src/ui/wheel.ts`, tested); a narrow screen centres it
+  across. Seen in the browser at 1280 by 720: all nodes on screen.
+- **Blaster load time** (lead, `3632bd8`). Cause, measured: the eight
+  `.glb` models are 4.29 MB, Cloudflare does not compress `.glb` (no
+  content-encoding on the live file), and `Loadout.load` fetched them one
+  after another. Locally (no network) the loadout takes 48 ms, so parsing
+  is not the cost. Fix: `tools/gzip-models.mjs` (run by `npm run build`)
+  writes `<model>.glb.gz` beside each one in `dist/` (0.97 MB in all), the
+  page reads it with the browser's `DecompressionStream`
+  (`src/weapons/model-fetch.ts`, falling back to the plain file), and every
+  model is fetched at once. Seen in the built game under `wrangler dev`
+  (launch config `dart-dist`, port 8792): eight `.gz` requests together,
+  no plain `.glb`, the blaster drawn. A meshopt or Draco pass would shrink
+  them further but needs a new tool; installing one was blocked here.
+- **Sample levels** (lead, `028fea5`): `data/levels/r5-yard.json` (open
+  yard, two towers and a catwalk), `r5-tiers.json` (three terraces 0, 3,
+  6 m, foam cover, a vault sealed by a breakable wall with B09 inside),
+  `r5-ring.json` (a ring round a toxic pool, corner platforms, bridges to
+  an island, timed waves). Each starts with B01 only; four to six blasters
+  lie elsewhere (towers, catwalk, corners, the vault). Placed Foamers run at
+  1.6 times their rig speed (`tuning.rig.speed`); waves come from spawn
+  points and hidden Foamers woken by triggers; the exit door opens on the
+  last kill. Names, authors and messages are `[Paul]`. Made by a generator
+  kept in `scratchpad/levels/make.py` (not committed); the JSON is the
+  source now, and opens in the Map Builder. `tests/level/r5-levels.test.ts`
+  checks: valid, one starting blaster and four or more away from the
+  start, every pickup, Foamer and spawn standing on a floor and not inside
+  anything, every Foamer faster, and the triggers reaching the exit. All
+  three seen in the browser: they build, Foamers wake and move (Slowmers
+  1.6 m/s), the ring's waves arrive, no console errors.
+- **Head burst** (R5-10, Inkling on GPU1, reviewed and merged): a head that
+  would come off stays on; about 70% of its voxels go, biased away from
+  the shot, with a foam-core rim and up to 8 fast chunks
+  (`data/foamers.json` `headBurst`). Lead fix (`4c245c5`): the common fatal
+  headshot spends the health rather than breaking the head, and went down
+  with the head whole; it now bursts too (`Foamer.headKillHit`). Lead fix
+  (`49f85bc`): `tests/foamers/darter.test.ts` test 5 failed about one run in
+  four after the merge (a downed F01's head now stays in the line of the
+  F02's dart); the two stand apart now. Seen in the browser: a downed F01
+  with a hollow head and a cream rim, chunks around it.
+- **B09 railgun** (R5-09, first given to Inkling on GPU0, which stalled
+  thinking for 15 minutes with nothing written; restarted on Qwen 3.8 Flash
+  Next with a stepwise brief, 43 min): `data/blasters.json` B09 (pump, mag
+  3, launcher ammo shared with B07, `fireAs: "rail"`), `data/darts.json`
+  `rail`, `src/weapons/rail.ts` (the pass damage through `blastDamage`, the
+  bore through `blastCarve` along the line, the wall bore), key 9.
+  Lead fixes: the pass carved after the damage, and a close kill pops the
+  Foamer and removes its bodies, so the carve hit removed Rapier bodies and
+  the engine panicked (seen in the browser; the builder's tests kept every
+  Foamer at 1000 health). It bores first now and skips a Foamer that left
+  the list (`772b376`, test added). The bore cap was 400 voxels, which
+  stopped a 0.35 m tunnel near 1 m in 0.1 m level voxels; 1200 reaches
+  about 2.4 m, measured (`dc88a2a`). `weapon9` is a real input action;
+  `B09-fire` and B09's cues copy B07's (`data/sounds.json`, listed in
+  design/SOUNDS.md). Seen in the browser: B09 in hand (`[Paul]`, B07's
+  model), a pop through a Slowmer, a hole through a 0.6 m foam wall, a
+  tunnel into a 3.2 m block. `data/campaign.json` gained `"3-2": "B09"`
+  only because the coverage test needs every blaster found somewhere.
+- **Blueprints plan** (R5-BP, Qwen on the Spark, 7 min, reviewed):
+  `docs/plan/PLAN-BLUEPRINTS.md`. A second view of the same level document
+  (strokes are prim groups, floors are a small optional list), canvas 2D,
+  fifteen cards BP-01 to BP-15, seven questions for Paul in section 7.
+- **Review** (Inkling on GPU0): `docs/reviews/REVIEW-R5-lead.md` read the
+  wheel and load commits; no bugs, notes only.
+- Dev: Vite and Vitest now ignore `.swarm/` (the helper worktrees live
+  there now, and Vitest was running their copies of every test).
+
+Checks: `.swarm/preflight.sh` green at the end (249 files, 1950 tests, 2
+skipped). Not seen: anything with a real mouse and pointer lock (the wheel
+opened by holding Q, B09's feel and kick, the levels' pace in real play),
+Firefox, the gzipped models on the live site (not pushed), B09's sound
+being B07's, and the 1.6 speed factor's fairness.
+
 ### 2026-12-08: Foamer first-appearance stall (Firefox); folder clean-up (Claude Opus 5.5)
 
 Asked: the lag when Foamers load in, now known to be on Firefox; and clear
@@ -124,7 +212,8 @@ out the many dart folders in Documents/GitHub.
 - **Folders:** removed the 18 `dart-r4-*` worktrees (clean, every commit
   in main) and their `swarm/r4-*` branches, and the stale
   `swarm/r4-21-prev-20261203-1536` (only a blocked note). Kept
-  `dart-bench-deepseek` and `dart-bench-inkling`: 4 unmerged commits each.
+  `dart-bench-deepseek` and `dart-bench-inkling` then; removed 2026-12-08
+  (Paul), their branches `bench-deepseek` and `bench-inkling` kept.
 
 ### 2026-12-07: hazard freeze fixed; Foamer load lag not reproduced (Claude Opus 5.5)
 
