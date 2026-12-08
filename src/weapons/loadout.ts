@@ -132,17 +132,23 @@ export class Loadout {
     onLoaded?: (id: string, done: number, total: number) => void,
     owned?: readonly string[],
   ): Promise<Loadout> {
-    const parts: LoadoutPart[] = [];
-    for (const id of ORDER) {
-      const spec = resolveSpec(id);
-      const viewmodel = await Viewmodel.load(spec);
+    // R5 load time: every model is fetched at once (they came one after
+    // another, a round trip and a download each in turn). The parts still
+    // go in data order.
+    const specs = ORDER.map((id) => resolveSpec(id));
+    let done = 0;
+    const viewmodels = await Promise.all(specs.map((spec, k) =>
+      Viewmodel.load(spec).then((vm) => {
+        // PT-10: the boot report counts the models as they arrive.
+        onLoaded?.(ORDER[k]!, ++done, ORDER.length);
+        return vm;
+      })));
+    const parts: LoadoutPart[] = viewmodels.map((viewmodel, k) => {
       viewmodel.attach(camera);
-      const blaster = new Blaster(spec, darts, (i) =>
+      const blaster = new Blaster(specs[k]!, darts, (i) =>
         Loadout.muzzleToWorld(viewmodel.muzzleCameraPoint(i, Loadout._scratch), Loadout._world));
-      parts.push({ id, blaster, viewmodel });
-      // PT-10: the boot report shows which model is being waited on.
-      onLoaded?.(id, parts.length, ORDER.length);
-    }
+      return { id: ORDER[k]!, blaster, viewmodel };
+    });
     return new Loadout(parts, darts, SWITCH_TIME, owned);
   }
 

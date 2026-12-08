@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import type { Blaster, BlasterSpec } from "./blaster";
+import { fetchModel } from "./model-fetch";
 import { Arm, ARMS } from "./arms";
 
 const DEG = Math.PI / 180;
@@ -158,7 +159,9 @@ export class Viewmodel {
 
   /** Load the glb and build. Resolves when ready. */
   static async load(spec: BlasterSpec): Promise<Viewmodel> {
-    const gltf = await new GLTFLoader().loadAsync(spec.model);
+    // R5: the built game reads the gzipped copy (see model-fetch.ts).
+    const buf = await fetchModel(spec.model, import.meta.env.PROD);
+    const gltf = await new GLTFLoader().parseAsync(buf, spec.model.slice(0, spec.model.lastIndexOf("/") + 1));
     return new Viewmodel(spec, gltf.scene);
   }
 
