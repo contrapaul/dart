@@ -15,7 +15,7 @@ export const ACTIONS = [
   "zoom",
   "weaponNext", "weaponPrev",
   "weapon1", "weapon2", "weapon3", "weapon4",
-  "weapon5", "weapon6", "weapon7", "weapon8",
+  "weapon5", "weapon6", "weapon7", "weapon8", "weapon9",
   "pause", "mute",
   "time",
 ] as const;

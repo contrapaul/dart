@@ -148,6 +148,7 @@ wiring yet (game-sounds.ts has no per-dart loop, as with B06-spin).
 | ID | Sound | Slice | Takes | Suggested source |
 |---|---|---|---|---|
 | B07-fire | Launch: big air thump | Later | 5 | Blaster: a mega dart blaster, layered |
+| B09-fire | Rail shot: placeholder copy of B07-fire until recorded | Later | 5 | [Paul] |
 | B07-pump | Pump back and forward | Later | 3 each | Blaster |
 | B07-reload | GAME-09f: a round pushed into the drum (placeholder synth) | Later | 3 | Foley |
 | B07-detonate | GAME-09f: the remote detonate press (placeholder synth) | Later | 2 | Foley: a clicker |

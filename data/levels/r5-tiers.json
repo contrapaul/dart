@@ -1,5 +1,5 @@
 {
-  "_note": "R5 sample level 2 (Claude Opus 5.5, 2026-12-08): three terraces at 0, 3 and 6 m, climbed by ramps at the sides and stairs in the middle, fought upward. Breakable foam walls make cover on every terrace and seal a shortcut room on the middle one (B09 lies behind it once B09 exists; until then B02). The player starts at the bottom with B01; the other blasters lie on the terraces. Placed Foamers run at 1.6 times their rig speed and the middle terrace calls Swarmers and a Brawler from the top. Metres, Y up, -z is north.",
+  "_note": "R5 sample level 2 (Claude Opus 5.5, 2026-12-08): three terraces at 0, 3 and 6 m, climbed by ramps at the sides and stairs in the middle, fought upward. Breakable foam walls make cover on every terrace and seal a shortcut room on the middle one, with B09 behind it. The player starts at the bottom with B01; the other blasters lie on the terraces. Placed Foamers run at 1.6 times their rig speed and the middle terrace calls Swarmers and a Brawler from the top. Metres, Y up, -z is north.",
   "meta": {
     "id": "r5-tiers",
     "name": "[Paul]",
@@ -805,9 +805,9 @@
       ]
     },
     {
-      "id": "blaster-B02",
+      "id": "blaster-B09",
       "type": "blaster",
-      "blaster": "B02",
+      "blaster": "B09",
       "pos": [
         -10,
         3,

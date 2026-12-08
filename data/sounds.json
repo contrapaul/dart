@@ -3994,6 +3994,39 @@
         ]
       }
     },
+    "B09-fire": {
+      "_note": "GAME-09f (Paul): the launcher's launch: a hollow thoomp, deeper and slower than FX-explode.",
+      "files": [],
+      "volume": 0.9,
+      "jitter": 0.08,
+      "maxVoices": 4,
+      "synth": {
+        "layers": [
+          {
+            "noise": {
+              "dur": 0.16,
+              "attack": 0.001,
+              "decay": 0.14,
+              "lowpass": 900,
+              "highpass": 50,
+              "lowpassEnd": 200
+            },
+            "gain": 0.6
+          },
+          {
+            "tone": {
+              "dur": 0.2,
+              "f0": 170,
+              "f1": 45,
+              "wave": "sine",
+              "attack": 0.002,
+              "decay": 0.18
+            },
+            "gain": 1.0
+          }
+        ]
+      }
+    },
     "B07-pump": {
       "_note": "GAME-09f (Paul): the pump back and forward: a plastic clack.",
       "files": [],
@@ -4258,6 +4291,23 @@
         "state": "reloading",
         "at": 0.3,
         "sound": "B08-reload"
+      }
+    ],
+    "B09": [
+      {
+        "state": "priming",
+        "at": 0.05,
+        "sound": "B07-pump"
+      },
+      {
+        "state": "priming",
+        "at": 0.95,
+        "sound": "B07-pump"
+      },
+      {
+        "state": "reloading",
+        "at": 0,
+        "sound": "B07-reload"
       }
     ]
   },

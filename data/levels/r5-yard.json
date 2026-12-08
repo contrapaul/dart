@@ -690,7 +690,17 @@
       ]
     },
     {
-      "id": "darts-standard-6",
+      "id": "blaster-B09",
+      "type": "blaster",
+      "blaster": "B09",
+      "pos": [
+        21,
+        0,
+        -14
+      ]
+    },
+    {
+      "id": "darts-standard-7",
       "type": "darts-standard",
       "pos": [
         -4,
@@ -700,7 +710,7 @@
       "count": 20
     },
     {
-      "id": "darts-standard-7",
+      "id": "darts-standard-8",
       "type": "darts-standard",
       "pos": [
         4,
@@ -710,7 +720,7 @@
       "count": 20
     },
     {
-      "id": "darts-standard-8",
+      "id": "darts-standard-9",
       "type": "darts-standard",
       "pos": [
         -20,
@@ -720,7 +730,7 @@
       "count": 20
     },
     {
-      "id": "darts-standard-9",
+      "id": "darts-standard-10",
       "type": "darts-standard",
       "pos": [
         20,
@@ -730,7 +740,7 @@
       "count": 20
     },
     {
-      "id": "darts-standard-10",
+      "id": "darts-standard-11",
       "type": "darts-standard",
       "pos": [
         0,
@@ -740,7 +750,7 @@
       "count": 20
     },
     {
-      "id": "shells-b03-11",
+      "id": "shells-b03-12",
       "type": "shells-b03",
       "pos": [
         19,
@@ -750,7 +760,7 @@
       "count": 6
     },
     {
-      "id": "darts-precision-12",
+      "id": "darts-precision-13",
       "type": "darts-precision",
       "pos": [
         2,
@@ -760,7 +770,7 @@
       "count": 10
     },
     {
-      "id": "darts-launcher-13",
+      "id": "darts-launcher-14",
       "type": "darts-launcher",
       "pos": [
         -19,
@@ -770,7 +780,7 @@
       "count": 4
     },
     {
-      "id": "mega-14",
+      "id": "mega-15",
       "type": "mega",
       "pos": [
         13.5,
@@ -780,7 +790,7 @@
       "count": 20
     },
     {
-      "id": "health-15",
+      "id": "health-16",
       "type": "health",
       "pos": [
         -21,
@@ -790,7 +800,7 @@
       "amount": 25
     },
     {
-      "id": "health-16",
+      "id": "health-17",
       "type": "health",
       "pos": [
         21,
@@ -800,7 +810,7 @@
       "amount": 25
     },
     {
-      "id": "health-17",
+      "id": "health-18",
       "type": "health",
       "pos": [
         0,
@@ -810,7 +820,7 @@
       "amount": 25
     },
     {
-      "id": "armor-18",
+      "id": "armor-19",
       "type": "armor",
       "pos": [
         -15.5,
