@@ -201,7 +201,14 @@
         "windup": 0.9,
         "strike": 0.2
       }
-    ]
+    ],
+    "headBurst": {
+      "_note": "R5-10: a fatal headshot bursts the head instead of popping it off. fraction: share of the head's voxels carved away at once (biased away from the shot). chunkSpeed: the burst's chunks' launch-speed multiplier over the debris ring's own speed. bodyImpulse: extra one-time impulse along the shot direction applied to the body ragdoll when the head bursts. maxChunks: hard cap on chunks per burst.",
+      "fraction": 0.7,
+      "chunkSpeed": 2.5,
+      "bodyImpulse": 2.5,
+      "maxChunks": 8
+    }
   },
   "types": {
     "F01": {

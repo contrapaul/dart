@@ -98,8 +98,13 @@ describe("PT-02: the head off means down", () => {
       expect(f.health, `${type} still had health`).toBe(health);
       expect(r.foamers.downed.length, `${type} counted once as downed`).toBe(1);
       expect(r.foamers.stats.popped, `${type} did not pop`).toBe(0);
-      expect(f.parts.has("head"), `${type} lost the part`).toBe(false);
-      expect(r.foamers.broken.length, `${type} shed the head as a piece`).toBe(1);
+      // R5-10: the head no longer comes off. It bursts (about 30% of its
+      // voxels left) and stays attached.
+      expect(f.parts.has("head"), `${type} kept the part`).toBe(true);
+      const left = f.parts.get("head")!.voxelCount / f.parts.get("head")!.startVoxels;
+      expect(left, `${type} kept 20-40% of the head`).toBeGreaterThanOrEqual(0.2);
+      expect(left, `${type} kept 20-40% of the head`).toBeLessThanOrEqual(0.4);
+      expect(r.foamers.broken.length, `${type} did not shed a piece`).toBe(0);
     }
   });
 
@@ -154,6 +159,9 @@ describe("PT-02: the head off means down", () => {
     tick(r, PLAYER); // one update: the wear check breaks the part
     expect(f.state, "down").toBe("down");
     expect(f.health, "with health left").toBeGreaterThan(0);
+    // R5-10: the head stayed attached through the burst.
+    expect(f.parts.has("head"), "the head stayed attached").toBe(true);
+    expect(r.foamers.broken.length, "no pop-off piece").toBe(0);
   });
 
   it("6. headOffDowns false opts out (a boss later), and the flag is in the base data", () => {
@@ -192,5 +200,7 @@ describe("PT-02: the head off means down", () => {
     tick(r, PLAYER);
     expect(f.state, "down").toBe("down");
     expect(r.foamers.downed.length, "counted once").toBe(1);
+    // R5-10: the root stayed attached through the burst.
+    expect(f.parts.has("body"), "the root stayed attached").toBe(true);
   });
 });
