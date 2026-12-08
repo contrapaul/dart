@@ -1,0 +1,945 @@
+{
+  "_note": "R5 sample level 1 (Claude Opus 5.5, 2026-12-08): fast play in an open yard with two towers joined by a catwalk. The player starts in the south with B01 only; B04, B05, B03, B07 and B06 lie around the map, two of them up high. Every placed Foamer runs at 1.6 times its rig speed. Stepping into the middle calls a Swarmer pack; clearing the first lot wakes a second, heavier group hidden in the north; clearing that opens the exit door. Metres, Y up, -z is north, prim positions are box centres.",
+  "meta": {
+    "id": "r5-yard",
+    "name": "[Paul]",
+    "act": 1,
+    "targetSeconds": 240,
+    "accent": "#ffd23a",
+    "setting": "Sample: fast, open yard, two towers",
+    "author": "[Paul]"
+  },
+  "shell": [],
+  "prims": [
+    {
+      "id": "floor",
+      "shape": "box",
+      "pos": [
+        0.0,
+        -0.5,
+        0.0
+      ],
+      "size": [
+        48,
+        1,
+        48
+      ],
+      "colour": "#5f587a",
+      "behaviour": "solid"
+    },
+    {
+      "id": "wall-w",
+      "shape": "box",
+      "pos": [
+        -24.5,
+        3.0,
+        0.0
+      ],
+      "size": [
+        1,
+        6,
+        50
+      ],
+      "colour": "#3a3550",
+      "behaviour": "solid"
+    },
+    {
+      "id": "wall-e",
+      "shape": "box",
+      "pos": [
+        24.5,
+        3.0,
+        0.0
+      ],
+      "size": [
+        1,
+        6,
+        50
+      ],
+      "colour": "#3a3550",
+      "behaviour": "solid"
+    },
+    {
+      "id": "wall-n",
+      "shape": "box",
+      "pos": [
+        0.0,
+        3.0,
+        -24.5
+      ],
+      "size": [
+        48,
+        6,
+        1
+      ],
+      "colour": "#3a3550",
+      "behaviour": "solid"
+    },
+    {
+      "id": "wall-s",
+      "shape": "box",
+      "pos": [
+        0.0,
+        3.0,
+        24.5
+      ],
+      "size": [
+        48,
+        6,
+        1
+      ],
+      "colour": "#3a3550",
+      "behaviour": "solid"
+    },
+    {
+      "id": "tower-w",
+      "shape": "box",
+      "pos": [
+        -15.5,
+        2.0,
+        -4.5
+      ],
+      "size": [
+        7,
+        4,
+        7
+      ],
+      "colour": "#6f6788",
+      "behaviour": "solid"
+    },
+    {
+      "id": "tower-w-stairs",
+      "shape": "stairs",
+      "pos": [
+        -15.5,
+        2.0,
+        2.5
+      ],
+      "size": [
+        5,
+        4,
+        7
+      ],
+      "colour": "#6f6788",
+      "behaviour": "solid",
+      "steps": 10,
+      "rot": [
+        0,
+        180,
+        0
+      ]
+    },
+    {
+      "id": "tower-e",
+      "shape": "box",
+      "pos": [
+        15.5,
+        2.0,
+        -4.5
+      ],
+      "size": [
+        7,
+        4,
+        7
+      ],
+      "colour": "#6f6788",
+      "behaviour": "solid"
+    },
+    {
+      "id": "tower-e-ramp",
+      "shape": "ramp",
+      "pos": [
+        15.5,
+        2.0,
+        4.0
+      ],
+      "size": [
+        5,
+        4,
+        10
+      ],
+      "colour": "#6f6788",
+      "behaviour": "solid",
+      "rot": [
+        0,
+        180,
+        0
+      ]
+    },
+    {
+      "id": "catwalk",
+      "shape": "box",
+      "pos": [
+        0.0,
+        3.8,
+        -4.5
+      ],
+      "size": [
+        24,
+        0.4,
+        3
+      ],
+      "colour": "#6f6788",
+      "behaviour": "solid"
+    },
+    {
+      "id": "catwalk-rail",
+      "shape": "box",
+      "pos": [
+        0.0,
+        4.25,
+        -6.1
+      ],
+      "size": [
+        24,
+        0.5,
+        0.2
+      ],
+      "colour": "#ff8a3d",
+      "behaviour": "decor"
+    },
+    {
+      "id": "cover-0",
+      "shape": "box",
+      "pos": [
+        -8.0,
+        0.6,
+        10.0
+      ],
+      "size": [
+        2.4,
+        1.2,
+        1.6
+      ],
+      "colour": "#ff8a3d",
+      "behaviour": "solid"
+    },
+    {
+      "id": "cover-1",
+      "shape": "box",
+      "pos": [
+        8.0,
+        0.6,
+        10.0
+      ],
+      "size": [
+        2.4,
+        1.2,
+        1.6
+      ],
+      "colour": "#ff8a3d",
+      "behaviour": "solid"
+    },
+    {
+      "id": "cover-2",
+      "shape": "box",
+      "pos": [
+        0.0,
+        0.6,
+        4.0
+      ],
+      "size": [
+        2.4,
+        1.2,
+        1.6
+      ],
+      "colour": "#ff8a3d",
+      "behaviour": "solid"
+    },
+    {
+      "id": "cover-3",
+      "shape": "box",
+      "pos": [
+        -14.0,
+        0.6,
+        14.0
+      ],
+      "size": [
+        2.4,
+        1.2,
+        1.6
+      ],
+      "colour": "#ff8a3d",
+      "behaviour": "solid"
+    },
+    {
+      "id": "cover-4",
+      "shape": "box",
+      "pos": [
+        14.0,
+        0.6,
+        14.0
+      ],
+      "size": [
+        2.4,
+        1.2,
+        1.6
+      ],
+      "colour": "#ff8a3d",
+      "behaviour": "solid"
+    },
+    {
+      "id": "cover-5",
+      "shape": "box",
+      "pos": [
+        -6.0,
+        0.6,
+        -12.0
+      ],
+      "size": [
+        2.4,
+        1.2,
+        1.6
+      ],
+      "colour": "#ff8a3d",
+      "behaviour": "solid"
+    },
+    {
+      "id": "cover-6",
+      "shape": "box",
+      "pos": [
+        6.0,
+        0.6,
+        -12.0
+      ],
+      "size": [
+        2.4,
+        1.2,
+        1.6
+      ],
+      "colour": "#ff8a3d",
+      "behaviour": "solid"
+    },
+    {
+      "id": "pillar-0",
+      "shape": "cylinder",
+      "pos": [
+        -6.0,
+        1.8,
+        -4.5
+      ],
+      "size": [
+        1.0,
+        3.6,
+        1
+      ],
+      "colour": "#3a3550",
+      "behaviour": "solid"
+    },
+    {
+      "id": "pillar-1",
+      "shape": "cylinder",
+      "pos": [
+        6.0,
+        1.8,
+        -4.5
+      ],
+      "size": [
+        1.0,
+        3.6,
+        1
+      ],
+      "colour": "#3a3550",
+      "behaviour": "solid"
+    },
+    {
+      "id": "north-wall-l",
+      "shape": "box",
+      "pos": [
+        -13.0,
+        3.0,
+        -16.5
+      ],
+      "size": [
+        22,
+        6,
+        1
+      ],
+      "colour": "#3a3550",
+      "behaviour": "solid"
+    },
+    {
+      "id": "north-wall-r",
+      "shape": "box",
+      "pos": [
+        13.0,
+        3.0,
+        -16.5
+      ],
+      "size": [
+        22,
+        6,
+        1
+      ],
+      "colour": "#3a3550",
+      "behaviour": "solid"
+    },
+    {
+      "id": "north-lintel",
+      "shape": "box",
+      "pos": [
+        0.0,
+        4.75,
+        -16.5
+      ],
+      "size": [
+        4,
+        2.5,
+        1
+      ],
+      "colour": "#3a3550",
+      "behaviour": "solid"
+    }
+  ],
+  "foamers": [
+    {
+      "id": "slow-0",
+      "foamer": "F01",
+      "pos": [
+        -6,
+        0,
+        0
+      ],
+      "yaw": 3.142,
+      "tuning": {
+        "rig": {
+          "speed": 1.6
+        }
+      }
+    },
+    {
+      "id": "slow-1",
+      "foamer": "F01",
+      "pos": [
+        -2,
+        0,
+        -1
+      ],
+      "yaw": 3.142,
+      "tuning": {
+        "rig": {
+          "speed": 1.6
+        }
+      }
+    },
+    {
+      "id": "slow-2",
+      "foamer": "F01",
+      "pos": [
+        2,
+        0,
+        -1
+      ],
+      "yaw": 3.142,
+      "tuning": {
+        "rig": {
+          "speed": 1.6
+        }
+      }
+    },
+    {
+      "id": "slow-3",
+      "foamer": "F01",
+      "pos": [
+        6,
+        0,
+        0
+      ],
+      "yaw": 3.142,
+      "tuning": {
+        "rig": {
+          "speed": 1.6
+        }
+      }
+    },
+    {
+      "id": "roam-tw",
+      "foamer": "F02",
+      "pos": [
+        -15,
+        4,
+        -6
+      ],
+      "yaw": 0,
+      "tuning": {
+        "rig": {
+          "speed": 4.16
+        }
+      }
+    },
+    {
+      "id": "roam-te",
+      "foamer": "F02",
+      "pos": [
+        15,
+        4,
+        -6
+      ],
+      "yaw": 0,
+      "tuning": {
+        "rig": {
+          "speed": 4.16
+        }
+      }
+    },
+    {
+      "id": "roam-cat",
+      "foamer": "F02",
+      "pos": [
+        4,
+        4,
+        -4.5
+      ],
+      "yaw": 0,
+      "tuning": {
+        "rig": {
+          "speed": 4.16
+        }
+      }
+    },
+    {
+      "id": "brawl-1",
+      "foamer": "F07",
+      "pos": [
+        -8,
+        0,
+        -13
+      ],
+      "yaw": 0,
+      "tuning": {
+        "rig": {
+          "speed": 3.84
+        }
+      },
+      "wake": "trigger",
+      "hidden": true
+    },
+    {
+      "id": "darter-1",
+      "foamer": "F05",
+      "pos": [
+        8,
+        0,
+        -13
+      ],
+      "yaw": 0,
+      "tuning": {
+        "rig": {
+          "speed": 3.2
+        }
+      },
+      "wake": "trigger",
+      "hidden": true
+    },
+    {
+      "id": "roam-n1",
+      "foamer": "F02",
+      "pos": [
+        -12,
+        0,
+        -14
+      ],
+      "yaw": 0,
+      "tuning": {
+        "rig": {
+          "speed": 4.16
+        }
+      },
+      "wake": "trigger",
+      "hidden": true
+    },
+    {
+      "id": "roam-n2",
+      "foamer": "F02",
+      "pos": [
+        12,
+        0,
+        -14
+      ],
+      "yaw": 0,
+      "tuning": {
+        "rig": {
+          "speed": 4.16
+        }
+      },
+      "wake": "trigger",
+      "hidden": true
+    }
+  ],
+  "spawnPoints": [
+    {
+      "id": "sp-w",
+      "pos": [
+        -18,
+        0,
+        8
+      ],
+      "facing": [
+        0,
+        1,
+        0
+      ]
+    },
+    {
+      "id": "sp-e",
+      "pos": [
+        18,
+        0,
+        8
+      ],
+      "facing": [
+        0,
+        1,
+        0
+      ]
+    },
+    {
+      "id": "sp-n",
+      "pos": [
+        0,
+        0,
+        -12
+      ],
+      "facing": [
+        0,
+        1,
+        0
+      ]
+    }
+  ],
+  "zones": [
+    {
+      "id": "mid",
+      "pos": [
+        0.0,
+        1.5,
+        3.0
+      ],
+      "size": [
+        48,
+        3,
+        10
+      ]
+    }
+  ],
+  "doors": [
+    {
+      "id": "exit-door",
+      "pos": [
+        0,
+        1.75,
+        -16.5
+      ],
+      "size": [
+        4,
+        3.5,
+        0.5
+      ],
+      "lock": "trigger"
+    }
+  ],
+  "pickups": [
+    {
+      "id": "blaster-B04",
+      "type": "blaster",
+      "blaster": "B04",
+      "pos": [
+        -15.5,
+        4,
+        -5
+      ]
+    },
+    {
+      "id": "blaster-B05",
+      "type": "blaster",
+      "blaster": "B05",
+      "pos": [
+        0,
+        4,
+        -4.5
+      ]
+    },
+    {
+      "id": "blaster-B03",
+      "type": "blaster",
+      "blaster": "B03",
+      "pos": [
+        21,
+        0,
+        12
+      ]
+    },
+    {
+      "id": "blaster-B07",
+      "type": "blaster",
+      "blaster": "B07",
+      "pos": [
+        -21,
+        0,
+        -12
+      ]
+    },
+    {
+      "id": "blaster-B06",
+      "type": "blaster",
+      "blaster": "B06",
+      "pos": [
+        15.5,
+        4,
+        -5
+      ]
+    },
+    {
+      "id": "darts-standard-6",
+      "type": "darts-standard",
+      "pos": [
+        -4,
+        0,
+        16
+      ],
+      "count": 20
+    },
+    {
+      "id": "darts-standard-7",
+      "type": "darts-standard",
+      "pos": [
+        4,
+        0,
+        16
+      ],
+      "count": 20
+    },
+    {
+      "id": "darts-standard-8",
+      "type": "darts-standard",
+      "pos": [
+        -20,
+        0,
+        4
+      ],
+      "count": 20
+    },
+    {
+      "id": "darts-standard-9",
+      "type": "darts-standard",
+      "pos": [
+        20,
+        0,
+        0
+      ],
+      "count": 20
+    },
+    {
+      "id": "darts-standard-10",
+      "type": "darts-standard",
+      "pos": [
+        0,
+        0,
+        -8
+      ],
+      "count": 20
+    },
+    {
+      "id": "shells-b03-11",
+      "type": "shells-b03",
+      "pos": [
+        19,
+        0,
+        12
+      ],
+      "count": 6
+    },
+    {
+      "id": "darts-precision-12",
+      "type": "darts-precision",
+      "pos": [
+        2,
+        4,
+        -4.5
+      ],
+      "count": 10
+    },
+    {
+      "id": "darts-launcher-13",
+      "type": "darts-launcher",
+      "pos": [
+        -19,
+        0,
+        -12
+      ],
+      "count": 4
+    },
+    {
+      "id": "mega-14",
+      "type": "mega",
+      "pos": [
+        13.5,
+        4,
+        -5
+      ],
+      "count": 20
+    },
+    {
+      "id": "health-15",
+      "type": "health",
+      "pos": [
+        -21,
+        0,
+        20
+      ],
+      "amount": 25
+    },
+    {
+      "id": "health-16",
+      "type": "health",
+      "pos": [
+        21,
+        0,
+        -12
+      ],
+      "amount": 25
+    },
+    {
+      "id": "health-17",
+      "type": "health",
+      "pos": [
+        0,
+        0,
+        0
+      ],
+      "amount": 25
+    },
+    {
+      "id": "armor-18",
+      "type": "armor",
+      "pos": [
+        -15.5,
+        4,
+        -2.5
+      ]
+    }
+  ],
+  "triggers": [
+    {
+      "id": "pack",
+      "when": {
+        "kind": "enter",
+        "zone": "mid"
+      },
+      "do": [
+        {
+          "kind": "spawn",
+          "id": "pack-1",
+          "foamer": "F03",
+          "count": 5,
+          "at": [
+            "sp-w",
+            "sp-e"
+          ],
+          "holdSeconds": 0.2
+        }
+      ]
+    },
+    {
+      "id": "second",
+      "when": {
+        "kind": "killed",
+        "ids": [
+          "slow-0",
+          "slow-1",
+          "slow-2",
+          "slow-3",
+          "roam-tw",
+          "roam-te",
+          "roam-cat",
+          "pack-1"
+        ]
+      },
+      "do": [
+        {
+          "kind": "wake",
+          "ids": [
+            "brawl-1",
+            "darter-1",
+            "roam-n1",
+            "roam-n2"
+          ]
+        },
+        {
+          "kind": "spawn",
+          "id": "pack-2",
+          "foamer": "F03",
+          "count": 5,
+          "at": [
+            "sp-n"
+          ],
+          "holdSeconds": 0.2
+        },
+        {
+          "kind": "message",
+          "text": "[Paul]",
+          "seconds": 2
+        }
+      ]
+    },
+    {
+      "id": "clear",
+      "when": {
+        "kind": "killed",
+        "ids": [
+          "brawl-1",
+          "darter-1",
+          "roam-n1",
+          "roam-n2",
+          "pack-2"
+        ]
+      },
+      "do": [
+        {
+          "kind": "open",
+          "door": "exit-door"
+        },
+        {
+          "kind": "message",
+          "text": "[Paul]",
+          "seconds": 2
+        }
+      ]
+    }
+  ],
+  "sky": {
+    "kind": "gradient",
+    "top": "#3a6ff0",
+    "horizon": "#bfe3ff",
+    "bottom": "#3a3550"
+  },
+  "exit": {
+    "pos": [
+      0,
+      0.5,
+      -21
+    ],
+    "size": [
+      3,
+      1,
+      3
+    ]
+  },
+  "playerStart": {
+    "pos": [
+      0,
+      0,
+      20
+    ],
+    "yaw": 0
+  },
+  "start": {
+    "blasters": [
+      "B01"
+    ],
+    "melee": [
+      "M01"
+    ],
+    "health": 100
+  }
+}
