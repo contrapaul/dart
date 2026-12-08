@@ -134,8 +134,10 @@ describe("F05 Darter data and armour (GAME-10b stage 1)", () => {
   it("5. F01 and F02 are untouched by the armour table", async () => {
     const r = rig();
     const player = new THREE.Vector3(0, 1.6, 5);
-    for (const type of ["F01", "F02"]) {
-      const f = r.foamers.spawn(new THREE.Vector3(0, 0, 0), undefined, type)!;
+    for (const [k, type] of ["F01", "F02"].entries()) {
+      // R5-10: side by side, not in one spot. A head now stays on when it
+      // bursts, so a downed F01 in the same spot could catch the F02's dart.
+      const f = r.foamers.spawn(new THREE.Vector3(k * 4, 0, 0), undefined, type)!;
       const head = f.parts.get("head")!;
       await settle(head.mesh, r.world);
       const before = f.health;
