@@ -25,6 +25,9 @@ export default defineConfig({
   optimizeDeps: {
     exclude: ["@dimforge/rapier3d"],
   },
+  // The helper agents' worktrees live in .swarm/; their edits must not
+  // reload the dev server's pages.
+  server: { watch: { ignored: ["**/.swarm/**"] } },
   build: {
     rollupOptions: {
       input: {

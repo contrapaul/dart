@@ -23,6 +23,9 @@ export default mergeConfig(viteConfig, defineConfig({
     // The level and nav bakes take about 0.5 s here; a slow runner needs
     // room before a test is called hung.
     testTimeout: 20000,
+    // The helper agents' worktrees live in .swarm/worktrees: each is run
+    // there, not again from here.
+    exclude: ["**/node_modules/**", "**/.swarm/**"],
     server: {
       deps: {
         // One module identity for the whole engine (OPS-02): evaluated
