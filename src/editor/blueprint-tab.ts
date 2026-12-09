@@ -42,6 +42,8 @@ export interface ToolEnv {
   floors(): Floor[];
   /** A world point snapped to the grid when snap is on. */
   snap(p: P2): P2;
+  /** Screen pixels a metre is at the current zoom. */
+  pxPerMetre(): number;
   redraw(): void;
 }
 
@@ -168,6 +170,7 @@ export class BlueprintTab {
       floor: () => this.floor(),
       floors: () => this.floors(),
       snap: (p) => this.snap(p),
+      pxPerMetre: () => this.cam?.scale ?? 10,
       redraw: () => this.redraw(),
     };
   }

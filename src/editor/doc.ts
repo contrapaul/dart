@@ -313,6 +313,19 @@ export class LevelDoc {
     this.run({ text, entries: entries.map(({ kind, entry }) => ({ kind, key: entry.id, after: entry })) });
   }
 
+  /** BP-13: takes entries out and puts others in as one undo step (a wall
+   *  replaced by its pieces round an opening). */
+  replace(removeIds: string[], entries: { kind: EntryKind; entry: IdEntry }[], text: string) {
+    const edits: EntryEdit[] = [];
+    for (const id of removeIds) {
+      const kind = this.kindOf(id);
+      const before = kind && this.find(kind, id);
+      if (kind && before) edits.push({ kind, key: id, before });
+    }
+    for (const { kind, entry } of entries) edits.push({ kind, key: entry.id, after: entry });
+    if (edits.length) this.run({ text, entries: edits });
+  }
+
   add<T extends IdEntry>(kind: EntryKind, entry: T): T {
     this.run({ text: `add ${entry.id}`, entries: [{ kind, key: entry.id, after: entry }] });
     return entry;

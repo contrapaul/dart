@@ -100,6 +100,55 @@ pushed, waiting on review; the suite there is 1344 tests, 2 skipped.
 
 ## Log
 
+### 2026-12-09: BP-12 and BP-13, the blueprint tab and its drawing tools (Claude Opus 5.5 lead; Qwen 3.8 Flash Next on the Spark)
+
+Asked: carry on with BP-12 and BP-13 after Paul's answers.
+
+Built:
+- BP-12 (lead): `src/editor/blueprint-tab.ts`. A Blueprint button and the
+  B key open a full-screen plan of the level (Paul: its own tab). The
+  outliner, palette and 3D handles hide; the inspector stays. Click picks
+  (a group as in 3D), drag on empty ground box-selects, drag a selected
+  thing moves it (grid snapped, locked things stay). Wheel zooms, right or
+  middle drag or Space pans, 0 fits. Floor picker, Up, Down, Add floor;
+  Copy selection and Copy whole floor (walls only by default) to another
+  floor. A status line gives the floor and the prim count.
+- BP-13 builders (Qwen, one commit, reviewed): `src/editor/blueprint-tools.ts`,
+  wall, room (rectangle or any shape), opening, door, window, stairs or
+  ramp, pillar. A rectangle room is 1 slab, 4 walls and a ceiling.
+- BP-13 tools (lead): `src/editor/blueprint-draw.ts`. W wall (click points,
+  Enter ends, no floor or ceiling, so it does trenches), R room (drag),
+  P room of any shape (click corners, click the first again), O opening or
+  window and D door (click a wall; widths from `openingWidths`), S stairs
+  or ramp (drag the way they climb, to the floor above), C pillar. Shift
+  turns snap off. Each stroke is one undo step and comes in selected.
+- `LevelDoc.replace` (one undo step that takes a wall out and puts its
+  pieces in). New levels carry the default floors. Zoomed out, the plan
+  grid steps up to coarser lines instead of vanishing.
+- New numbers in `data/editor.json` `blueprint`: minTread, openingWidths,
+  ceilingByDefault, pillarSize, minWallLength, flightWidth,
+  closeRadiusPx, wallThickness, breakableHitPoints. Blueprint stairs (0.2
+  m steps on 0.3 m treads) are checked walkable at 45 degrees in
+  `tests/player/stairs.test.ts`.
+
+Checked in the browser: a new level, B, a dragged room (6 prims, one
+group), a door cut in its wall, stairs of 20 steps to the 4 m floor; in
+3D the walls, the door gap and the stairs are where the plan put them.
+Selecting, moving the exit, floor change and zoom work; no console errors.
+
+Not done, or not verified:
+- Stairs inside a room with a ceiling climb into it: nothing cuts a
+  stairwell. New card BP-18.
+- A room's ceiling and a room drawn on the floor above it make two slabs
+  in the same place. Harmless (both solid), but a doubled prim.
+- Doors still vanish when opened; sliding doors are BP-16.
+- Markers are moved but not placed in 2D yet (BP-14); the jump between
+  views keeping the camera and the section height is BP-15; Help does not
+  list the blueprint keys yet (BP-15).
+- No pinch zoom or one-finger pan for touch: the Map Builder is a desktop
+  tool today.
+- Not walked in Play by hand (the pane refuses mouse capture).
+
 ### 2026-12-09: Paul's Blueprints answers, and walkable stairs (Claude Opus 5.5)
 
 Asked: Paul answered the seven Blueprints questions, and said stairs could

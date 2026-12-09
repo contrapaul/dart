@@ -35,9 +35,8 @@ const MAX_STEPS = editorData.limits.stairsMaxSteps;
 const PILLAR_SIZE = BP.pillarSize;
 const CEILING_BY_DEFAULT = BP.ceilingByDefault;
 const MAX_SLAB_BOXES = BP.maxSlabBoxes;
-// The card fixes a breakable wall's hit points; no data field exists yet,
-// so it is a local constant (see docs/requests/bp-tools.md).
-const BREAKABLE_HIT_POINTS = 3;
+const BREAKABLE_HIT_POINTS = BP.breakableHitPoints;
+const WALL_THICKNESS = BP.wallThickness;
 const EPS = 1e-6;
 const DEG = 180 / Math.PI;
 // Round to 1e-6 and fold -0 to 0 so tests can pin exact numbers.
@@ -97,9 +96,8 @@ function boxPrim(
 }
 
 /**
- * One `box` prim per wall segment on `ctx.floor`. Wall thickness is the
- * floor's slab `thickness` (0.3 m) for now; there is no separate wall
- * thickness in the data yet. No floor and no ceiling are ever made, so the
+ * One `box` prim per wall segment on `ctx.floor`, `blueprint.wallThickness`
+ * thick. No floor and no ceiling are ever made, so the
  * wall tool draws walls in the open (trenches, yards, a maze). A breakable
  * wall that is not an upright 90 degree box warns: it will not be voxel
  * foam (see `isVoxelBreakable`).
@@ -109,7 +107,7 @@ export function buildWall(
 ): Built {
   if (distinct(points).length < 2) return { error: "a wall needs at least two points" };
   const { floor } = ctx;
-  const boxes = wallBoxes(points, { y: floor.y, height: floor.wallHeight, thickness: floor.thickness }, closed);
+  const boxes = wallBoxes(points, { y: floor.y, height: floor.wallHeight, thickness: WALL_THICKNESS }, closed);
   const breakable = opts.breakable === true;
   const entries: { kind: EntryKind; entry: IdEntry }[] = [];
   const warnings: string[] = [];

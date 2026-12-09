@@ -59,6 +59,7 @@ import { isNudgeKey, nudgeOffset } from "./nudge";
 import { layerForPaint } from "../level/terrain";
 import { connectedSameLook, fillTerrain, heaviestLayerAt, lookOf, type Look } from "./bucket";
 import { BlueprintTab } from "./blueprint-tab";
+import { drawingTools } from "./blueprint-draw";
 
 // ED-02 stage 2: the editor page, the panels around the view. The document
 // (src/editor/doc.ts) holds the level and the undo list; the view
@@ -198,6 +199,7 @@ function toggleBlueprint() {
   blueprint.setOpen(!blueprint.isOpen);
   $("blueprintBtn").setAttribute("aria-pressed", String(blueprint.isOpen));
 }
+for (const tool of drawingTools(blueprint.env())) blueprint.addTool(tool);
 $("blueprintBtn").addEventListener("click", toggleBlueprint);
 window.addEventListener("keyup", (e) => blueprint.keyUp(e));
 

@@ -32,7 +32,7 @@
     ]
   },
   "blueprint": {
-    "_note": "BP-01: the plan view's drawing numbers. mitreBelowDeg: a wall corner sharper than this many degrees gets a filler box instead of extended ends. slabRow: metres a polygon room's floor is cut into along z. maxSlabBoxes: the most boxes one polygon floor may take. doorHeight, sillHeight and windowHeight: metres for an opening's lintel, a window's sill and its height above the sill. stepHeight: metres one stair step rises. minFlightRun: the shortest stair or ramp the plan view draws, in metres. hitRadiusPx: screen pixels a click may miss a thing by and still pick it. minPxPerMetre and maxPxPerMetre: the plan view's zoom limits; zoomStep: the zoom one wheel notch makes; fitMarginPx: the border left when the view fits the level. gridMinPx: grid lines closer than this many pixels are not drawn; gridMajorEvery: every this many grid lines is drawn stronger. labelMinPx: marker labels show once a metre is this many pixels. selectWidthPx: the selection outline's width. minTread: the shallowest a blueprint stair step may be, in metres (the player steps up a 0.25 m rise onto 0.3 m treads from any angle). openingWidths: the widths, in metres, the opening and door tools offer. ceilingByDefault: a new room gets a ceiling slab unless the toggle is off (Paul, 2026-12-09). pillarSize: a pillar's width. minWallLength: a wall piece shorter than this is not made.",
+    "_note": "BP-01: the plan view's drawing numbers. mitreBelowDeg: a wall corner sharper than this many degrees gets a filler box instead of extended ends. slabRow: metres a polygon room's floor is cut into along z. maxSlabBoxes: the most boxes one polygon floor may take. doorHeight, sillHeight and windowHeight: metres for an opening's lintel, a window's sill and its height above the sill. stepHeight: metres one stair step rises. minFlightRun: the shortest stair or ramp the plan view draws, in metres. hitRadiusPx: screen pixels a click may miss a thing by and still pick it. minPxPerMetre and maxPxPerMetre: the plan view's zoom limits; zoomStep: the zoom one wheel notch makes; fitMarginPx: the border left when the view fits the level. gridMinPx: grid lines closer than this many pixels are not drawn; gridMajorEvery: every this many grid lines is drawn stronger. labelMinPx: marker labels show once a metre is this many pixels. selectWidthPx: the selection outline's width. minTread: the shallowest a blueprint stair step may be, in metres (the player steps up a 0.25 m rise onto 0.3 m treads from any angle). openingWidths: the widths, in metres, the opening and door tools offer. ceilingByDefault: a new room gets a ceiling slab unless the toggle is off (Paul, 2026-12-09). pillarSize: a pillar's width. minWallLength: a wall piece shorter than this is not made. flightWidth: a new stair or ramp's width in metres. closeRadiusPx: a polygon room closes when a click lands this many screen pixels from its first point. wallThickness: a drawn wall's thickness in metres. breakableHitPoints: the hit points of a wall drawn with the breakable tick.",
     "mitreBelowDeg": 30,
     "slabRow": 0.5,
     "maxSlabBoxes": 200,
@@ -54,7 +54,11 @@
     "openingWidths": [1, 1.5, 2, 3, 4],
     "ceilingByDefault": true,
     "pillarSize": 0.6,
-    "minWallLength": 0.25
+    "minWallLength": 0.25,
+    "flightWidth": 2,
+    "closeRadiusPx": 14,
+    "wallThickness": 0.3,
+    "breakableHitPoints": 3
   },
   "lights": {
     "maxShadows": 4,

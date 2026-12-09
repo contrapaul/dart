@@ -332,7 +332,7 @@ Input:
 
 ## 6. Cards
 
-Seventeen cards, 30 to 90 minutes each. Each owns whole files of its own;
+Eighteen cards, 30 to 90 minutes each. Each owns whole files of its own;
 only BP-12, BP-13 and BP-15 add short hook lines to the shared files
 (`src/editor/main.ts`, `editor.html`, `src/editor/editor.css`,
 `src/editor/help.ts`), and the lead merges those, the way
@@ -359,6 +359,7 @@ nothing needs a browser. `.swarm/preflight.sh` must be green on every card.
 | BP-15 | Jump between views: the toggle, remembers the 3D camera, sets the section height to the active floor on the way into 3D, Help text | `src/editor/blueprint-jump.ts`, `src/editor/help.ts`, hook lines in `src/editor/main.ts`, `tests/editor/blueprint-jump.test.ts` | BP-12, BP-13 |
 | BP-16 | Sliding doors in the game: a `LevelDoor` with `open: "slide"` moves along its width into the wall over a time in `data/`, its collider moving with it; the blueprint door tool places one | `src/level/build.ts` door code, `src/level/format.ts`, `src/level/validate.ts`, a test | BP-04 |
 | BP-17 | Guess floors for a level with none: cluster the prims' base heights, skip a height under `minGap` above the one below, offer the list on Open | `src/editor/blueprint-detect.ts`, `tests/editor/blueprint-detect.test.ts` | BP-06 |
+| BP-18 | Stairwells: stairs drawn under a ceiling or the next floor's slab climb into it. Cut a hole the size of the flight out of the slab boxes above it (split each box it overlaps into the parts outside the hole), as one undo step with the stairs | `src/editor/blueprint-stairwell.ts`, its test, a line in `src/editor/blueprint-draw.ts` | BP-13 |
 
 Merge order: BP-01, then BP-02 to BP-09 in any order (they are independent
 of each other apart from BP-04 needing BP-02 and BP-08 needing BP-07), then
@@ -476,3 +477,11 @@ Questions for Paul:
    Only a few levels need it. Watch: Tiers has terraces 3 m apart, under
    the 3.3 m least gap, so the guess must skip a height too close to the
    one below rather than make a level that fails the check. New card BP-17.
+
+Built 2026-12-09: BP-12 is `src/editor/blueprint-tab.ts` (the tab, its
+input, floors, copy) and BP-13 is `src/editor/blueprint-tools.ts` (the pure
+builders, Qwen on the Spark) plus `src/editor/blueprint-draw.ts` (the
+tools that collect the clicks). Keys in the tab: V select, W wall, R room,
+P room of any shape, O opening (or window), D door, S stairs (or ramp),
+C pillar (B is the tab itself, so the pillar moved to C), 0 fits the view,
+PageUp and PageDown change floor.
