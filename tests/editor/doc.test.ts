@@ -147,7 +147,7 @@ describe("ED-02 the level document", () => {
   it("makes a prim for each palette shape", () => {
     const plus: Prim = { ...makePrim("box", [1.2, 0, 3.7], "#ff7a1a"), id: "plus-1" };
     expect(plus.pos).toEqual([1, 0, 3.5]);
-    expect(makePrim("stairs", [0, 0, 0], "#ff7a1a").steps).toBe(4);
+    expect(makePrim("stairs", [0, 0, 0], "#ff7a1a").steps).toBe(8); // 0.25 m steps, walkable
     for (const shape of ["box", "ramp", "wedge", "cylinder", "stairs"] as const) {
       const p = { ...makePrim(shape, [0, 0, 0], "#ff7a1a"), id: `${shape}-1` };
       const base = newLevel();

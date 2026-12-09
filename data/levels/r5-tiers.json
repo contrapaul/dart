@@ -254,7 +254,7 @@
       ],
       "colour": "#6f6788",
       "behaviour": "solid",
-      "steps": 8,
+      "steps": 12,
       "rot": [
         0,
         180,
@@ -276,7 +276,7 @@
       ],
       "colour": "#6f6788",
       "behaviour": "solid",
-      "steps": 8,
+      "steps": 12,
       "rot": [
         0,
         180,

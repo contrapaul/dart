@@ -208,7 +208,7 @@
       ],
       "colour": "#6f6788",
       "behaviour": "solid",
-      "steps": 6,
+      "steps": 10,
       "rot": [
         0,
         180,
@@ -246,7 +246,7 @@
       ],
       "colour": "#6f6788",
       "behaviour": "solid",
-      "steps": 6,
+      "steps": 10,
       "rot": [
         0,
         180,
@@ -284,7 +284,7 @@
       ],
       "colour": "#6f6788",
       "behaviour": "solid",
-      "steps": 6
+      "steps": 10
     },
     {
       "id": "corner-3",
@@ -317,7 +317,7 @@
       ],
       "colour": "#6f6788",
       "behaviour": "solid",
-      "steps": 6
+      "steps": 10
     },
     {
       "id": "bridge-n",
@@ -462,7 +462,7 @@
       ],
       "colour": "#6f6788",
       "behaviour": "solid",
-      "steps": 6,
+      "steps": 10,
       "rot": [
         0,
         270,
@@ -484,7 +484,7 @@
       ],
       "colour": "#6f6788",
       "behaviour": "solid",
-      "steps": 6,
+      "steps": 10,
       "rot": [
         0,
         270,
@@ -506,7 +506,7 @@
       ],
       "colour": "#6f6788",
       "behaviour": "solid",
-      "steps": 6,
+      "steps": 10,
       "rot": [
         0,
         180,
@@ -528,7 +528,7 @@
       ],
       "colour": "#6f6788",
       "behaviour": "solid",
-      "steps": 6,
+      "steps": 10,
       "rot": [
         0,
         180,

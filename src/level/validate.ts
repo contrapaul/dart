@@ -11,6 +11,7 @@ import pressTuning from "../../data/press.json";
 import hazardData from "../../data/hazards.json";
 import editorData from "../../data/editor.json";
 import renderData from "../../data/render.json";
+import playerData from "../../data/player.json";
 import { isPropKind } from "./props";
 
 // Checks a level file against design/levels/BLOCKOUT.md section 5. Rule 7
@@ -754,6 +755,11 @@ function editorParts(level: Level, errors: string[], warnings: string[], shell: 
     if (p.surface !== undefined && !isSurfaceRef(p.surface, texIds)) errors.push(`${what}: unknown surface ${p.surface}`);
     if (p.shape === "stairs" && !(Number.isInteger(p.steps) && p.steps! >= 2 && p.steps! <= LIMITS.stairsMaxSteps)) {
       errors.push(`${what}: stairs need 2 to ${LIMITS.stairsMaxSteps} steps`);
+    } else if (p.shape === "stairs" && isVec3(p.size) && p.size[1] / p.steps! > playerData.stairsMaxRise + 1e-6) {
+      // Measured: the player walks up steps to this rise from any angle;
+      // taller steps stop them, at an angle from 0.3 m and head on from 0.36 m.
+      const need = Math.ceil(p.size[1] / playerData.stairsMaxRise - 1e-6);
+      warnings.push(`${what}: steps are ${(p.size[1] / p.steps!).toFixed(2)} m tall, over the ${playerData.stairsMaxRise} m the player can walk up; give it ${need} steps or more`);
     }
     if (p.behaviour === "hazard") {
       const h = p.hazard;

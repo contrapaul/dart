@@ -172,7 +172,7 @@ export function makePrim(
     colour,
     behaviour,
   };
-  if (shape === "stairs") prim.steps = 4;
+  if (shape === "stairs") prim.steps = 8;
   return prim;
 }
 

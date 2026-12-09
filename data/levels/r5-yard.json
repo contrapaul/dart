@@ -122,7 +122,7 @@
       ],
       "colour": "#6f6788",
       "behaviour": "solid",
-      "steps": 10,
+      "steps": 16,
       "rot": [
         0,
         180,
