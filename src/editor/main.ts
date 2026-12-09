@@ -60,6 +60,9 @@ import { layerForPaint } from "../level/terrain";
 import { connectedSameLook, fillTerrain, heaviestLayerAt, lookOf, type Look } from "./bucket";
 import { BlueprintTab } from "./blueprint-tab";
 import { drawingTools } from "./blueprint-draw";
+import { markerTool } from "./blueprint-marker-edit";
+import { floorForSection, sectionOnReturn } from "./blueprint-jump";
+import editorData from "../../data/editor.json";
 
 // ED-02 stage 2: the editor page, the panels around the view. The document
 // (src/editor/doc.ts) holds the level and the undo list; the view
@@ -195,11 +198,26 @@ const blueprint = new BlueprintTab($("blueprint"), {
   colour: () => placeColour, angleStep: () => rotateSnap, snapOn: () => snapOn,
   say: (text) => { status.textContent = text; }, roomFor,
 });
+// BP-15: the floor carries across. Into the plan, the floor the section view
+// cuts; back into 3D, the section cuts above the plan's floor.
 function toggleBlueprint() {
-  blueprint.setOpen(!blueprint.isOpen);
+  const above = editorData.blueprint.sectionAbove;
+  if (!blueprint.isOpen) {
+    blueprint.setOpen(true, floorForSection(blueprint.floors(), view.section, above)?.id);
+  } else {
+    const s = sectionOnReturn(blueprint.floors(), blueprint.floor().id, view.section !== null, above);
+    blueprint.setOpen(false);
+    sectionHeight = s.height;
+    sectionHeightInput.value = String(s.height);
+    if (s.on !== (view.section !== null)) toggleSection();
+    else if (s.on) {
+      view.setSection(s.height);
+      sectionStatus();
+    }
+  }
   $("blueprintBtn").setAttribute("aria-pressed", String(blueprint.isOpen));
 }
-for (const tool of drawingTools(blueprint.env())) blueprint.addTool(tool);
+for (const tool of [...drawingTools(blueprint.env()), markerTool(blueprint.env())]) blueprint.addTool(tool);
 $("blueprintBtn").addEventListener("click", toggleBlueprint);
 window.addEventListener("keyup", (e) => blueprint.keyUp(e));
 

@@ -492,3 +492,10 @@ on and below the floor they reach, round the flight's footprint. A ceiling
 and the upper floor's slab are both cut; the floor underfoot, walls and a
 roof further up are not. Stairs turned against a slab get a slightly
 larger, square-to-the-slab hole.
+BP-14 and BP-15 built the same day. BP-14 is `src/editor/blueprint-marker-edit.ts`:
+the Marker tool (M) places the start, the exit, a spawn point, a Foamer, a
+pickup or a zone on the active floor; a drag faces the start or a Foamer.
+BP-15 is `src/editor/blueprint-jump.ts`: back in 3D the section view cuts
+`blueprint.sectionAbove` (2 m) over the plan's floor, turned on above the
+lowest floor; with the section on, the plan opens on the floor it cuts.
+Help has a Blueprint section.

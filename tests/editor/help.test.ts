@@ -10,7 +10,7 @@ describe("ED-09 stage 4: the help panel", () => {
   it("covers the six things the card asks for", () => {
     const titles = HELP.map((s) => s.title);
     expect(titles).toEqual([
-      "Keys", "Placing things", "How to make a blocker", "The Arena button",
+      "Keys", "Blueprint", "Placing things", "How to make a blocker", "The Arena button",
       "Keys and doors", "Hazards and breakables", "Saving and sharing",
     ]);
   });

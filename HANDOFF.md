@@ -100,6 +100,47 @@ pushed, waiting on review; the suite there is 1344 tests, 2 skipped.
 
 ## Log
 
+### 2026-12-09: BP-14 and BP-15, markers in the plan and the jump between views (Claude Opus 5.5)
+
+Asked: Paul said BP-14 and BP-15 next. Written by me, not the swarm: both
+were small and leaned on the tab code already in my context.
+
+Built:
+- BP-14, `src/editor/blueprint-marker-edit.ts`: the Marker tool (M). A
+  picker sets what a click places: the start, the exit, a spawn point, a
+  Foamer (with its type), a pickup (with its type) or a zone, on the
+  active floor, from the 3D palette's own factories in `parts.ts`. A drag
+  from the spot faces the start or a Foamer (turned to the rotate snap;
+  Shift is free). Each place is one undo step and selects what it made.
+  Moving and Delete were already the tab's select tool (BP-12). The
+  Foamer cap applies.
+- BP-15, `src/editor/blueprint-jump.ts` and `toggleBlueprint` in
+  `main.ts`: back into 3D, the section height is set to the plan's floor
+  plus `blueprint.sectionAbove` (2 m, data) and turned on above the
+  lowest floor; on the lowest floor it stays on or off as it was. Into the
+  plan with the section on, the plan opens on the floor the section cuts.
+  The 3D camera is never touched by the tab, so it stays where it was.
+  `BlueprintTab.setOpen` takes an optional floor id.
+- Help: a Blueprint section lists the tab's keys.
+
+Tests: `tests/editor/blueprint-marker-edit.test.ts` (drag to yaw, a
+Foamer on floor 2 snapped and faced, start and exit moved with undo,
+spawn point, pickup and zone pass the checker, the ghost);
+`tests/editor/blueprint-jump.test.ts` (section on return, floor from the
+section, Help rows); `help.test.ts` now expects the Blueprint section.
+Preflight: 2106 passed, 2 skipped, no em dashes.
+
+Checked in the browser: placed a Foamer by a drag (yaw -1.571, facing
+the drag), moved the start to the 4 m floor, B back to 3D gave "Section:
+on" at 6 m, B again opened the plan on the 4 m floor, Delete removed a
+Foamer selected in the plan, the Help panel shows the Blueprint section,
+no console errors.
+
+Not verified: a placed spawn point or blaster drop in Play (the pane will
+not lock the pointer). Closing the tab drops the armed tool, so after B
+the plan is back on Select. The browser pane's own PageUp key did not
+reach the page; a real PageUp event changes floor.
+
 ### 2026-12-09: BP-18, stairwells (Claude Opus 5.5)
 
 Asked: stairs drawn inside a room with a ceiling climbed into it; Paul

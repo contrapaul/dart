@@ -175,8 +175,10 @@ export class BlueprintTab {
     };
   }
 
-  setOpen(open: boolean) {
+  /** `floorId`, when given, is the floor to open on (BP-15). */
+  setOpen(open: boolean, floorId?: string) {
     if (open === this.open) return;
+    if (open && floorId) this.activeId = floorId;
     this.open = open;
     this.root.hidden = !open;
     document.body.classList.toggle("blueprint-open", open);

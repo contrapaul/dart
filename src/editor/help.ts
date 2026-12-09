@@ -49,6 +49,24 @@ export const HELP: HelpSection[] = [
     ],
   },
   {
+    title: "Blueprint",
+    rows: [
+      ["B, Blueprint", "The level from above, one floor at a time, and back to 3D. The 3D camera stays where you left it. Back in 3D the section view cuts 2 m above the floor you were on (turned on above the lowest floor); with the section on, the blueprint opens on the floor it cuts."],
+      ["V", "Select. Click or drag a box to select, drag a thing to move it, Delete removes it."],
+      ["W", "Wall: click points, Enter or a double click ends it, Backspace takes the last point off. No floor or ceiling, so it draws trenches and yards too."],
+      ["R", "Room: drag a rectangle. A floor, four walls and a ceiling (untick ceiling for none)."],
+      ["P", "Room of any shape: click its corners, then click the first one again."],
+      ["O, D", "Opening or window, and door: click a wall. The width is on the tool bar."],
+      ["S", "Stairs or a ramp up to the next floor: drag the way they climb. They cut their stairwell in the floor above."],
+      ["C", "Pillar: click to place a column."],
+      ["M", "Marker: pick the start, the exit, a spawn point, a Foamer, a pickup or a zone, then click. For the start and a Foamer, drag from the spot to face it."],
+      ["PageUp, PageDown", "The floor above and below. The floor picker and Add floor are on the tool bar."],
+      ["Wheel, right or middle drag, Space+drag", "Zoom and pan. 0 fits the level."],
+      ["Shift while drawing", "No grid or angle snap."],
+      ["Esc", "Stop the tool, back to select."],
+    ],
+  },
+  {
     title: "Placing things",
     rows: [
       ["Tool bar", "The icons on the left. Pick a shape or a thing and a see-through copy follows the cursor. Click to place one, or drag on a floor to draw a shape's size. Shift+click keeps the tool. Esc stops."],
