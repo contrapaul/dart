@@ -32,7 +32,7 @@
     ]
   },
   "blueprint": {
-    "_note": "BP-01: the plan view's drawing numbers. mitreBelowDeg: a wall corner sharper than this many degrees gets a filler box instead of extended ends. slabRow: metres a polygon room's floor is cut into along z. maxSlabBoxes: the most boxes one polygon floor may take. doorHeight, sillHeight and windowHeight: metres for an opening's lintel, a window's sill and its height above the sill. stepHeight: metres one stair step rises. minFlightRun: the shortest stair or ramp the plan view draws, in metres. hitRadiusPx: screen pixels a click may miss a thing by and still pick it. minPxPerMetre and maxPxPerMetre: the plan view's zoom limits; zoomStep: the zoom one wheel notch makes; fitMarginPx: the border left when the view fits the level.",
+    "_note": "BP-01: the plan view's drawing numbers. mitreBelowDeg: a wall corner sharper than this many degrees gets a filler box instead of extended ends. slabRow: metres a polygon room's floor is cut into along z. maxSlabBoxes: the most boxes one polygon floor may take. doorHeight, sillHeight and windowHeight: metres for an opening's lintel, a window's sill and its height above the sill. stepHeight: metres one stair step rises. minFlightRun: the shortest stair or ramp the plan view draws, in metres. hitRadiusPx: screen pixels a click may miss a thing by and still pick it. minPxPerMetre and maxPxPerMetre: the plan view's zoom limits; zoomStep: the zoom one wheel notch makes; fitMarginPx: the border left when the view fits the level. gridMinPx: grid lines closer than this many pixels are not drawn; gridMajorEvery: every this many grid lines is drawn stronger. labelMinPx: marker labels show once a metre is this many pixels. selectWidthPx: the selection outline's width.",
     "mitreBelowDeg": 30,
     "slabRow": 0.5,
     "maxSlabBoxes": 200,
@@ -45,7 +45,11 @@
     "minPxPerMetre": 2,
     "maxPxPerMetre": 200,
     "zoomStep": 1.15,
-    "fitMarginPx": 24
+    "fitMarginPx": 24,
+    "gridMinPx": 6,
+    "gridMajorEvery": 4,
+    "labelMinPx": 24,
+    "selectWidthPx": 2
   },
   "lights": {
     "maxShadows": 4,
