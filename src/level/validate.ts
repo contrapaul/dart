@@ -526,7 +526,7 @@ function checkFloors(floors: Floor[], errors: string[]) {
     if (!below || !Number.isFinite(f.y) || !Number.isFinite(below.y)) return;
     const gap = f.y - below.y;
     if (gap < 0) errors.push(`${what}: floors must be sorted by y, low to high`);
-    else if (gap < minGap) errors.push(`${what}: only ${+gap.toFixed(2)} m above floor ${below.id}, floors must be at least ${minGap} m apart`);
+    else if (gap < minGap - 1e-6) errors.push(`${what}: only ${+gap.toFixed(2)} m above floor ${below.id}, floors must be at least ${minGap} m apart`);
   });
 }
 

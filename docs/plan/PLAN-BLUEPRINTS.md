@@ -14,6 +14,10 @@ steps, `isVoxelBreakable`) match the code. Lead's view: build it as
 planned, BP-01 to BP-09 first since they are pure and independent. Paul's
 answers to section 7 come before BP-12 and BP-13, the cards they shape.
 
+**Paul answered on 2026-12-09 (end of section 7). Where this plan says
+"panel", a 3.3 m storey or floors at 3.3 and 6.6 m, his answers win: the
+blueprint view is its own full-screen tab, and floors are 4 m apart.**
+
 Plan only. No code in this card. Read `AGENTS.md`, `CLAUDE.md`, PLAN.md
 sections 7, 9 and 10, `design/EDITOR-V2.md`, then the editor code, before
 building any card below.
@@ -328,7 +332,7 @@ Input:
 
 ## 6. Cards
 
-Fifteen cards, 30 to 90 minutes each. Each owns whole files of its own;
+Seventeen cards, 30 to 90 minutes each. Each owns whole files of its own;
 only BP-12, BP-13 and BP-15 add short hook lines to the shared files
 (`src/editor/main.ts`, `editor.html`, `src/editor/editor.css`,
 `src/editor/help.ts`), and the lead merges those, the way
@@ -353,6 +357,8 @@ nothing needs a browser. `.swarm/preflight.sh` must be green on every card.
 | BP-13 | The tools: wall, room, polygon, opening, stairs, pillar, door. Groups per stroke, one undo step per room, grid and angle snap, the writes through `LevelDoc` | `src/editor/blueprint-tools.ts`, `tests/editor/blueprint-tools.test.ts`, hook lines in `src/editor/main.ts` | BP-02 to BP-05, BP-12 |
 | BP-14 | Markers in 2D: place, drag, delete the start, the exit, spawn points, Foamers, pickups, zones | `src/editor/blueprint-marker-edit.ts`, `tests/editor/blueprint-marker-edit.test.ts` | BP-09, BP-12 |
 | BP-15 | Jump between views: the toggle, remembers the 3D camera, sets the section height to the active floor on the way into 3D, Help text | `src/editor/blueprint-jump.ts`, `src/editor/help.ts`, hook lines in `src/editor/main.ts`, `tests/editor/blueprint-jump.test.ts` | BP-12, BP-13 |
+| BP-16 | Sliding doors in the game: a `LevelDoor` with `open: "slide"` moves along its width into the wall over a time in `data/`, its collider moving with it; the blueprint door tool places one | `src/level/build.ts` door code, `src/level/format.ts`, `src/level/validate.ts`, a test | BP-04 |
+| BP-17 | Guess floors for a level with none: cluster the prims' base heights, skip a height under `minGap` above the one below, offer the list on Open | `src/editor/blueprint-detect.ts`, `tests/editor/blueprint-detect.test.ts` | BP-06 |
 
 Merge order: BP-01, then BP-02 to BP-09 in any order (they are independent
 of each other apart from BP-04 needing BP-02 and BP-08 needing BP-07), then
@@ -439,3 +445,34 @@ Questions for Paul:
    heights) for the Act 1 levels that have no `floors` yet? It is about
    half a card, and it decides whether Open on an old level starts with an
    empty floor list.
+
+### Paul's answers (2026-12-09), and what they change
+
+1. **Storey height.** 4 m between floors is the default, 3.3 m the least
+   (`floors.gap` 4, `floors.minGap` 3.3, done). A wall is 3.7 m so it meets
+   the 0.3 m slab above. Names stay `[Paul]` until he writes them.
+2. **Room shapes.** Rooms may be any shape. Keeping the prim count low is
+   the point of the tool, so BP-13's polygon room must merge slab rows and
+   collinear wall runs, and the status line shows the prim count.
+3. **Layout.** The blueprint view is its own tab, full screen, not a panel
+   beside the 3D view. BP-12 builds a tab; BP-15 is the switch between
+   tabs (keeping the 3D camera as before).
+4. **Ceilings.** On by default for a room, with a toggle on the toolbar.
+   The wall tool never adds a floor or a ceiling, so it can draw walls in
+   the open: trenches, yards, a maze.
+5. **Openings and doors.** Two things to place in a wall: an *opening* (a
+   gap with a lintel, no door), in sizes from a list in
+   `data/editor.json`, and a *door* that slides open. Today a `LevelDoor`
+   vanishes when it opens, so the sliding door is game work: new card
+   BP-16.
+6. **Between floors.** Stairs by default. Paul found stairs needed a jump:
+   the player steps up fine, but the sample levels' steps were 0.38 to
+   0.42 m tall and the Map Builder's new stairs 0.5 m. Measured: steps up
+   to 0.25 m climb from any angle (`player.stairsMaxRise`), 0.3 m fails at
+   an angle, 0.36 m fails head on. Fixed: the levels have more steps, new
+   stairs have 8, and the checker warns about taller steps. The blueprint
+   step is 0.2 m, so blueprint stairs are walkable.
+7. **Old levels.** Work out the floors when a level without them opens.
+   Only a few levels need it. Watch: Tiers has terraces 3 m apart, under
+   the 3.3 m least gap, so the guess must skip a height too close to the
+   one below rather than make a level that fails the check. New card BP-17.

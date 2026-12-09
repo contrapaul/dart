@@ -100,6 +100,38 @@ pushed, waiting on review; the suite there is 1344 tests, 2 skipped.
 
 ## Log
 
+### 2026-12-09: Paul's Blueprints answers, and walkable stairs (Claude Opus 5.5)
+
+Asked: Paul answered the seven Blueprints questions, and said stairs could
+not be walked up without jumping.
+
+Built:
+- Stairs. The player's step-up works; the steps were too tall. The sample
+  levels had 0.38 to 0.42 m steps and the Map Builder's new stairs 0.5 m
+  (4 steps over 2 m). Measured with the real controller and colliders:
+  0.25 m steps climb from any angle, 0.3 m fail at 45 degrees, 0.36 m fail
+  head on. New `stairsMaxRise: 0.25` in `data/player.json`; the checker
+  warns about a stairs prim with taller steps and says how many steps it
+  needs; new stairs get 8 steps; Ring, Yard and Tiers stairs have 10, 16
+  and 12. `tests/player/stairs.test.ts` walks up every stairs prim in the
+  three levels and fails on the old ones.
+- Floors are 4 m apart by default and at least 3.3 m (`floors.gap`,
+  `floors.minGap`), walls 3.7 m, default floors at 0, 4 and 8 m.
+- Paul's answers and what they change are at the end of section 7 of
+  `docs/plan/PLAN-BLUEPRINTS.md`. Two new cards: BP-16 (doors that slide
+  open, game work, since a door now just vanishes) and BP-17 (guess an old
+  level's floors). PLAN.md section 14 has both decisions.
+
+Decided: the player's step-up height (0.4 m) was not raised. Taller
+autostep would let the player walk up waist-high ledges, and the stairs
+were the fault.
+
+Not verified: walking up the stairs in the game by hand. The browser pane
+refuses mouse capture, so the check is the headless walk with the game's
+own colliders. Paul's own saved levels may still have tall-step stairs;
+the Problems list now warns about them. Tiers' terraces are 3 m apart,
+under the 3.3 m least gap; BP-17 must allow for that.
+
 ### 2026-12-09: BP-10 and BP-11, the plan renderer and floor copies (Claude Opus 5.5 lead; Qwen 3.8 Flash Next on the Spark)
 
 Paul: "Yes, carry on" (BP-10 and BP-11).

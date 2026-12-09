@@ -61,10 +61,10 @@ describe("BP-01 floors", () => {
     expect(errs([floor("a", 0, { name: "" })])).toContain("floor a: name is missing");
   });
 
-  it("needs floors sorted by y and at least 1 m apart", () => {
-    expect(errs([floor("a", 3), floor("b", 0)])).toContain("floor b: floors must be sorted by y, low to high");
-    expect(errs([floor("a", 0), floor("b", 0.6)])).toContain("floor b: only 0.6 m above floor a, floors must be at least 1 m apart");
-    expect(errs([floor("a", 0), floor("b", 1)])).toEqual([]);
+  it("needs floors sorted by y and at least 3.3 m apart (Paul, 2026-12-09)", () => {
+    expect(errs([floor("a", 4), floor("b", 0)])).toContain("floor b: floors must be sorted by y, low to high");
+    expect(errs([floor("a", 0), floor("b", 3)])).toContain("floor b: only 3 m above floor a, floors must be at least 3.3 m apart");
+    expect(errs([floor("a", 0), floor("b", 3.3), floor("c", 6.6)])).toEqual([]);
   });
 
   it("keeps the blueprint numbers in data/editor.json", () => {

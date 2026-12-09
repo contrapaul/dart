@@ -15,20 +15,20 @@
     "floors": 32
   },
   "floors": {
-    "_note": "BP-01 (docs/plan/PLAN-BLUEPRINTS.md section 2): a level's floors, editor only. thickness and wallHeight: a new floor's slab thickness and the height of a wall drawn on it, in metres. gap: metres between storeys when a floor is added. minGap: the validator's least gap between two floors, so two slabs do not flicker. tolerance: metres a prim's base or a marker's feet may sit off a floor and still count as on it. overlayBelowMetres and overlayAboveMetres: how far below and above the active floor the plan view draws other floors faded, with overlayBelowAlpha and overlayAboveAlpha. defaults: the floors a new level starts with (names are Paul's to write).",
+    "_note": "BP-01 (docs/plan/PLAN-BLUEPRINTS.md section 2): a level's floors, editor only. thickness and wallHeight: a new floor's slab thickness and the height of a wall drawn on it, in metres. gap: metres between storeys when a floor is added. minGap: the validator's least gap between two floors (Paul, 2026-12-09: 3.3 m at least, 4 m is better). tolerance: metres a prim's base or a marker's feet may sit off a floor and still count as on it. overlayBelowMetres and overlayAboveMetres: how far below and above the active floor the plan view draws other floors faded, with overlayBelowAlpha and overlayAboveAlpha. defaults: the floors a new level starts with (names are Paul's to write).",
     "thickness": 0.3,
-    "wallHeight": 3,
-    "gap": 3.3,
-    "minGap": 1,
+    "wallHeight": 3.7,
+    "gap": 4,
+    "minGap": 3.3,
     "tolerance": 0.25,
     "overlayBelowMetres": 4,
     "overlayAboveMetres": 4,
     "overlayBelowAlpha": 0.25,
     "overlayAboveAlpha": 0.15,
     "defaults": [
-      { "id": "floor-0", "name": "[Paul]", "y": 0, "thickness": 0.3, "wallHeight": 3 },
-      { "id": "floor-1", "name": "[Paul]", "y": 3.3, "thickness": 0.3, "wallHeight": 3 },
-      { "id": "floor-2", "name": "[Paul]", "y": 6.6, "thickness": 0.3, "wallHeight": 3 }
+      { "id": "floor-0", "name": "[Paul]", "y": 0, "thickness": 0.3, "wallHeight": 3.7 },
+      { "id": "floor-1", "name": "[Paul]", "y": 4, "thickness": 0.3, "wallHeight": 3.7 },
+      { "id": "floor-2", "name": "[Paul]", "y": 8, "thickness": 0.3, "wallHeight": 3.7 }
     ]
   },
   "blueprint": {
