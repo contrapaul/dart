@@ -32,7 +32,7 @@
     ]
   },
   "blueprint": {
-    "_note": "BP-01: the plan view's drawing numbers. mitreBelowDeg: a wall corner sharper than this many degrees gets a filler box instead of extended ends. slabRow: metres a polygon room's floor is cut into along z. maxSlabBoxes: the most boxes one polygon floor may take. doorHeight, sillHeight and windowHeight: metres for an opening's lintel, a window's sill and its height above the sill. stepHeight: metres one stair step rises. hitRadiusPx: screen pixels a click may miss a thing by and still pick it.",
+    "_note": "BP-01: the plan view's drawing numbers. mitreBelowDeg: a wall corner sharper than this many degrees gets a filler box instead of extended ends. slabRow: metres a polygon room's floor is cut into along z. maxSlabBoxes: the most boxes one polygon floor may take. doorHeight, sillHeight and windowHeight: metres for an opening's lintel, a window's sill and its height above the sill. stepHeight: metres one stair step rises. hitRadiusPx: screen pixels a click may miss a thing by and still pick it. minPxPerMetre and maxPxPerMetre: the plan view's zoom limits; zoomStep: the zoom one wheel notch makes; fitMarginPx: the border left when the view fits the level.",
     "mitreBelowDeg": 30,
     "slabRow": 0.5,
     "maxSlabBoxes": 200,
@@ -40,7 +40,11 @@
     "sillHeight": 0.9,
     "windowHeight": 1.4,
     "stepHeight": 0.2,
-    "hitRadiusPx": 12
+    "hitRadiusPx": 12,
+    "minPxPerMetre": 2,
+    "maxPxPerMetre": 200,
+    "zoomStep": 1.15,
+    "fitMarginPx": 24
   },
   "lights": {
     "maxShadows": 4,
