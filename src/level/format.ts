@@ -378,6 +378,10 @@ export interface LevelDoor extends Box {
   rotY?: number;
   colour?: string;
   lock: "none" | "trigger" | KeyColour;
+  /** BP-16: how it opens. "vanish" (the default) hides it; "slide" moves it
+   *  its own width along its local +x, into the wall. A sliding door with no
+   *  lock opens for whoever comes near and shuts behind them. */
+  open?: "vanish" | "slide";
 }
 
 /** What starts a trigger. `killed` names placed Foamer ids and spawn

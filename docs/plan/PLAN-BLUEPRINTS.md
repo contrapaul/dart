@@ -499,3 +499,9 @@ BP-15 is `src/editor/blueprint-jump.ts`: back in 3D the section view cuts
 `blueprint.sectionAbove` (2 m) over the plan's floor, turned on above the
 lowest floor; with the section on, the plan opens on the floor it cuts.
 Help has a Blueprint section.
+BP-16 built the same day: `src/level/door-slide.ts` and the door code in
+`src/level/build.ts`. A door with `open: "slide"` moves its width along its
+own +x into the wall over `doors.slideSeconds`, collider and all. With no
+lock it opens for the player or a Foamer within `doors.autoReach` and shuts
+behind them. The door tool places sliding doors, `blueprint.doorThickness`
+thick.

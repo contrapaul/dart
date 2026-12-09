@@ -196,6 +196,12 @@ export function buildDoorFields(host: HTMLElement, d: LevelDoor, ctx: PartContex
     { value: "blue", label: "blue key" },
     { value: "yellow", label: "yellow key" },
   ], d.lock, (v) => ctx.change({ lock: v as LevelDoor["lock"] }, `lock ${v}`))));
+  // BP-16: a sliding door moves its width along its own +x (turn it 180 to
+  // slide the other way); with lock none it opens for whoever is near.
+  host.append(label("opens", selectField([
+    { value: "vanish", label: "vanishes" },
+    { value: "slide", label: "slides" },
+  ], d.open ?? "vanish", (v) => ctx.change({ open: v === "slide" ? "slide" : undefined }, `opens: ${v}`))));
   host.append(label("position", vecField(d.pos, GRID, GRID, (v) => ctx.change({ pos: v }, "move"))));
   host.append(label("size", vecField(d.size, GRID, GRID, (v) => ctx.change({ size: v.map((n) => Math.max(GRID, n)) as Vec3 }, "size"))));
   host.append(label("rotation", numberInput(d.rotY ?? 0, ctx.rotateStep, (n) => ctx.change({ rotY: n }, "turn"))));

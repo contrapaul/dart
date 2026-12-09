@@ -256,9 +256,10 @@ export function cutOpening(
     const door: LevelDoor = {
       id: ctx.nextId("door"),
       pos: [R(wall.pos[0] + cos * mid), R(base + DOOR_HEIGHT / 2), R(wall.pos[2] - sin * mid)],
-      size: [R(width), R(DOOR_HEIGHT), R(thickness)],
+      size: [R(width), R(DOOR_HEIGHT), R(Math.min(thickness, BP.doorThickness))],
       rotY: R(yaw),
       lock: "none",
+      open: "slide",
       group: ctx.group,
     };
     entries.push({ kind: "doors", entry: door });

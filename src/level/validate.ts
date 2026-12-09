@@ -830,6 +830,7 @@ function editorParts(level: Level, errors: string[], warnings: string[], shell: 
     if (!LOCKS.has(d.lock)) errors.push(`${what}: lock must be none, trigger, red, blue or yellow`);
     else if (KEYS.has(d.lock) && !keysPlaced.has(d.lock as "red")) errors.push(`${what}: no ${d.lock} key in the level opens it`);
     if (d.colour !== undefined && !isColour(d.colour)) errors.push(`${what}: colour must be #rrggbb`);
+    if (d.open !== undefined && d.open !== "vanish" && d.open !== "slide") errors.push(`${what}: open must be vanish or slide`);
   }
   const allDoors = new Set([...arenaAndLevelDoors]);
 

@@ -18,6 +18,7 @@ import { isVoxelBreakable } from "./validate";
 import { Breakables } from "./breakables";
 import { buildModels, type BuiltModels } from "./models";
 import { ModelBreakables } from "./model-voxels";
+import { isAutoDoor, slideCentre, slideStep } from "./door-slide";
 import type {
   Anchor, Door, DoorState, Level, LevelDoor, Piece, PieceVolume, Prim, ShellBox, Vec3,
 } from "./format";
@@ -57,8 +58,12 @@ function boxMesh(w: number, h: number, d: number, color: number) {
 
 export interface DoorHandle {
   readonly id: string;
+  /** The door's centre, shut. */
+  readonly pos: Vec3;
   readonly state: DoorState;
   setState(state: DoorState): void;
+  /** BP-16: moves a sliding door toward open or shut; nothing for others. */
+  update(dt: number): void;
 }
 
 /** R4-22: a plain (non-voxel) impact target. */
@@ -504,7 +509,7 @@ export function buildLevel(
 function doorOf(
   id: string, size: [number, number, number], pos: [number, number, number],
   colour: number, rotY: number, state: DoorState,
-  group: THREE.Group, rapier: Rapier, world: RAPIER.World,
+  group: THREE.Group, rapier: Rapier, world: RAPIER.World, slide = false,
 ): DoorHandle {
   const mesh = boxMesh(size[0], size[1], size[2], colour);
   mesh.position.set(pos[0], pos[1], pos[2]);
@@ -518,20 +523,37 @@ function doorOf(
       .setRotation({ x: q.x, y: q.y, z: q.z, w: q.w }),
   );
   let current = state;
+  // BP-16: a sliding door stays drawn and solid; it is moved, not hidden.
+  let offset = slide && state === "open" ? size[0] : 0;
+  const place = () => {
+    const at = slideCentre(pos, rotY, offset);
+    mesh.position.set(at[0], at[1], at[2]);
+    collider.setTranslation({ x: at[0], y: at[1], z: at[2] });
+  };
   const apply = () => {
+    if (slide) return;
     const open = current === "open";
     mesh.visible = !open;
     collider.setEnabled(!open);
   };
   apply();
+  if (slide) place();
   return {
     id,
+    pos,
     get state() {
       return current;
     },
     setState(next: DoorState) {
       current = next;
       apply();
+    },
+    update(dt: number) {
+      if (!slide) return;
+      const next = slideStep(offset, current === "open", size[0], dt);
+      if (next === offset) return;
+      offset = next;
+      place();
     },
   };
 }
@@ -548,6 +570,6 @@ function makeLevelDoor(
   door: LevelDoor, group: THREE.Group, rapier: Rapier, world: RAPIER.World,
 ): DoorHandle {
   const colour = door.colour ? new THREE.Color(door.colour).getHex() : 0xffd23f;
-  const state: DoorState = door.lock === "none" ? "open" : "locked";
-  return doorOf(door.id, door.size, door.pos, colour, door.rotY ?? 0, state, group, rapier, world);
+  const state: DoorState = door.lock === "none" && !isAutoDoor(door) ? "open" : "locked";
+  return doorOf(door.id, door.size, door.pos, colour, door.rotY ?? 0, state, group, rapier, world, door.open === "slide");
 }

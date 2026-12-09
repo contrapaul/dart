@@ -34,6 +34,7 @@ import { TriggerRunner } from "../level/triggers";
 import { Movers, registerMovables, type Movable } from "../level/movers";
 import type { PrimHandle } from "../level/prims";
 import type { Vec3 } from "../level/format";
+import { autoDoorChanges, isAutoDoor } from "../level/door-slide";
 import { KeyPickups } from "../level/key-pickups";
 import type { Foamer } from "../foamers/foamer";
 import { dartDamageOf } from "../level/breakables";
@@ -590,7 +591,8 @@ export function arenaExtras(
   const _stationFwd = new THREE.Vector3();
 
   function doorMeshPos(id: string): THREE.Vector3 {
-    const door = arenas.flatMap((a) => a.doors).find((d) => d.id === id);
+    // The level's own doors (ED-01) are in level.doors as well as the arenas'.
+    const door = level.doors.get(id);
     return new THREE.Vector3(...(door ? door.pos : [0, 0, 0]));
   }
 
@@ -868,7 +870,10 @@ export function arenaExtras(
     return true;
   }
   const levelDoorIds = new Set((LEVEL.doors ?? []).map((d) => d.id));
-  const levelDoorStart = new Map((LEVEL.doors ?? []).map((d) => [d.id, d.lock === "none" ? "open" as const : "locked" as const]));
+  const levelDoorStart = new Map((LEVEL.doors ?? []).map((d) => [d.id, d.lock === "none" && !isAutoDoor(d) ? "open" as const : "locked" as const]));
+  // BP-16: unlocked sliding doors open for the player or a Foamer nearby.
+  const autoDoors = (LEVEL.doors ?? []).filter(isAutoDoor);
+  const near: Vec3[] = [];
   // ED-31: a button mounted on a thing goes with it.
   const onButtons = new Map<string, typeof level.buttons>();
   for (const b of level.buttons) {
@@ -1002,6 +1007,13 @@ export function arenaExtras(
       }
       movers.update(dt);
       triggers.update(dt, arenaCtx.playerPos);
+      if (autoDoors.length) {
+        near.length = 0;
+        near.push([at.x, at.y, at.z]);
+        for (const f of foamers.list) if (f.state !== "down") near.push([f.centre.x, f.centre.y, f.centre.z]);
+        for (const c of autoDoorChanges(autoDoors, near, (id) => level.doors.get(id)?.state)) events.setDoor(c.id, c.state);
+      }
+      for (const door of level.doors.values()) door.update(dt);
       const doorLocked = (id: string) => levelDoorIds.has(id) && level.doors.get(id)?.state !== "open";
       for (const k of keys.update(dt, at, doorLocked, (id) => events.setDoor(id, "open"))) {
         showBanner(k.colour[0]!.toUpperCase() + k.colour.slice(1) + " key", 1.8);

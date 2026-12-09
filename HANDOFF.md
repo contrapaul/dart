@@ -100,6 +100,52 @@ pushed, waiting on review; the suite there is 1344 tests, 2 skipped.
 
 ## Log
 
+### 2026-12-09: BP-16, sliding doors (Claude Opus 5.5)
+
+Asked: Paul chose BP-16 next. His answer 5 asked for doors that slide
+open; until now a door vanished when it opened.
+
+Built:
+- `LevelDoor.open`: "vanish" (the default, so every old level plays as
+  before) or "slide". The checker refuses anything else.
+- `src/level/door-slide.ts` (pure): the slide step, the slid centre, who
+  is near, and which unlocked sliding doors should open or shut.
+- `src/level/build.ts`: a sliding door stays drawn and solid; its mesh and
+  collider move its own width along its local +x (into the wall beside
+  the gap) over `doors.slideSeconds` (0.6 s, `data/editor.json`).
+  `DoorHandle` gained `pos` and `update(dt)`.
+- `src/arena/extras.ts`: every door is updated each step. A sliding door
+  with lock none starts shut and opens while the player or a standing
+  Foamer is within `doors.autoReach` (3 m) and about the door's height,
+  then shuts. Key and trigger locks work as before and slide instead of
+  vanishing. Decided by me, not asked: an unlocked sliding door that
+  simply started open would sit in the wall and do nothing, and letting
+  Foamers open it stops them being shut out behind the player.
+- Fixed in passing: the door sound for a level's own doors (not an
+  arena's) played at the world origin; it now plays at the door.
+- Editor: the inspector has "opens: vanishes / slides". The blueprint
+  door tool (D) places a sliding door, 0.1 m thick
+  (`blueprint.doorThickness`) so it slides inside the wall without its
+  faces flickering against the wall's.
+
+Tests: `tests/level/door-slide.test.ts` (slide timing, direction with
+rotY, reach, the open and shut decision, a real Rapier world where the
+collider leaves the gap and comes back, start states, the checker);
+`blueprint-tools.test.ts` now expects the thin sliding door. Preflight:
+2113 passed, 2 skipped, no em dashes.
+
+Checked in the browser: a door drawn with D in the blueprint shows
+"opens: slides", lock none, size 1 x 2.1 x 0.1; Play loads the level with
+no console errors.
+
+Not verified: walking through the door in Play (the pane will not lock
+the pointer); the open and shut decision and the moving collider are
+covered by the tests instead. A door near the end of a wall slides out
+past the wall's end; turn it 180 degrees to slide the other way. A door
+shutting on someone standing in the gap is not possible for an unlocked
+door (it stays open while anyone is near) but is for a trigger door, as
+it already was with vanishing doors.
+
 ### 2026-12-09: BP-14 and BP-15, markers in the plan and the jump between views (Claude Opus 5.5)
 
 Asked: Paul said BP-14 and BP-15 next. Written by me, not the swarm: both

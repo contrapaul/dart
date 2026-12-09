@@ -149,7 +149,8 @@ describe("BP-13 cutOpening", () => {
     const door = ok(r).entries.find((e) => e.kind === "doors")!.entry as unknown as Record<string, unknown>;
     expect(door.lock).toBe("none");
     expect(door.pos).toEqual([0, 1.05, 0]);
-    expect(door.size).toEqual([1.5, 2.1, 0.3]);
+    expect(door.size).toEqual([1.5, 2.1, 0.1]);
+    expect(door.open).toBe("slide");
     expect(door.rotY).toBe(0);
     expect(String(door.id).startsWith("door-")).toBe(true);
   });
