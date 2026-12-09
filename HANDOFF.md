@@ -100,6 +100,43 @@ pushed, waiting on review; the suite there is 1344 tests, 2 skipped.
 
 ## Log
 
+### 2026-12-09: BP-10 and BP-11, the plan renderer and floor copies (Claude Opus 5.5 lead; Qwen 3.8 Flash Next on the Spark)
+
+Paul: "Yes, carry on" (BP-10 and BP-11).
+
+Built:
+
+- BP-10 `src/editor/blueprint-render.ts` (Qwen, `tasks/BP-10.md`): draws
+  the plan into any canvas 2D context: the grid, floors below filled and
+  faded, the active floor filled and outlined (stair step lines, ramp
+  arrows, cylinders as ellipses, hidden prims dashed), floors above as
+  faded outlines, marker glyphs, the selection, a tool's ghost shapes and
+  the rubber band. Culls off screen prims. Its grid, label and selection
+  numbers are in `data/editor.json` `blueprint`.
+- BP-11 `src/editor/blueprint-project.ts` (lead): copy chosen things to
+  another floor, or project a floor's prims (with or without its slab),
+  as one undo step, fresh ids and groups, triggers never copied.
+
+Decided:
+- BP-11 does not use `doc.duplicate` as the plan said: it snaps a copy to
+  the 0.5 m grid, so a wall centred at 4.8 m landed at 5.0 m. The copies
+  keep the exact gap and go in through `addMixed`.
+- Projection copies the prims standing on the floor (base at its y, or
+  its own slab), not everything that passes through it, so a stair from
+  the floor below is not copied up.
+- Lead fix to BP-06 and BP-09: a door, a zone and the exit store their
+  centre height, so they never matched any floor. Their glyphs now carry
+  the box height and show on every floor the box spans. Test added.
+
+Seen: drew `r5-tiers` with the renderer on three canvases in the dev
+server (no panel yet). The active terrace, its vault room, stair step
+lines, ramp arrows and the faded floor below all show.
+
+Not done: the panel (BP-12) and the tools (BP-13) need Paul's answers
+to the plan's section 7 questions.
+
+Checks: preflight green, 261 files, 2044 tests, 2 skipped, no em dashes.
+
 ### 2026-12-09: BP-02 to BP-09, the Blueprints tool's pure modules (Claude Opus 5.5 lead; Qwen 3.8 Flash Next on the Spark, Inkling-2-Mini on V100 GPU1)
 
 Paul: "Yes, carry on" (BP-02 to BP-09 after BP-01).

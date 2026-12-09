@@ -20,6 +20,9 @@ export interface Glyph {
   radius: number;
   /** Metres in x and z, for a rect (zones, doors, the exit). */
   size?: [number, number];
+  /** Metres tall, for a rect: its pos is the box's centre, so the floors
+   *  model places it on every floor its box spans. */
+  height?: number;
   /** Degrees about Y of a rect (a door's rotY). */
   rotY?: number;
   /** A unit vector in (x, z) the glyph points along: the start's and a
@@ -45,14 +48,14 @@ export function markerGlyphs(level: Level): Glyph[] {
   const out: Glyph[] = [];
   for (const z of level.zones ?? []) {
     out.push({ id: z.id, kind: "zones", shape: "rect", pos: z.pos, colour: MARKERS.zoneColour,
-      radius: 0, size: [z.size[0], z.size[2]], ghost: true, label: z.id });
+      radius: 0, size: [z.size[0], z.size[2]], height: z.size[1], ghost: true, label: z.id });
   }
   for (const d of level.doors ?? []) {
     out.push({ id: d.id, kind: "doors", shape: "rect", pos: d.pos, colour: doorColour(d),
-      radius: 0, size: [d.size[0], d.size[2]], rotY: d.rotY ?? 0, ghost: false, label: d.id });
+      radius: 0, size: [d.size[0], d.size[2]], height: d.size[1], rotY: d.rotY ?? 0, ghost: false, label: d.id });
   }
   out.push({ id: "@exit", kind: "exit", shape: "rect", pos: level.exit.pos, colour: MARKERS.exitColour,
-    radius: 0, size: [level.exit.size[0], level.exit.size[2]], ghost: true, label: "Exit" });
+    radius: 0, size: [level.exit.size[0], level.exit.size[2]], height: level.exit.size[1], ghost: true, label: "Exit" });
   for (const s of level.spawnPoints ?? []) {
     const flat = Math.hypot(s.facing[0], s.facing[2]);
     out.push({ id: s.id, kind: "spawnPoints", shape: "ring", pos: s.pos, colour: MARKERS.spawnColour,

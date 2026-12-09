@@ -154,3 +154,33 @@ describe("BP-10 selection, hidden, grid, labels", () => {
     expect(big.events.some((e) => e.name === "fillText")).toBe(true);
   });
 });
+
+// Lead review: a door, a zone and the exit store their centre height, so a
+// door 3 m tall at y 1.5 must still draw on the ground floor.
+describe("BP-10 boxes on a floor", () => {
+  it("draws a door, a zone and the exit on the floor they stand on", async () => {
+    const { drawPlan } = await import("../../src/editor/blueprint-render");
+    const { newLevel } = await import("../../src/editor/doc");
+    const level = newLevel();
+    level.prims = [];
+    level.exit = { pos: [0, 0.5, -4], size: [2, 1, 2] };
+    level.doors = [{ id: "door-1", pos: [0, 1.5, 0], size: [3, 3, 0.3], lock: "none" }];
+    level.zones = [{ id: "zone-1", pos: [3, 1, 0], size: [2, 2, 2] }];
+    level.playerStart = { pos: [0, 3.3, 4], yaw: 0 }; // on the floor above
+    const floors = [
+      { id: "g", name: "[Paul]", y: 0, thickness: 0.3, wallHeight: 3 },
+      { id: "one", name: "[Paul]", y: 3.3, thickness: 0.3, wallHeight: 3 },
+    ];
+    const noop = () => {};
+    const ctx = new Proxy({ globalAlpha: 1 } as Record<string, unknown>, {
+      get: (t, k) => (k in t ? t[k as string] : noop),
+      set: (t, k, v) => { t[k as string] = v; return true; },
+    });
+    const cam = { cx: 0, cz: 0, scale: 20, w: 400, h: 400 };
+    const theme = { background: "#000", grid: "#111", gridMajor: "#222", outline: "#fff", selection: "#ff0", ghost: "#0ff", band: "#f0f", text: "#fff" };
+    const ground = drawPlan(ctx as never, { level, floors, activeId: "g", cam, selected: new Set() }, theme);
+    expect(ground.markers).toBe(3);
+    const up = drawPlan(ctx as never, { level, floors, activeId: "one", cam, selected: new Set() }, theme);
+    expect(up.markers).toBe(1);
+  });
+});

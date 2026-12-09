@@ -43,9 +43,13 @@ export function primsFor(prims: readonly Prim[], floor: Floor, tol = FLOORS.tole
   return prims.filter((p) => primSpansFloor(p, floor, tol));
 }
 
-/** The markers (feet positions) on this floor. */
-export function markersFor<T extends { pos: Vec3 }>(items: readonly T[], floor: Floor, tol = FLOORS.tolerance): T[] {
-  return items.filter((m) => Math.abs(m.pos[1] - floor.y) <= tol);
+/** The markers on this floor: a point marker by its feet (pos[1]), a box
+ *  marker with a height (a door, a zone, the exit: pos is its centre) on
+ *  every floor its box spans, as for prims. */
+export function markersFor<T extends { pos: Vec3; height?: number }>(items: readonly T[], floor: Floor, tol = FLOORS.tolerance): T[] {
+  return items.filter((m) => m.height === undefined
+    ? Math.abs(m.pos[1] - floor.y) <= tol
+    : m.pos[1] - m.height / 2 <= floor.y + tol && m.pos[1] + m.height / 2 >= floor.y - tol);
 }
 
 /** The floor a height belongs to (within tolerance), or null. */
