@@ -4,7 +4,7 @@ import foamerData from "../../data/foamers.json";
 import dartsData from "../../data/darts.json";
 import blastersData from "../../data/blasters.json";
 import meleeData from "../../data/melee.json";
-import type { Arena, Level, Piece, PieceVolume, Prim, ShellBox, Terrain, TriggerDo } from "./format";
+import type { Arena, Floor, Level, Piece, PieceVolume, Prim, ShellBox, Terrain, TriggerDo } from "./format";
 import buttonData from "../../data/buttons.json";
 import surfaceData from "../../data/surfaces.json";
 import pressTuning from "../../data/press.json";
@@ -502,6 +502,33 @@ const LIMITS = editorData.limits;
 const MAX_GLOW = (renderData as { glow?: { maxEmissive?: number } }).glow?.maxEmissive ?? 2;
 const isColour = (c: unknown) => typeof c === "string" && /^#[0-9a-fA-F]{6}$/.test(c);
 
+/** BP-01: 1 to limits.floors floors, unique ids, sane sizes, sorted by y
+ *  and at least floors.minGap apart. */
+function checkFloors(floors: Floor[], errors: string[]) {
+  if (!Array.isArray(floors) || floors.length < 1 || floors.length > LIMITS.floors) {
+    errors.push(`floors: a level needs 1 to ${LIMITS.floors} floors`);
+    return;
+  }
+  const half = LIMITS.levelSize / 2;
+  const { minGap } = editorData.floors;
+  const ids = new Set<string>();
+  floors.forEach((f, i) => {
+    const what = `floor ${f.id}`;
+    if (typeof f.id !== "string" || f.id === "") errors.push(`floor ${i}: id is missing`);
+    else if (ids.has(f.id)) errors.push(`${what}: id ${f.id} is used twice`);
+    else ids.add(f.id);
+    if (typeof f.name !== "string" || f.name === "") errors.push(`${what}: name is missing`);
+    if (!(Number.isFinite(f.y) && Math.abs(f.y) <= half)) errors.push(`${what}: y must be within ${half} m of 0`);
+    if (!(f.thickness >= 0.05 && f.thickness <= 2)) errors.push(`${what}: thickness must be 0.05 to 2 m`);
+    if (!(f.wallHeight >= 1 && f.wallHeight <= 20)) errors.push(`${what}: wallHeight must be 1 to 20 m`);
+    const below = floors[i - 1];
+    if (!below || !Number.isFinite(f.y) || !Number.isFinite(below.y)) return;
+    const gap = f.y - below.y;
+    if (gap < 0) errors.push(`${what}: floors must be sorted by y, low to high`);
+    else if (gap < minGap) errors.push(`${what}: only ${+gap.toFixed(2)} m above floor ${below.id}, floors must be at least ${minGap} m apart`);
+  });
+}
+
 /** ED-00: a breakable box that turns only in 90 degree steps is voxel foam;
  *  every other breakable prim breaks by hit points. */
 export function isVoxelBreakable(p: Prim): boolean {
@@ -569,6 +596,10 @@ function editorParts(level: Level, errors: string[], warnings: string[], shell: 
     else if (seen.has(id)) errors.push(`${what}: id ${id} is used twice`);
     else seen.add(id);
   };
+
+  // BP-01: floors are editor only, so they have their own ids and never
+  // meet a trigger.
+  if (level.floors !== undefined) checkFloors(level.floors, errors);
 
   if (prims.length > LIMITS.prims) errors.push(`${prims.length} prims, over the limit of ${LIMITS.prims}`);
   if (foamers.length > LIMITS.foamers) errors.push(`${foamers.length} placed Foamers, over the limit of ${LIMITS.foamers}`);

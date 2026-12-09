@@ -100,6 +100,40 @@ pushed, waiting on review; the suite there is 1344 tests, 2 skipped.
 
 ## Log
 
+### 2026-12-09: BP-01, floors in the level file (Claude Opus 5.5)
+
+Paul: "start building the Blueprints tool from BP-01".
+
+Built (docs/plan/PLAN-BLUEPRINTS.md section 2, card BP-01):
+
+- `Floor` in `src/level/format.ts` (`id`, `name`, `y`, `thickness`,
+  `wallHeight`) and an optional `Level.floors`, so every existing level
+  still loads. Editor only: nothing in the game reads it.
+- `checkFloors` in `src/level/validate.ts`: 1 to `limits.floors` (32)
+  floors, unique ids (their own id space, triggers never name a floor),
+  a name, `y` within half of `limits.levelSize` of 0, thickness 0.05 to
+  2 m, wall height 1 to 20 m, sorted by `y` and at least `floors.minGap`
+  (1 m) apart.
+- `data/editor.json`: `limits.floors`, a `floors` block (thickness,
+  wall height, the 3.3 m storey gap, tolerance, overlay distances and
+  alphas, three default floors at 0, 3.3 and 6.6 m named `[Paul]`) and a
+  `blueprint` block (corner filler angle, slab row, slab box cap, door,
+  sill and window heights, step height, click radius).
+- `tests/level/floors.test.ts`, 8 tests.
+
+Decided: "inside the level bounds" is read as within half of
+`limits.levelSize` of 0, since a level's real bounds depend on its
+geometry and a floor may be drawn before any geometry is.
+
+Not done: a new level does not get the default floors yet. `newLevel`
+is in `src/editor/doc.ts`, which this card does not own; the panel card
+(BP-12) picks the defaults up. Paul's seven questions in the plan's
+section 7 are still open; the floor names and the 3.3 m gap are
+placeholders until he answers question 1.
+
+Checks: preflight green, 250 files, 1958 tests, 2 skipped, no em dashes.
+Nothing to see in the browser yet; BP-01 has no UI.
+
 ### 2026-12-08: round 5, Paul's six items (Claude Opus 5.5 lead; Qwen 3.8 Flash Next on the Spark, Inkling-2-Mini on both V100s)
 
 Asked (Paul): remove the bench folders; three fast sample levels with

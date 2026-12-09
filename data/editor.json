@@ -1,5 +1,5 @@
 {
-  "_note": "ED-00, ED-02, ED-05, ED-07a, ED-07b. The level editor's own tuning numbers. limits: caps the validator enforces on a level file (prims, placed Foamers, triggers, props, level size in metres, sky image width and height in pixels, a stairs box's most steps), so a level over one does not load. grid: metres a position or a size snaps to. rotateStep: degrees a rotation snaps to. palette: the nine colours the inspector offers. sky: a new level's sky. triggerDefaults: the play-time defaults the level file may omit. keys: key pickups and key doors in play (collectRadius: metres from the feet a key is taken; doorReach: metres from a key door's centre at which the held key opens it; size: the key's length; colours: the key and its door, used by the editor's markers too). markers: how each kind of placed thing is drawn in the editor and the colour a pickup takes when the level file says nothing. arena: the Arena button's numbers (holdSeconds: seconds between the Foamers of one wave arriving at their spawn points in turn; defaultCount: the count a new wave starts with). start: the loadout a new level starts with, in data/blasters.json and data/melee.json ids. camera: the editor camera (flySpeed and fastSpeed: metres a second with WASD while right mouse is held, fastSpeed with Shift; lookSpeed and orbitSpeed: radians a pixel of mouse; zoomStep: share of the distance to the point under the cursor one wheel notch covers; minDistance: metres the wheel stops short of that point; fallbackDistance: metres ahead used when the cursor is over empty sky; handleSize: the move, rotate and scale handles' size, 1 is three.js's own; openBack and openUp: metres behind and above the player start the camera sits when a level opens; faceHandleSize: the size of a resize handle on a face, as a share of its distance from the camera, so it looks the same size near and far). assets: ED-23's saved assets (max: how many this browser keeps; maxThings: how many things one asset may hold; pictureSize: the side of an asset's picture in pixels). arenaFormulas: the most saved arena formulas this browser keeps.",
+  "_note": "ED-00, ED-02, ED-05, ED-07a, ED-07b. The level editor's own tuning numbers. limits: caps the validator enforces on a level file (prims, placed Foamers, triggers, props, level size in metres, sky image width and height in pixels, a stairs box's most steps, a level's most floors), so a level over one does not load. grid: metres a position or a size snaps to. rotateStep: degrees a rotation snaps to. palette: the nine colours the inspector offers. sky: a new level's sky. triggerDefaults: the play-time defaults the level file may omit. keys: key pickups and key doors in play (collectRadius: metres from the feet a key is taken; doorReach: metres from a key door's centre at which the held key opens it; size: the key's length; colours: the key and its door, used by the editor's markers too). markers: how each kind of placed thing is drawn in the editor and the colour a pickup takes when the level file says nothing. arena: the Arena button's numbers (holdSeconds: seconds between the Foamers of one wave arriving at their spawn points in turn; defaultCount: the count a new wave starts with). start: the loadout a new level starts with, in data/blasters.json and data/melee.json ids. camera: the editor camera (flySpeed and fastSpeed: metres a second with WASD while right mouse is held, fastSpeed with Shift; lookSpeed and orbitSpeed: radians a pixel of mouse; zoomStep: share of the distance to the point under the cursor one wheel notch covers; minDistance: metres the wheel stops short of that point; fallbackDistance: metres ahead used when the cursor is over empty sky; handleSize: the move, rotate and scale handles' size, 1 is three.js's own; openBack and openUp: metres behind and above the player start the camera sits when a level opens; faceHandleSize: the size of a resize handle on a face, as a share of its distance from the camera, so it looks the same size near and far). assets: ED-23's saved assets (max: how many this browser keeps; maxThings: how many things one asset may hold; pictureSize: the side of an asset's picture in pixels). arenaFormulas: the most saved arena formulas this browser keeps.",
   "limits": {
     "prims": 2000,
     "foamers": 150,
@@ -11,7 +11,36 @@
     "levelSize": 512,
     "skyImageWidth": 2048,
     "skyImageHeight": 1024,
-    "stairsMaxSteps": 64
+    "stairsMaxSteps": 64,
+    "floors": 32
+  },
+  "floors": {
+    "_note": "BP-01 (docs/plan/PLAN-BLUEPRINTS.md section 2): a level's floors, editor only. thickness and wallHeight: a new floor's slab thickness and the height of a wall drawn on it, in metres. gap: metres between storeys when a floor is added. minGap: the validator's least gap between two floors, so two slabs do not flicker. tolerance: metres a prim's base or a marker's feet may sit off a floor and still count as on it. overlayBelowMetres and overlayAboveMetres: how far below and above the active floor the plan view draws other floors faded, with overlayBelowAlpha and overlayAboveAlpha. defaults: the floors a new level starts with (names are Paul's to write).",
+    "thickness": 0.3,
+    "wallHeight": 3,
+    "gap": 3.3,
+    "minGap": 1,
+    "tolerance": 0.25,
+    "overlayBelowMetres": 4,
+    "overlayAboveMetres": 4,
+    "overlayBelowAlpha": 0.25,
+    "overlayAboveAlpha": 0.15,
+    "defaults": [
+      { "id": "floor-0", "name": "[Paul]", "y": 0, "thickness": 0.3, "wallHeight": 3 },
+      { "id": "floor-1", "name": "[Paul]", "y": 3.3, "thickness": 0.3, "wallHeight": 3 },
+      { "id": "floor-2", "name": "[Paul]", "y": 6.6, "thickness": 0.3, "wallHeight": 3 }
+    ]
+  },
+  "blueprint": {
+    "_note": "BP-01: the plan view's drawing numbers. mitreBelowDeg: a wall corner sharper than this many degrees gets a filler box instead of extended ends. slabRow: metres a polygon room's floor is cut into along z. maxSlabBoxes: the most boxes one polygon floor may take. doorHeight, sillHeight and windowHeight: metres for an opening's lintel, a window's sill and its height above the sill. stepHeight: metres one stair step rises. hitRadiusPx: screen pixels a click may miss a thing by and still pick it.",
+    "mitreBelowDeg": 30,
+    "slabRow": 0.5,
+    "maxSlabBoxes": 200,
+    "doorHeight": 2.1,
+    "sillHeight": 0.9,
+    "windowHeight": 1.4,
+    "stepHeight": 0.2,
+    "hitRadiusPx": 12
   },
   "lights": {
     "maxShadows": 4,

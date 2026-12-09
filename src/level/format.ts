@@ -574,6 +574,20 @@ export interface StartLoadout {
   health?: number;
 }
 
+/** BP-01: a named height the blueprint view draws on. Editor only, like
+ *  `locked` and `group`: the game ignores it (docs/plan/PLAN-BLUEPRINTS.md). */
+export interface Floor {
+  id: string;
+  /** "[Paul]" on a new level. */
+  name: string;
+  /** Metres, the walkable top of this floor. */
+  y: number;
+  /** Metres the slab is thick, down from y. */
+  thickness: number;
+  /** Metres a wall drawn on this floor rises. */
+  wallHeight: number;
+}
+
 export interface Level {
   meta: LevelMeta;
   shell: ShellBox[];
@@ -617,4 +631,6 @@ export interface Level {
   textures?: TextureAsset[];
   /** ED-34. */
   terrain?: Terrain;
+  /** BP-01: the blueprint view's floors, sorted by y. */
+  floors?: Floor[];
 }
