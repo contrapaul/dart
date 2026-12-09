@@ -102,6 +102,10 @@ pushed, waiting on review; the suite there is 1344 tests, 2 skipped.
 
 ### 2026-12-09: BP-17, guessing floors for older levels (Claude Opus 5.5)
 
+Pushed 2026-12-09 at Paul's word: main e73f685 (35 commits, BP-01 to
+BP-18 and the walkable stairs fix). CI run 48329557876 passed and the live
+editor at dart.contrapaul.com/editor has the Blueprint button.
+
 Asked: Paul chose BP-17 next. His answer 7: work out the floors of old
 levels, though only a few need it.
 
