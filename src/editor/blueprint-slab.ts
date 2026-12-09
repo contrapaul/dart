@@ -87,19 +87,18 @@ function spansAt(points: P2[], z: number): Run[] {
  *  linear in z, so its extremes are at those heights). Spans that touch are
  *  merged, so a notch never leaves a hole; a small overhang is allowed. */
 function bandRuns(points: P2[], z0: number, z1: number): Run[] {
-  const heights = [z0, (z0 + z1) / 2, z1];
+  // The top is sampled just inside the band: at z1 itself the half-open
+  // crossings already belong to the band above (lead review, a U-shaped
+  // room's gap was filled).
+  const heights = [z0, (z0 + z1) / 2, z1 - EPS];
   for (const p of points) if (p[1] > z0 && p[1] < z1) heights.push(p[1]);
+  // Merge in x order, so a span is only joined to one it overlaps.
+  const spans = heights.flatMap((z) => spansAt(points, z)).sort((a, b) => a.x0 - b.x0);
   const union: Run[] = [];
-  for (const z of heights) {
-    for (const s of spansAt(points, z)) {
-      const last = union[union.length - 1];
-      if (last && s.x0 <= last.x1 + EPS) {
-        last.x0 = Math.min(last.x0, s.x0);
-        last.x1 = Math.max(last.x1, s.x1);
-      } else {
-        union.push({ x0: s.x0, x1: s.x1, z0, z1 });
-      }
-    }
+  for (const s of spans) {
+    const last = union[union.length - 1];
+    if (last && s.x0 <= last.x1 + EPS) last.x1 = Math.max(last.x1, s.x1);
+    else union.push({ x0: s.x0, x1: s.x1, z0, z1 });
   }
   return union;
 }
