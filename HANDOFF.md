@@ -100,6 +100,51 @@ pushed, waiting on review; the suite there is 1344 tests, 2 skipped.
 
 ## Log
 
+### 2026-12-09: BP-02 to BP-09, the Blueprints tool's pure modules (Claude Opus 5.5 lead; Qwen 3.8 Flash Next on the Spark, Inkling-2-Mini on V100 GPU1)
+
+Paul: "Yes, carry on" (BP-02 to BP-09 after BP-01).
+
+Built, each a pure module in `src/editor/` with a test in `tests/editor/`
+(docs/plan/PLAN-BLUEPRINTS.md sections 2 to 5; the cards are
+`tasks/BP-02.md` to `BP-08.md` and `tasks/BP-COMMON.md`, which pins the
+shared yaw and position rules):
+
+- BP-02 `blueprint-geometry.ts` (Qwen): a wall polyline to one box per
+  segment, corners extended by half the thickness, a square filler box
+  at a corner sharper than `blueprint.mitreBelowDeg`.
+- BP-03 `blueprint-slab.ts` (Qwen): rectangle slabs and scanline polygon
+  slabs, capped at `blueprint.maxSlabBoxes`. Lead fix: a U-shaped room's
+  gap between its arms was filled (spans merged out of x order, and each
+  band's top sampled on the next band's edge). Test added.
+- BP-04 `blueprint-openings.ts` (lead): doors and windows cut into a
+  wall run: side pieces, a lintel over a door, a sill and a head around a
+  window, and the door's box for a LevelDoor.
+- BP-05 `blueprint-stairs.ts` (Qwen): a stair or ramp between two floors,
+  steps from `blueprint.stepHeight`, refused over `stairsMaxSteps`. Its
+  shortest run is now `blueprint.minFlightRun` in data (Qwen's request).
+- BP-06 `blueprint-floors.ts` (lead): which prims and markers are on a
+  floor, the faded floors below and above, PageUp and PageDown.
+- BP-07 `blueprint-camera.ts` (Inkling): the plan camera, zoom about the
+  cursor, pan, fit. Lead fix: its limits come from data.
+- BP-08 `blueprint-pick.ts` (Inkling): picking in a rotated footprint,
+  smallest wins, rubber band select, nearest point and segment.
+- BP-09 `blueprint-markers.ts` (lead): the start, exit, spawn points,
+  Foamers, pickups, zones and doors as plan glyphs from `MARKERS`.
+
+Decided:
+- A door opening's door box is the door's height, not the wall's (the
+  plan said wall height, which would overlap the lintel over it).
+- An opening must sit inside one straight piece of wall; one across a
+  corner is refused with a message.
+- The ends of an open wall run are not extended, only its corners.
+
+Not done: nothing draws these yet. The renderer (BP-10), project and copy
+(BP-11) and the panel (BP-12) are next; Paul's seven questions in the
+plan's section 7 come before BP-12 and BP-13.
+
+Checks: preflight green, 259 files, 2025 tests, 2 skipped, no em dashes.
+No browser check: none of this has a UI yet.
+
 ### 2026-12-09: BP-01, floors in the level file (Claude Opus 5.5)
 
 Paul: "start building the Blueprints tool from BP-01".

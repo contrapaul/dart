@@ -31,9 +31,7 @@ export type Flight =
 
 const STEP_HEIGHT = editorData.blueprint.stepHeight;
 const MAX_STEPS = editorData.limits.stairsMaxSteps;
-// The shortest drawable flight. There is no data key for this yet; see
-// docs/requests/bp-qwen.md.
-const MIN_RUN = 0.5;
+const MIN_RUN = editorData.blueprint.minFlightRun;
 const R = (n: number): number => Math.round(n * 1e6) / 1e6 + 0;
 const DEG = 180 / Math.PI;
 
