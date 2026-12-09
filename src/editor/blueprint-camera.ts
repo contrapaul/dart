@@ -1,4 +1,5 @@
 // Plan camera for the 2D blueprint view. No DOM, pure math.
+import editorData from "../../data/editor.json";
 
 export type P2 = [number, number];
 
@@ -8,9 +9,9 @@ export interface PlanCam {
   w: number; h: number;
 }
 
-const DEFAULT_MIN = 2;
-const DEFAULT_MAX = 200;
-const DEFAULT_MARGIN = 24;
+const DEFAULT_MIN = editorData.blueprint.minPxPerMetre;
+const DEFAULT_MAX = editorData.blueprint.maxPxPerMetre;
+const DEFAULT_MARGIN = editorData.blueprint.fitMarginPx;
 
 function r(n: number): number { return Math.round(n * 1e6) / 1e6; }
 
