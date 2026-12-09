@@ -134,11 +134,14 @@ describe("BP-10 selection, hidden, grid, labels", () => {
     expect(events.some((e) => e.name === "fill" && e.fill === "#666666")).toBe(false);
     expect(events.some((e) => e.name === "stroke" && e.dash.length > 0)).toBe(true);
   });
-  it("the grid draws no lines when zoomed far out", () => {
-    const out: PlanCam = { cx: 0, cz: 0, scale: 5, w: 400, h: 400 }; // 5*0.5 < gridMinPx
+  it("zoomed out, the grid steps up to coarser lines rather than none (lead, BP-12)", () => {
+    const out: PlanCam = { cx: 0, cz: 0, scale: 5, w: 400, h: 400 }; // 5*0.5 < gridMinPx, 5*2 is not
     const { ctx, events } = makeCtx();
     drawPlan(ctx, scene({ cam: out }), theme);
-    expect(events.filter((e) => e.name === "stroke" && (e.stroke === theme.grid || e.stroke === theme.gridMajor)).length).toBe(0);
+    const lines = events.filter((e) => e.name === "stroke" && (e.stroke === theme.grid || e.stroke === theme.gridMajor)).length;
+    // 80 m across at 2 m lines: about 40 each way, not 160.
+    expect(lines).toBeGreaterThan(60);
+    expect(lines).toBeLessThan(100);
   });
   it("the grid draws lines when zoomed in enough", () => {
     const { ctx, events } = makeCtx();

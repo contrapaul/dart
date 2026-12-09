@@ -58,6 +58,7 @@ import { TerrainTool, TERRAIN_ID, buildTerrainInspector, layoutRing } from "./te
 import { isNudgeKey, nudgeOffset } from "./nudge";
 import { layerForPaint } from "../level/terrain";
 import { connectedSameLook, fillTerrain, heaviestLayerAt, lookOf, type Look } from "./bucket";
+import { BlueprintTab } from "./blueprint-tab";
 
 // ED-02 stage 2: the editor page, the panels around the view. The document
 // (src/editor/doc.ts) holds the level and the undo list; the view
@@ -185,6 +186,20 @@ function typing(target: EventTarget | null): boolean {
   if (!el) return false;
   return el.tagName === "INPUT" || el.tagName === "SELECT" || el.tagName === "TEXTAREA" || el.isContentEditable;
 }
+
+// BP-12: the blueprint tab, the level from above (B). It shares the
+// document, the selection and the inspector with the 3D view.
+const blueprint = new BlueprintTab($("blueprint"), {
+  doc, selected, pick: pickGroup, selectMany: (ids, add) => selectMany(ids, add),
+  colour: () => placeColour, angleStep: () => rotateSnap, snapOn: () => snapOn,
+  say: (text) => { status.textContent = text; }, roomFor,
+});
+function toggleBlueprint() {
+  blueprint.setOpen(!blueprint.isOpen);
+  $("blueprintBtn").setAttribute("aria-pressed", String(blueprint.isOpen));
+}
+$("blueprintBtn").addEventListener("click", toggleBlueprint);
+window.addEventListener("keyup", (e) => blueprint.keyUp(e));
 
 // The panels that read the document.
 function redraw() {
@@ -1101,7 +1116,7 @@ function selectInView() {
   // A trigger gets no box and no handles (there is nothing to drag), so the
   // handles only follow what is really selected.
   view.select(picked, view.mode);
-  view.showLinked(named);
+  view.showLinked(named);  blueprint.redraw();
 }
 
 /** The name the inspector's heading uses for one selected id. */
@@ -2065,6 +2080,13 @@ window.addEventListener("keydown", (e) => {
     return;
   }
   if (meta) return;
+  if (e.code === "KeyB") {
+    toggleBlueprint();
+    return;
+  }
+  // BP-12: the blueprint tab has its own keys; Delete and Tab (play) work
+  // in both views.
+  if (blueprint.isOpen && (blueprint.keyDown(e) || !["Delete", "Backspace", "Tab"].includes(e.code))) return;
   const codes = ["KeyW", "KeyA", "KeyS", "KeyD", "KeyQ", "KeyE", "ShiftLeft", "ShiftRight"];
   if (codes.includes(e.code)) view.nav.keyDown(e.code);
   if (e.code === "KeyF") view.frame([...selected]);

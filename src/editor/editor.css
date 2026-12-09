@@ -1225,3 +1225,131 @@ button.on {
   border-radius: 4px;
   color: #fff;
 }
+
+/* BP-12: the blueprint tab. It covers the 3D view between the top bar and
+   the inspector, which stays so the selection can be edited from here. */
+#blueprint {
+  --bp-background: var(--ink);
+  --bp-grid: rgb(255 246 232 / 7%);
+  --bp-grid-major: rgb(255 246 232 / 16%);
+  --bp-outline: var(--cream);
+  --bp-selection: var(--yellow);
+  --bp-ghost: var(--blue);
+  --bp-band: var(--blue);
+  --bp-text: var(--cream);
+  position: absolute;
+  left: 0;
+  top: 2.4rem;
+  right: 17rem;
+  bottom: 0;
+  display: flex;
+  background: var(--ink);
+  font-size: 13px;
+}
+
+#blueprint[hidden] {
+  display: none;
+}
+
+body.blueprint-open #outliner,
+body.blueprint-open #palette,
+body.blueprint-open #handleBar,
+body.blueprint-open #toolHint,
+body.blueprint-open #resetCameraBtn,
+body.blueprint-open #sectionControl {
+  display: none;
+}
+
+#topbar #blueprintBtn[aria-pressed="true"] {
+  border-color: var(--yellow);
+  background: rgb(255 210 63 / 28%);
+}
+
+#blueprint .bp-bar {
+  width: 11rem;
+  flex: none;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  padding: 0.5rem;
+  overflow-y: auto;
+  background: rgb(20 12 40 / 94%);
+  border-right: 1px solid rgb(255 210 63 / 35%);
+}
+
+#blueprint .bp-heading {
+  margin-top: 0.4rem;
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  opacity: 0.6;
+}
+
+#blueprint .bp-tools {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+#blueprint .bp-bar button {
+  text-align: left;
+  min-height: 2rem;
+}
+
+#blueprint .bp-bar button.on {
+  border-color: var(--yellow);
+  background: rgb(255 210 63 / 28%);
+}
+
+#blueprint .bp-row {
+  display: flex;
+  gap: 0.2rem;
+}
+
+#blueprint .bp-row button {
+  flex: 1;
+  text-align: center;
+}
+
+#blueprint .bp-options:empty {
+  display: none;
+}
+
+#blueprint .bp-options {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 0.3rem;
+  border: 1px solid rgb(255 210 63 / 25%);
+}
+
+#blueprint .bp-tick {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+#blueprint .bp-stage {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+}
+
+#blueprint canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+}
+
+#blueprint .bp-status {
+  position: absolute;
+  left: 0.5rem;
+  bottom: 0.4rem;
+  right: 0.5rem;
+  padding: 0.2rem 0.4rem;
+  background: rgb(20 12 40 / 80%);
+  pointer-events: none;
+}

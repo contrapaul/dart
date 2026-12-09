@@ -38,6 +38,7 @@
           <option value="45">45 deg</option>
           <option value="90">90 deg</option>
         </select>
+        <button id="blueprintBtn" type="button" aria-pressed="false" title="Blueprint: draw the level from above, floor by floor (B)">Blueprint</button>
         <span class="spacer"></span>
         <button id="playBtn" type="button" title="Play the level here (Tab). Shift+Tab plays from the camera. Esc comes back."><svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M2 1 L11 6 L2 11 Z" fill="currentColor" /></svg> Play</button>
         <span class="spacer"></span>
@@ -57,6 +58,7 @@
       <div id="toolHint" hidden></div>
       <div id="handleBar" role="toolbar" aria-label="Handles" hidden></div>
       <button id="resetCameraBtn" type="button" title="Reset the camera to where the level opens, behind the player start (Home)">Reset camera</button>
+      <div id="blueprint" hidden></div>
       <div id="sectionControl" title="Section view: hide everything above the height (X)">
         <button id="sectionBtn" type="button" title="Section view: hide everything above the height (X)">Section: off</button>
         <input id="sectionHeight" type="number" step="0.5" value="2" title="Section height in metres" />

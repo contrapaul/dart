@@ -189,6 +189,8 @@ export function newLevel(): Level {
     playerStart: { pos: [0, 0, 8], yaw: 0 },
     exit: { pos: [0, 0, -14], size: [2, 1, 2] },
     sky: { ...editorData.sky } as Sky,
+    // BP-12: a new level starts with the blueprint's default floors.
+    floors: editorData.floors.defaults.map((f) => ({ ...f })),
   };
 }
 

@@ -252,7 +252,9 @@ function drawSelection(ctx: DrawCtx, cam: PlanCam, g: Glyph, theme: PlanTheme): 
 
 function drawGrid(ctx: DrawCtx, cam: PlanCam, vis: { min: P2; max: P2 },
   theme: PlanTheme, step: number): void {
-  if (step * cam.scale < BP.gridMinPx) return; // zoomed too far out to be worth drawing
+  // Zoomed out, the lines would crowd: step up to the major lines (and
+  // their majors) until they are gridMinPx apart, rather than draw none.
+  while (step * cam.scale < BP.gridMinPx && step < 1e4) step *= BP.gridMajorEvery;
   ctx.save();
   ctx.lineWidth = 1;
   const [left] = worldToScreen(cam, [vis.min[0], 0]);
