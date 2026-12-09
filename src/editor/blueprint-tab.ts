@@ -7,6 +7,7 @@ import editorData from "../../data/editor.json";
 import type { Floor, Level, Vec3 } from "../level/format";
 import { GRID, type EntryKind, type LevelDoc } from "./doc";
 import { fitBounds, panBy, screenToWorld, zoomAt, type P2, type PlanCam } from "./blueprint-camera";
+import { detectFloors } from "./blueprint-detect";
 import { floorAt, markersFor, primsFor, stepFloor } from "./blueprint-floors";
 import { markerGlyphs } from "./blueprint-markers";
 import { pickAt, rectSelect, type Footprint } from "./blueprint-pick";
@@ -80,7 +81,9 @@ const THEME_TOKENS: Record<keyof PlanTheme, string> = {
 /** The floors the tab works with: the level's own, or the defaults until
  *  the level has some. */
 export function floorsOf(level: Level): Floor[] {
-  return level.floors?.length ? level.floors : (FLOORS.defaults as Floor[]);
+  if (level.floors?.length) return level.floors;
+  // BP-17: an older level gets its floors guessed from its walkable tops.
+  return detectFloors(level) ?? (FLOORS.defaults as Floor[]);
 }
 
 /** A new floor above the top one, `gap` higher, with a free id. */
@@ -322,7 +325,9 @@ export class BlueprintTab {
     }, this.theme());
     const f = this.floor();
     const all = this.host.doc.level.prims?.length ?? 0;
-    const missing = this.host.doc.level.floors?.length ? "" : " (default floors: Add floor saves them to the level)";
+    const missing = this.host.doc.level.floors?.length ? ""
+      : detectFloors(this.host.doc.level) ? " (guessed floors: Keep these floors saves them to the level)"
+      : " (default floors: Add floor saves them to the level)";
     this.statusLine.textContent =
       `${f.name} at ${f.y} m${missing}. On this floor: ${counts.prims} prims, ${counts.markers} markers. ` +
       `Level: ${all} of ${editorData.limits.prims} prims.`;
@@ -487,6 +492,14 @@ export class BlueprintTab {
     );
     const add = button("Add floor", false, () => this.addFloor(), `A new floor ${FLOORS.gap} m above the top one`);
     bar.append(heading("Floor"), this.floorSelect, updown, add);
+    // BP-17: a level with no floors works on a guess until it is kept.
+    if (!this.host.doc.level.floors?.length) {
+      bar.append(button("Keep these floors", false, () => {
+        this.saveFloors(this.floors(), "keep the floors");
+        this.buildBar();
+        this.host.say(`Kept ${this.floors().length} floor${this.floors().length === 1 ? "" : "s"}. Their names are yours to write in the level file.`);
+      }, "Write these floors into the level, so they stay as they are"));
+    }
 
     // Copy between floors (BP-11).
     this.buildCopyChoices();

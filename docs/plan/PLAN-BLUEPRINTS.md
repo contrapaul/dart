@@ -505,3 +505,6 @@ own +x into the wall over `doors.slideSeconds`, collider and all. With no
 lock it opens for the player or a Foamer within `doors.autoReach` and shuts
 behind them. The door tool places sliding doors, `blueprint.doorThickness`
 thick.
+BP-17 built the same day: `src/editor/blueprint-detect.ts`. A level with
+no floors works on a guess (Tiers 0 and 6 m, Yard 0 and 4 m, Ring 0 m) and
+the tab's Keep these floors button writes it in.

@@ -100,6 +100,43 @@ pushed, waiting on review; the suite there is 1344 tests, 2 skipped.
 
 ## Log
 
+### 2026-12-09: BP-17, guessing floors for older levels (Claude Opus 5.5)
+
+Asked: Paul chose BP-17 next. His answer 7: work out the floors of old
+levels, though only a few need it.
+
+Built: `src/editor/blueprint-detect.ts` (pure). Every upright box top at
+least `floors.detectMinWidth` (1.5 m) across counts, so wall tops do
+not; the area at each height is totalled, heights within the floor
+tolerance merge at the one with the most area, and a height needs
+`floors.detectMinArea` (20 m2) to be a floor. Then, from the floor nearest
+the player start, going up and going down, a height closer than `minGap`
+(3.3 m) to the last floor kept is skipped. `floorsOf` uses the guess for a
+level with no floors, and the defaults only when there is nothing to go
+on. The blueprint tab says "guessed floors" in its status line and shows
+a Keep these floors button that writes them into the level (one undo
+step). Copying between floors already wrote the floors in first.
+
+Results on the sample levels: Tiers 0 and 6 m (its 3 m terrace is too
+close to 0 and is skipped, as planned), Yard 0 and 4 m, Ring 0 m only
+(its 2.5 m ring is too close).
+
+Tests: `tests/editor/blueprint-detect.test.ts` (the three levels, the
+guesses pass the checker, wall tops, crates and tilted boxes ignored, a
+basement below the start, merging); `blueprint-tab.test.ts` now expects a
+guess for a level with a ground slab. Preflight: 2119 passed, 2 skipped,
+no em dashes.
+
+Checked in the browser: Tiers opened from Maps shows floors 0 m and 6 m,
+the 6 m floor holds the top terrace, Keep these floors saved 2 floors and
+the button went, Problems has no count, no console errors. That kept the
+floors on the browser's copy only; the level files in `data/levels/` are
+unchanged.
+
+Not done: the guess is not offered as a dialog when a level opens; it is
+used in the tab straight away and kept with one button, which seemed
+less in the way. Guessed floors follow the level's prims until kept.
+
 ### 2026-12-09: BP-16, sliding doors (Claude Opus 5.5)
 
 Asked: Paul chose BP-16 next. His answer 5 asked for doors that slide

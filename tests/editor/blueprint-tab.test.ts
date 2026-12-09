@@ -14,9 +14,10 @@ describe("BP-12 the blueprint tab's helpers", () => {
     expect(validateLevel(level).errors).toEqual([]);
   });
 
-  it("a level without floors works with the defaults", () => {
+  it("a level without floors works with a guess (BP-17), or the defaults with nothing to go on", () => {
     const level = { ...newLevel(), floors: undefined } as Level;
-    expect(floorsOf(level).map((f) => f.id)).toEqual(F.defaults.map((f) => f.id));
+    expect(floorsOf(level).map((f) => f.y)).toEqual([0]);
+    expect(floorsOf({ ...level, prims: [] }).map((f) => f.id)).toEqual(F.defaults.map((f) => f.id));
   });
 
   it("a new floor goes gap metres above the top one, with a free id", () => {
