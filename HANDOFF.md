@@ -100,6 +100,33 @@ pushed, waiting on review; the suite there is 1344 tests, 2 skipped.
 
 ## Log
 
+### 2026-12-09: BP-18, stairwells (Claude Opus 5.5)
+
+Asked: stairs drawn inside a room with a ceiling climbed into it; Paul
+said build stairwells next.
+
+Built: `src/editor/blueprint-stairwell.ts` (pure) and the stairs tool's
+"cut stairwell" tick, on by default. Placing stairs or a ramp replaces
+each flat box over the flight (a ceiling, the next floor's slab; at most
+`blueprint.stairwellMaxSlab` thick, base between the two floors) with up
+to four boxes round the flight's footprint. The pieces keep the slab's
+colour, look and group. Stairs and cut are one undo step.
+
+Tests: `tests/editor/blueprint-stairwell.test.ts` (which boxes are cut,
+the pieces' area, an edge hole, turned stairs, a turned slab);
+`blueprint-draw.test.ts` (a room plus stairs, then one undo restores the
+level exactly); `tests/player/stairs.test.ts` 2c walks the real player up
+blueprint stairs to the 4 m floor through the cut, and shows the same
+stairs without the cut stop them under the slab.
+
+Checked in the browser: a new level, a room, stairs inside it: the ceiling
+became four pieces, and in 3D the stairs show through the slot.
+
+Not done: stairs drawn before the room above them are not cut later
+(draw the floor first, or redraw the stairs). The opening has no railing.
+Turned stairs (say 45 degrees) get a hole square to the slab, so larger
+than the flight.
+
 ### 2026-12-09: BP-12 and BP-13, the blueprint tab and its drawing tools (Claude Opus 5.5 lead; Qwen 3.8 Flash Next on the Spark)
 
 Asked: carry on with BP-12 and BP-13 after Paul's answers.
@@ -138,7 +165,7 @@ Selecting, moving the exit, floor change and zoom work; no console errors.
 
 Not done, or not verified:
 - Stairs inside a room with a ceiling climb into it: nothing cuts a
-  stairwell. New card BP-18.
+  stairwell. New card BP-18 (built later the same day).
 - A room's ceiling and a room drawn on the floor above it make two slabs
   in the same place. Harmless (both solid), but a doubled prim.
 - Doors still vanish when opened; sliding doors are BP-16.

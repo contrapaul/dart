@@ -7,6 +7,8 @@ import { validateLevel } from "../../src/level/validate";
 import { makePrim, newLevel } from "../../src/editor/doc";
 import playerData from "../../data/player.json";
 import editorData from "../../data/editor.json";
+import { buildFlight } from "../../src/editor/blueprint-tools";
+import { stairwellCuts } from "../../src/editor/blueprint-stairwell";
 import yard from "../../data/levels/r5-yard.json";
 import tiers from "../../data/levels/r5-tiers.json";
 import ring from "../../data/levels/r5-ring.json";
@@ -57,6 +59,33 @@ describe("walking up stairs", () => {
   it("2b. walks up blueprint stairs (0.2 m rise, minTread deep) at 45 degrees", () => {
     const { top, h } = climb(editorData.blueprint.stepHeight, Math.SQRT1_2, Math.SQRT1_2, editorData.blueprint.minTread);
     expect(top).toBeGreaterThan(h - 0.05);
+  });
+
+  it("2c. walks up blueprint stairs through the stairwell cut in the slab above, and not without it (BP-18)", () => {
+    const floors = editorData.floors.defaults;
+    const ctx = { floor: floors[0]!, colour: "#ffffff", group: "g", nextId: (p: string) => p };
+    const built = buildFlight([0, 3], [0, -4], 2, "stairs", floors[0]!, floors[1]!, ctx);
+    if ("error" in built) throw new Error(built.error);
+    const stairs = built.entries[0]!.entry as unknown as Prim;
+    const upper: Prim = { id: "upper", shape: "box", pos: [0, 3.85, 0], size: [12, 0.3, 12], colour: "#ffffff", behaviour: "solid" };
+    let k = 0;
+    const cut = stairwellCuts(stairs, [upper], 0, 4, (p) => `${p}-${++k}`);
+    const walk = (prims: Prim[]) => {
+      const world = new RAPIER.World({ x: 0, y: -9.81, z: 0 });
+      world.createCollider(RAPIER.ColliderDesc.cuboid(30, 0.5, 30).setTranslation(0, -0.5, 0));
+      for (const p of prims) for (const d of collidersFor(RAPIER, p)) world.createCollider(d);
+      const player = new PlayerController(RAPIER, world, new THREE.Vector3(0, 0, 4));
+      const input = { move: () => ({ x: 0, y: 1 }), wasPressed: () => false, isDown: () => false } as unknown as Input;
+      let top = 0;
+      for (let i = 0; i < 240; i++) {
+        player.update(1 / 60, input);
+        world.step();
+        top = Math.max(top, player.feet);
+      }
+      return top;
+    };
+    expect(walk([stairs, ...cut.add])).toBeGreaterThan(3.95);
+    expect(walk([stairs, upper])).toBeLessThan(2.5);
   });
 
   it("3. the sample levels' stairs are all walkable (no stairs warning)", () => {

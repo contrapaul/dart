@@ -100,6 +100,25 @@ describe("BP-13 the drawing tools through the document", () => {
     expect(validateLevel(doc.level).warnings.filter((x) => x.includes("steps are"))).toEqual([]);
   });
 
+  it("stairs in a room with a ceiling cut a stairwell in it, and one undo takes both back (BP-18)", () => {
+    const { doc, tool } = setup();
+    drag(tool("room"), [-5, -5], [5, 5]);
+    const ceiling = doc.level.prims!.find((p) => p.id.startsWith("ceiling"))!;
+    const before = structuredClone(doc.level.prims);
+    drag(tool("stairs"), [0, 4], [0, -3]); // 7 m run inside the room
+    expect(doc.prim(ceiling.id)).toBeUndefined();
+    const pieces = doc.level.prims!.filter((p) => p.id.startsWith("ceiling"));
+    expect(pieces).toHaveLength(4);
+    expect(pieces.every((p) => p.colour === ceiling.colour)).toBe(true);
+    // Nothing of the ceiling is over the middle of the stairs.
+    const over = (p: { pos: number[]; size: number[] }, x: number, z: number) =>
+      Math.abs(p.pos[0]! - x) < p.size[0]! / 2 && Math.abs(p.pos[2]! - z) < p.size[2]! / 2;
+    expect(pieces.some((p) => over(p, 0, 0.5))).toBe(false);
+    expect(validateLevel(doc.level).errors).toEqual([]);
+    doc.undo();
+    expect(doc.level.prims).toEqual(before);
+  });
+
   it("stairs too short for the treads say how long they must be", () => {
     const { doc, tool, said } = setup();
     const before = prims(doc);

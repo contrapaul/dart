@@ -485,3 +485,10 @@ tools that collect the clicks). Keys in the tab: V select, W wall, R room,
 P room of any shape, O opening (or window), D door, S stairs (or ramp),
 C pillar (B is the tab itself, so the pillar moved to C), 0 fits the view,
 PageUp and PageDown change floor.
+BP-18 built the same day: `src/editor/blueprint-stairwell.ts`. Stairs or a
+ramp placed with "cut stairwell" ticked (the default) split every flat box
+(up to `stairwellMaxSlab` thick) whose base is above the floor they stand
+on and below the floor they reach, round the flight's footprint. A ceiling
+and the upper floor's slab are both cut; the floor underfoot, walls and a
+roof further up are not. Stairs turned against a slab get a slightly
+larger, square-to-the-slab hole.

@@ -13,6 +13,7 @@ import {
   buildFlight, buildPillar, buildRoom, buildWall, cutOpening, rectPoints, snapAngle,
   type BuildCtx, type Built,
 } from "./blueprint-tools";
+import { stairwellCuts } from "./blueprint-stairwell";
 
 const BP = editorData.blueprint;
 type Ghost = NonNullable<PlanScene["ghost"]>;
@@ -232,21 +233,38 @@ function flight(env: ToolEnv): PlanTool {
   let b: P2 | null = null;
   let shape: "stairs" | "ramp" = "stairs";
   let width = BP.flightWidth;
-  const build = (g: boolean) => {
-    if (!a || !b || (a[0] === b[0] && a[1] === b[1])) return null;
+  let well = true;
+  const upFloor = () => {
     const floors = env.floors();
     const up = floors.find((f) => f.id === stepFloor(floors, env.floor().id, 1));
-    if (!up || up.id === env.floor().id) return { error: "Add a floor above to build stairs to." } as Built;
+    return up && up.id !== env.floor().id ? up : null;
+  };
+  const build = (g: boolean) => {
+    if (!a || !b || (a[0] === b[0] && a[1] === b[1])) return null;
+    const up = upFloor();
+    if (!up) return { error: "Add a floor above to build stairs to." } as Built;
     return buildFlight(a, b, width, shape, env.floor(), up, buildCtx(env, g), env.host.angleStep());
+  };
+  // BP-18: the flight with its stairwell cut out of the slabs above it, as
+  // one undo step.
+  const place = () => {
+    const built = build(false);
+    const up = upFloor();
+    if (!built || "error" in built || !well || !up) return built && commit(env, built, `add ${shape}`);
+    const doc = env.host.doc;
+    const flight = built.entries[0]!.entry as unknown as Prim;
+    const cut = stairwellCuts(flight, doc.level.prims ?? [], env.floor().y, up.y, (p) => doc.nextId(p));
+    const entries = [...built.entries, ...cut.add.map((entry) => ({ kind: "prims" as const, entry }))];
+    const warnings = cut.remove.length ? [...built.warnings, `Cut a stairwell in ${cut.remove.length} slab${cut.remove.length === 1 ? "" : "s"}.`] : built.warnings;
+    return commit(env, { entries, warnings }, `add ${shape}`, cut.remove);
   };
   return {
     id: "stairs", label: "Stairs", key: "KeyS",
-    hint: "Stairs: drag from the bottom step the way they climb. They reach the floor above.",
+    hint: "Stairs: drag from the bottom step the way they climb. They reach the floor above, and a stairwell is cut in the ceiling and floor over them.",
     down(p, e) { a = e.shiftKey ? p : env.snap(p); b = a; },
     move(p, e) { if (a) b = e.shiftKey ? p : env.snap(p); },
     up() {
-      const built = build(false);
-      if (built) commit(env, built, `add ${shape}`);
+      place();
       a = b = null;
     },
     ghost() { return ghostOf(build(true)); },
@@ -255,6 +273,7 @@ function flight(env: ToolEnv): PlanTool {
       return panel(
         choice("shape", ["stairs", "ramp"] as const, shape, (v) => v, (v) => { shape = v; }),
         choice("width", [1, 1.5, 2, 3, 4], width, (v) => `${v} m`, (v) => { width = v; }),
+        tick("cut stairwell", well, (on) => { well = on; }),
       );
     },
   };
