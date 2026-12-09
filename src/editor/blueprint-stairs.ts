@@ -6,6 +6,10 @@ import type { Vec3 } from "../level/format";
 import type { P2 } from "./blueprint-geometry";
 import editorData from "../../data/editor.json";
 
+// The plan's point type lives in blueprint-geometry; re-exported so a
+// caller of this module need not know which one declares it.
+export type { P2 } from "./blueprint-geometry";
+
 /** How a flight is drawn: from the middle of its bottom edge, toward a
  *  point that gives both its direction and its run. */
 export interface FlightSpec {

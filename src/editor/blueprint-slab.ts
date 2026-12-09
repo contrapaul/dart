@@ -5,6 +5,10 @@ import type { Vec3 } from "../level/format";
 import type { P2 } from "./blueprint-geometry";
 import editorData from "../../data/editor.json";
 
+// The plan's point type lives in blueprint-geometry; re-exported so a
+// caller of this module need not know which one declares it.
+export type { P2 } from "./blueprint-geometry";
+
 /** One slab piece, axis aligned: it never carries a rotation. */
 export interface SlabBox {
   pos: Vec3;
