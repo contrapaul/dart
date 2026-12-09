@@ -6,6 +6,7 @@ import { collidersFor } from "../../src/level/prims";
 import { validateLevel } from "../../src/level/validate";
 import { makePrim, newLevel } from "../../src/editor/doc";
 import playerData from "../../data/player.json";
+import editorData from "../../data/editor.json";
 import yard from "../../data/levels/r5-yard.json";
 import tiers from "../../data/levels/r5-tiers.json";
 import ring from "../../data/levels/r5-ring.json";
@@ -24,9 +25,10 @@ beforeAll(async () => {
 
 /** Highest the feet get walking at a flight of 8 steps of `rise`, rising
  *  toward -z, moving with the given stick (x strafe, y forward). */
-function climb(rise: number, x: number, y: number) {
+function climb(rise: number, x: number, y: number, tread = 0.75) {
   const h = rise * 8;
-  const prim = { id: "s", shape: "stairs", steps: 8, pos: [0, h / 2, -3], size: [20, h, 6], rot: [0, 180, 0] } as Prim;
+  const run = tread * 8;
+  const prim = { id: "s", shape: "stairs", steps: 8, pos: [0, h / 2, -run / 2], size: [20, h, run], rot: [0, 180, 0] } as Prim;
   const world = new RAPIER.World({ x: 0, y: -9.81, z: 0 });
   world.createCollider(RAPIER.ColliderDesc.cuboid(30, 0.5, 30).setTranslation(0, -0.5, 0));
   for (const d of collidersFor(RAPIER, prim)) world.createCollider(d);
@@ -49,6 +51,11 @@ describe("walking up stairs", () => {
 
   it("2. walks to the top of stairsMaxRise steps at 45 degrees", () => {
     const { top, h } = climb(MAX, Math.SQRT1_2, Math.SQRT1_2);
+    expect(top).toBeGreaterThan(h - 0.05);
+  });
+
+  it("2b. walks up blueprint stairs (0.2 m rise, minTread deep) at 45 degrees", () => {
+    const { top, h } = climb(editorData.blueprint.stepHeight, Math.SQRT1_2, Math.SQRT1_2, editorData.blueprint.minTread);
     expect(top).toBeGreaterThan(h - 0.05);
   });
 
