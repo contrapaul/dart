@@ -100,6 +100,18 @@ pushed, waiting on review; the suite there is 1344 tests, 2 skipped.
 
 ## Log
 
+### 2026-12-16: two V100 idea reviews and the pitches drawn from them (Claude Opus 5.5 lead; Inkling-2-Mini on both V100s)
+
+Asked: each V100 to review the repo separately and write its own ideas,
+then one set of pitches from the best. Docs only, no code changed.
+
+Written: `docs/reviews/IDEAS-GPU0.md`, `docs/reviews/IDEAS-GPU1.md` (as the
+models left them) and `docs/reviews/PITCHES-2026-12.md`. Read the pitches
+first: both reports hold claims that are wrong, listed at its end.
+
+Nothing is decided. GPU0's server dropped its connection on the first
+run (port 8082, some requests timed out); the second run finished.
+
 ### 2026-12-09: BP-17, guessing floors for older levels (Claude Opus 5.5)
 
 Pushed 2026-12-09 at Paul's word: main e73f685 (35 commits, BP-01 to
