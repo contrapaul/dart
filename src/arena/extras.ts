@@ -11,9 +11,10 @@ import { RiftVisuals } from "./rifts";
 import { Stations, useHeldForStations } from "./stations";
 import { chosenLevel } from "./levels";
 import {
-  applyState, campaignUrl, captureState, formatTime, nextLevel, writeSave,
+  applyState, campaignUrl, captureState, nextLevel, writeSave,
   type CampaignState, type LiveCarry,
 } from "../game/campaign";
+import { cardRows, levelPrint, recordTime } from "../game/results";
 import { ButtonSystem, type PressEvent } from "../level/buttons";
 import {
   HealthPressPlayer, PressSystem,
@@ -235,10 +236,10 @@ export function arenaExtras(
   const banner = document.querySelector<HTMLDivElement>("#banner")!;
   const bannerText = document.querySelector<HTMLSpanElement>("#bannerText")!;
   const complete = document.querySelector<HTMLDivElement>("#complete")!;
-  // LVL-05 stage 2: the end screen's campaign parts. On the test page they
-  // stay hidden and Play again is the panel, as before.
+  // LVL-05 stage 2: the end screen. The result card is on every level; the
+  // ways on are the campaign's, and everywhere else has Play again.
   const completeName = document.querySelector<HTMLParagraphElement>("#completeName");
-  const completeTime = document.querySelector<HTMLParagraphElement>("#completeTime");
+  const completeStats = document.querySelector<HTMLDListElement>("#completeStats");
   const completeNext = document.querySelector<HTMLButtonElement>("#nextLevel");
   const completeMenu = document.querySelector<HTMLButtonElement>("#mainMenu");
   const completeEnd = document.querySelector<HTMLParagraphElement>("#actEnd");
@@ -246,11 +247,24 @@ export function arenaExtras(
   /** The next level in the order, or null after the last one. */
   const nextId = campaign.campaign ? nextLevel(LEVEL_NAME) : null;
   // Seconds on the level's clock: counts while the level is being played,
-  // stops on the end screen and on a full restart, and starts fresh with
-  // the level's own entry state.
+  // stops on the end screen, and starts fresh on a full restart. A retry from
+  // a checkpoint is the same run, so the clock and the counts go on.
   let levelTime = 0;
-  let timing = campaign.campaign;
-
+  let timing = true;
+  // The result card's counts are the game's own running totals, less what
+  // they were when this run began.
+  const runBase = { finishers: 0, parries: 0 };
+  function newRun(): void {
+    levelTime = 0;
+    timing = true;
+    runBase.finishers = g.finisher.finished;
+    runBase.parries = g.shield.parries;
+    // The old run's checkpoint is past fights this run has not won.
+    triggerCheckpoint = null;
+  }
+  // Read before play starts. A test run from the Map Builder keeps no best
+  // time: it may begin anywhere (Shift+P).
+  const print = editorBackUrl(location.search) || startOverride ? null : levelPrint(LEVEL);
 
   // LVL-02b: a level's arenas play in file order. One RiftVisuals per arena
   // (so two arenas may reuse a rift id), and only the current arena's seams
@@ -693,18 +707,31 @@ export function arenaExtras(
     complete.hidden = false;
     timing = false;
     audio.play("LV-exit");
+    if (completeName) completeName.textContent = LEVEL.meta.name;
+    const before = print === null ? undefined : recordTime(LEVEL_NAME, print, levelTime);
+    completeStats?.replaceChildren(...cardRows({
+      seconds: levelTime,
+      target: LEVEL.meta.targetSeconds,
+      finishers: g.finisher.finished - runBase.finishers,
+      parries: g.shield.parries - runBase.parries,
+      health: health.hp,
+      healthMax: health.max,
+    }, before).flatMap((row) => {
+      const label = document.createElement("dt");
+      label.textContent = row.label;
+      const value = document.createElement("dd");
+      value.textContent = row.value;
+      if (row.note) {
+        const note = document.createElement("b");
+        note.textContent = row.note;
+        value.append(" ", note);
+      }
+      return [label, value];
+    }));
     if (campaign.campaign) {
-      // LVL-05 stage 2: the campaign's own panel: the level's name, the
-      // time, and Next level or the act's end instead of Play again. The
-      // carried state is written now, so a Continue reads the finish.
-      if (completeName) {
-        completeName.textContent = LEVEL.meta.name;
-        completeName.hidden = false;
-      }
-      if (completeTime) {
-        completeTime.textContent = "Time " + formatTime(levelTime);
-        completeTime.hidden = false;
-      }
+      // LVL-05 stage 2: the campaign's own panel: Next level or the act's
+      // end instead of Play again. The carried state is written now, so a
+      // Continue reads the finish.
       if (completeMenu) completeMenu.hidden = false;
       if (completeNext) completeNext.hidden = nextId === null;
       if (completeEnd) completeEnd.hidden = nextId !== null;
@@ -736,18 +763,17 @@ export function arenaExtras(
    *  start. Rebuilding the carved voxels is out of scope; the shell is never
    *  destructible, so the level still walks. */
   function restartLevel(): void {
+    newRun(); // first: a level's own start trigger may set a checkpoint
     respawnAtEntry(true);
     player.teleport(start);
     player.yaw = startYaw();
-    if (campaign.campaign) levelTime = 0; // a full restart restarts the clock
   }
   function levelReset(): void {
     complete.hidden = true;
+    newRun(); // first: a level's own start trigger may set a checkpoint
     respawnAtEntry(true);
     player.teleport(start);
     player.yaw = startYaw();
-    timing = campaign.campaign;
-    levelTime = 0;
   }
 
   // ED-09: a run started from the editor gets a way back to it in the pause
@@ -948,8 +974,6 @@ export function arenaExtras(
 
   const hooks: Partial<GameHooks<ArenaBuilt>> = {
     step(dt: number) {
-      // LVL-05 stage 2: the end screen's clock, while the level is played.
-      if (timing) levelTime += dt;
       // The arena runs after the Foamers so a cleared wave is seen the same
       // step its last Foamer goes down.
       const at = feetPos(_playerPos);
@@ -1067,6 +1091,10 @@ export function arenaExtras(
       stations.update(dt, eye, fwd, held, loadout);
     },
     afterWorld(dt: number) {
+      // LVL-05 stage 2: the end screen's clock, while the level is played. It
+      // counts here on the true time: `step` is slowed while Q is held, and
+      // slow time must not buy a better time.
+      if (timing) levelTime += dt;
       // ED-33: after the step, so the meshes and the contact tests read the
       // bodies' new poses.
       physics.update(dt);

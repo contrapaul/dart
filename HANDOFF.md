@@ -100,6 +100,38 @@ pushed, waiting on review; the suite there is 1344 tests, 2 skipped.
 
 ## Log
 
+### 2026-12-16: the result card (pitch 1) (Claude Opus 5.5)
+
+Asked: build the result card from `docs/reviews/PITCHES-2026-12.md`.
+
+Built: every level now ends on a card with the time, the maker's target, the
+best time, finishers, parries and health left. "Beaten" shows beside a
+target met and "New best" when an old best is beaten. The Levels page lists
+the best time. Rules and storage are in `src/game/results.ts` (pure), kept in
+`dart.best.v1`, at most 200 times.
+
+Decided (PLAN section 14):
+- A best time belongs to the exact level. Changing the level clears it;
+  changing only its details (name, author, target) does not.
+- A test run from the Map Builder shows the card but keeps no best time.
+- A retry from a checkpoint is the same run: clock and counts carry on.
+- Difficulty is not recorded with the time.
+
+Fixed on the way, as both would have made best times unfair:
+- The level clock ran slow while Q was held. It now counts true time.
+- Restart and Play again kept the old checkpoint, so a pop early in the new
+  run came back past fights it had not won. Both now clear it.
+
+Checked in the browser on the Yard and a stored copy of it: first finish, new best,
+slower run, one real finisher counted, the Levels page, the checkpoint fix,
+and no best from a Map Builder run. Those runs moved the player to the exit
+by the dev hook.
+
+Not verified: a level played start to finish by hand, a parry counted on
+the card in a real fight, and the clock with Q held by a real key press. Carved voxels still
+stay carved on Restart and Play again (as before), so a second run may find
+cover already dug away.
+
 ### 2026-12-16: two V100 idea reviews and the pitches drawn from them (Claude Opus 5.5 lead; Inkling-2-Mini on both V100s)
 
 Asked: each V100 to review the repo separately and write its own ideas,

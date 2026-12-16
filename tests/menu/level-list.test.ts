@@ -3,6 +3,7 @@ import { NO_AUTHOR, levelEntries } from "../../src/menu/level-list";
 import type { Level } from "../../src/level/format";
 import type { StoredLevel } from "../../src/editor/store";
 import { newLevel } from "../../src/editor/doc";
+import { levelPrint, recordTime } from "../../src/game/results";
 
 // MENU-01: the Levels page lists shipped levels first, then the ones made
 // here newest first, each with its author, picture and details.
@@ -42,6 +43,19 @@ describe("the Levels page list (MENU-01)", () => {
     const [row] = levelEntries({}, [stored("k", 1, level("K"))]);
     expect(row!.facts.map(([label]) => label)).toEqual(["Foamers placed", "Pickups", "Target time", "Saved"]);
     expect(row!.facts.find(([l]) => l === "Target time")![1]).toBe("5:00");
+  });
+
+  it("shows the best time beside a level that has one, shipped or made here", () => {
+    const kept = new Map<string, string>();
+    (globalThis as Record<string, unknown>).window = {
+      localStorage: { getItem: (k: string) => kept.get(k) ?? null, setItem: (k: string, v: string) => void kept.set(k, v) },
+    };
+    const [s, k] = [level("S"), level("K")];
+    recordTime("s", levelPrint(s), 75);
+    recordTime("local:k", levelPrint(k), 130);
+    const rows = levelEntries({ s }, [stored("k", 2, k), stored("other", 1, level("O"))]);
+    delete (globalThis as Record<string, unknown>).window;
+    expect(rows.map((r) => r.facts.find(([l]) => l === "Best time")?.[1])).toEqual(["1:15", "2:10", undefined]);
   });
 
   it("names the validator's errors, so the page can refuse to play it", () => {

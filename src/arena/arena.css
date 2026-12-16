@@ -50,8 +50,7 @@
 #complete .panel {
   text-align: center;
 }
-/* LVL-05 stage 2: the campaign's panel. The level's name and the time sit
-   above the two ways on; the choices share a row so Next level and Main
+/* The level's name and the result card sit above the ways on; the choices share a row so Next level and Main
    menu read as a pair. */
 #complete .level {
   margin: 0 0 0.2em;
@@ -61,11 +60,24 @@
   text-transform: uppercase;
   color: var(--blue);
 }
-#complete .time {
-  margin: 0 0 0.9em;
+#completeStats {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.2em 1.2em;
+  margin: 0.6em 0 1em;
+  text-align: left;
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
   color: var(--cream);
+}
+#completeStats dt {
+  color: var(--blue);
+}
+#completeStats dd {
+  margin: 0;
+}
+#completeStats b {
+  color: var(--yellow);
 }
 #complete #actEnd {
   font-family: var(--font-mono);

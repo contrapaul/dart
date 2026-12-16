@@ -1,6 +1,7 @@
 import type { Level } from "../level/format";
-import type { StoredLevel } from "../editor/store";
+import { LOCAL_PREFIX, type StoredLevel } from "../editor/store";
 import { validateLevel } from "../level/validate";
+import { bestTime, levelPrint } from "../game/results";
 import { editLevelUrl, playLevelUrl, sortNewestFirst } from "../game/my-levels";
 
 // MENU-01 (2026-11-29): what the Levels page lists. Shipped levels (the
@@ -33,12 +34,15 @@ function minutes(seconds: number): string {
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 }
 
-export function levelFacts(level: Level): [string, string][] {
+/** `id` is the arena page's `?level=` name, which the best time is kept by. */
+export function levelFacts(level: Level, id: string): [string, string][] {
   const facts: [string, string][] = [
     ["Foamers placed", String(level.foamers?.length ?? 0)],
     ["Pickups", String(level.pickups?.length ?? 0)],
     ["Target time", minutes(level.meta.targetSeconds ?? 0)],
   ];
+  const best = bestTime(id, levelPrint(level));
+  if (best !== null) facts.push(["Best time", minutes(best)]);
   if (level.meta.setting) facts.push(["Setting", level.meta.setting]);
   return facts;
 }
@@ -54,7 +58,7 @@ export function levelEntries(shipped: Record<string, Level>, stored: StoredLevel
     source: "shipped",
     ...own(shipped[file]!),
     picture: null,
-    facts: levelFacts(shipped[file]!),
+    facts: levelFacts(shipped[file]!, file),
     playUrl: `arena.html?level=${encodeURIComponent(file)}`,
     editUrl: null,
   }));
@@ -63,7 +67,7 @@ export function levelEntries(shipped: Record<string, Level>, stored: StoredLevel
     source: "local",
     ...own(s.level),
     picture: s.picture ?? null,
-    facts: [...levelFacts(s.level), ["Saved", new Date(s.saved).toLocaleString()]],
+    facts: [...levelFacts(s.level, LOCAL_PREFIX + s.key), ["Saved", new Date(s.saved).toLocaleString()]],
     playUrl: playLevelUrl(s.key),
     editUrl: editLevelUrl(s.key),
   }));

@@ -17,6 +17,8 @@ const _drop = new THREE.Vector3();
  *  feet. The Foamer itself waits on its "finish" state throughout. */
 export class Finisher {
   active = false;
+  /** Finishers that ran to the pop, for the result card. */
+  finished = 0;
 
   private target: Foamer | null = null;
   private t = 0;
@@ -83,6 +85,7 @@ export class Finisher {
     player.yaw = this.startYaw + (this.endYaw - this.startYaw) * ease;
     player.pitch = this.startPitch + (this.endPitch - this.startPitch) * ease;
     if (this.t < F.total) return null;
+    this.finished++;
     this.active = false;
     this.target = null;
     this.foamers.pop(f);

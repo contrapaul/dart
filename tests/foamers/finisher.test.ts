@@ -182,6 +182,7 @@ describe("GAME-07: the weakened stagger and the finisher", () => {
       r.world.step();
     }
     expect(done).toBe(f);
+    expect(r.finisher.finished).toBe(1);
     expect(steps).toBeGreaterThanOrEqual(Math.ceil(FIN.total / DT) - 1);
     expect(steps).toBeLessThanOrEqual(Math.ceil(FIN.total / DT) + 1);
     const wantYaw = Math.atan2(-(f.centre.x - eye0.x), -(f.centre.z - eye0.z));
@@ -222,6 +223,7 @@ describe("GAME-07: the weakened stagger and the finisher", () => {
       }
     }).not.toThrow();
     expect(r.finisher.active).toBe(false);
+    expect(r.finisher.finished).toBe(0); // the dart's pop, not a finisher
     expect(r.foamers.stats.popped).toBe(1);
     expect(r.pickups.count("health")).toBe(0);
   });

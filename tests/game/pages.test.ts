@@ -22,7 +22,7 @@ describe("the playable pages", () => {
 describe("the campaign's pages (LVL-05)", () => {
   it.each([
     ["#completeName", ARENA_HTML],
-    ["#completeTime", ARENA_HTML],
+    ["#completeStats", ARENA_HTML],
     ["#nextLevel", ARENA_HTML],
     ["#mainMenu", ARENA_HTML],
     ["#actEnd", ARENA_HTML],
