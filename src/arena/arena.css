@@ -107,3 +107,71 @@ body.framed #mainMenuBtn {
   font-size: 12px;
 }
 #tuningNote[hidden] { display: none; }
+
+/* The controls card: on the loading screen and beside the pause menu. */
+.controls dl {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  line-height: 1.5;
+  text-align: left;
+}
+.controls dl > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 1.2rem;
+  break-inside: avoid;
+}
+.controls dt {
+  color: var(--blue);
+}
+.controls dd {
+  margin: 0;
+  text-align: right;
+  color: var(--cream);
+}
+#overlay .controls {
+  box-sizing: border-box;
+  width: min(52rem, 92vw);
+  margin-top: 1rem;
+  padding: 0.7rem 1rem;
+  background: var(--ink);
+  border: 2px solid var(--purple-deep);
+}
+#overlay .loading {
+  max-width: 92vw;
+}
+@media (min-width: 48rem) {
+  #overlay .controls dl {
+    columns: 2;
+    column-gap: 2.5rem;
+  }
+}
+@media (min-width: 56rem) {
+  #pausemenu {
+    grid-template-columns: auto auto;
+    align-items: center;
+    gap: 1.5rem;
+  }
+}
+/* A narrow window stacks the two, and the whole menu scrolls. */
+@media (max-width: 55.99rem) {
+  #pausemenu {
+    grid-template-columns: minmax(0, 30rem);
+    place-content: safe center;
+    gap: 1rem;
+    overflow: auto;
+  }
+  #pausemenu .panel,
+  #pausemenu .controls {
+    box-sizing: border-box;
+    min-width: 0;
+    max-height: none;
+  }
+}
+/* A short window has no room under the title: the pause menu still has it. */
+@media (max-height: 34rem), (max-height: 46rem) and (max-width: 47.99rem) {
+  #overlay .controls {
+    display: none;
+  }
+}

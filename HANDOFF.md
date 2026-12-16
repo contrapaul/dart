@@ -100,6 +100,26 @@ pushed, waiting on review; the suite there is 1344 tests, 2 skipped.
 
 ## Log
 
+### 2026-12-16: the controls card (pitch 3, first half) (Claude Opus 5.5)
+
+Asked: the controls card next. The result card is pushed and live (CI green).
+
+Built: a list of what every key does, on the loading screen and beside the
+pause menu (under it in a narrow window). `src/ui/controls.ts` reads the
+keys from `data/input.json`, so a changed binding changes the card. A test
+fails if an action is added and not listed. The debug blast (B) is left out.
+
+Decided: keyboard and mouse only. Gamepad bindings exist but are not
+listed. In a short window the loading screen drops the card, as it would
+push the title off; the pause menu still has it.
+
+Checked in the browser at 1280x720, 1024x560, 700x600 and 375x812, with the
+pause menu shown by script. Not verified: Esc and Resume by hand with the
+mouse captured, and whether a new player finds the list clear.
+
+The wording is a plain draft for Paul to change. Next from the pitch: the
+training level, or level links (pitch 2).
+
 ### 2026-12-16: the result card (pitch 1) (Claude Opus 5.5)
 
 Asked: build the result card from `docs/reviews/PITCHES-2026-12.md`.

@@ -13,6 +13,7 @@ import type { Level } from "../level/format";
 import { chosenLevel, loadLocalLevel } from "./levels";
 import { campaignMode, entryState, readSave, type CampaignState } from "../game/campaign";
 import { showLoading } from "../menu/loading";
+import { drawControls } from "../ui/controls";
 import { parseStart } from "../editor/play";
 
 const status = document.querySelector<HTMLParagraphElement>("#status")!;
@@ -33,6 +34,7 @@ if (loadError) {
   status.textContent = asked ? `No level called ${asked}.` : "No level chosen.";
 } else {
   showLoading(chosen.level);
+  drawControls();
   // A level with errors does not load: the page shows the list (BLOCKOUT 5).
   const report = validateLevel(chosen.level);
   if (report.errors.length) status.textContent = "This level has errors: " + report.errors.join("; ");
