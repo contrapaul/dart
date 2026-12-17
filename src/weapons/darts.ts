@@ -80,6 +80,10 @@ export interface DartHit {
    *  system. The dart's ray cast ignores them from here on, so a dart that
    *  went through a Foamer never meets its far side. Absent otherwise. */
   foamerBodies?: number[];
+  /** The Foamers this dart has already hurt (their keys): the dart's own
+   *  list, which the Foamer system adds to. It bounces about in the hole it
+   *  made and meets the same Foamer again, and that does no more damage. */
+  hurt?: number[];
   /** R5-09: set by a hit subscriber (the rail round's wall bore) to spend
    *  the round where it met the surface: stepFlying frees the slot instead
    *  of bouncing the dart. Absent unless a subscriber spent it. */
@@ -153,6 +157,8 @@ interface Slot {
   /** GAME-09e: every body handle belonging to a pierced Foamer, ignored by
    *  the ray cast while pierced is not empty. */
   piercedBodies: number[];
+  /** The Foamers this dart has hurt: each takes its damage once. */
+  hurt: number[];
   /** GAME-09g: bounces a foam ball (B08) has left before it falls and
    *  rests like a dart. Set from the type's `bounces` in fire(); 0 for
    *  every dart type. */
@@ -272,6 +278,7 @@ export class DartSystem {
         shotBuf: { id: 0, muzzle: new THREE.Vector3(), chunk: null },
         pierced: [],
         piercedBodies: [],
+        hurt: [],
         bounceLeft: 0,
       });
       this.free.push(i);
@@ -323,6 +330,7 @@ export class DartSystem {
     s.coll = null;
     s.pierced.length = 0;
     s.piercedBodies.length = 0;
+    s.hurt.length = 0;
     // GAME-09g: a foam ball starts with its type's bounce budget.
     s.bounceLeft = "bounces" in spec ? spec.bounces : 0;
     this.count[FLYING]++;
@@ -516,6 +524,7 @@ export class DartSystem {
         material: null,
         shot: s.shot,
         foamerKey: null,
+        hurt: s.hurt,
       };
       this.onHit(dartHit);
       // After the onHit chain, so the sounds read the material.

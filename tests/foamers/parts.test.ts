@@ -364,19 +364,19 @@ describe("Foamer parts (ENG-10, rig F01)", () => {
     // The parent (the body) carries a foam-core stump at the hip.
     expect(materialCount(f.parts.get("body")!, CORE), "core stump in the body").toBeGreaterThan(0);
     // One falling piece in the world. It is launched up and out from the
-    // break, so over the next 0.5 s its corner rises well above the launch
+    // break, so over the next 0.5 s its centre rises well above the launch
     // height, and the part is on the way down when it lands.
     expect(r.foamers.broken.length, "one piece").toBe(1);
     const piece = r.foamers.broken[0]!;
     expect(piece.body.isDynamic(), "piece is dynamic").toBe(true);
-    const y0 = piece.body.translation().y;
+    const y0 = piece.body.worldCom().y;
     let hi = y0;
     for (let i = 0; i < 30; i++) {
       tick(r, player);
-      hi = Math.max(hi, piece.body.translation().y);
+      hi = Math.max(hi, piece.body.worldCom().y);
     }
     expect(hi, "it rose after the break").toBeGreaterThan(y0 + 0.02);
-    expect(piece.body.translation().y, "and has fallen from that height").toBeLessThan(hi - 0.01);
+    expect(piece.body.worldCom().y, "and has fallen from that height").toBeLessThan(hi - 0.01);
   });
 
   it("6b. a broken piece keeps its mesh: the part group still has a mesh child after the mesher runs, and the part's kinematic body has no colliders", async () => {

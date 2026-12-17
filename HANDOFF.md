@@ -100,6 +100,29 @@ pushed, waiting on review; the suite there is 1344 tests, 2 skipped.
 
 ## Log
 
+### 2026-12-17: a dart hurts a Foamer once (Claude Opus 5.5)
+
+Asked (Paul): fix the double damage found in the entry below first.
+
+Built: each dart keeps a list of the Foamers it has hurt (`DartHit.hurt`,
+`src/weapons/darts.ts`), and `handleHit` ignores a second meeting. It covers
+every dart type, piercing ones and B08's balls too: their card already said
+a ball "hits a Foamer once". Every dart of a spread still counts. A repeat
+meeting no longer makes a wound, spurt or sound either; the hole a bounce
+carves is unchanged.
+
+How much damage this takes away, from 12 darts of each type at an F01 and an
+F07 in the running game (blocked repeats as a share of all damaging hits):
+ball 19 of 39, mega 13 of 32, slug 8 of 29, standard 4 of 19, buck and
+precision none. So B08 loses about half, B06 about 40%, B01, B02 and B04
+about a fifth, and B03 and B05 nothing. Small samples: a guide, not exact.
+No damage number was changed to make up for it.
+
+The broken leg test (parts test 6) now follows the leg's centre: it followed
+a corner, which sank as the leg tumbled.
+
+Not verified: the feel in play, and whether B06 and B08 now need more damage.
+
 ### 2026-12-17: ragdolls that differ, dart knockback, localized blasts, a B09 model (Claude Opus 5.5 lead; B09 by DeepSeek V4.1 Flash)
 
 Asked (Paul): physics ragdolls for dead bodies, not one repeated death; a
@@ -129,11 +152,10 @@ Decided: `popAt` went from 1.5 to 4 and is now one number for darts and
 explosions (explosions had their own 3, `obliterateAt`, now gone), so most
 big hits take a piece. Finishers and presses still burst the whole Foamer.
 
-Found, not changed: **one dart usually does its damage twice.** It hits,
+Found (fixed since, see the entry above): **one dart often did its damage twice.** It hits,
 bounces inside its own hole and hits again on the way back. It was so before
 this change (on the old code, 17 of 22 single test shots did damage twice).
-Fixing it would roughly halve dart damage, so it is Paul's call, best made
-before tuning.
+It was left for Paul to decide, as fixing it lowers dart damage.
 
 Reviewed by Inkling-2-Mini on a V100: two remarks, neither a bug.
 

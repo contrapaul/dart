@@ -2242,6 +2242,10 @@ export class FoamerSystem {
     // a soft graze still thumps like foam.
     hit.material = "foamer";
     if (hit.speed < f.spec.minDamageSpeed) return;
+    // One dart hurts a Foamer once: it used to bounce inside its own hole
+    // and do its damage again (Paul, 2026-12-17).
+    if (hit.hurt?.includes(f.root.handle)) return;
+    hit.hurt?.push(f.root.handle);
     const d = f.spec.damage[hit.type];
     const kind = f.spec.partDamage.kinds[part.spec.kind];
     // GAME-10b: a plate takes its share and the orange back takes extra.

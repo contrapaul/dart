@@ -162,3 +162,40 @@ describe("knocked back by darts", () => {
     }
   });
 });
+
+describe("one dart, one hit", () => {
+  it("a dart hurts a Foamer once, however it bounces about in the hole it made", async () => {
+    for (const type of ["F01", "F02", "F05", "F07"]) {
+      for (const dart of ["standard", "slug", "ball"] as const) {
+        const r = rig(), f = await spawn(r, type);
+        f.health = 1000;
+        const body = f.parts.get("body")!;
+        let touched = 0, hurt = 0;
+        const onHit = r.darts.onHit;
+        r.darts.onHit = (h) => {
+          const before = f.health;
+          onHit(h);
+          if (h.foamerKey !== null) touched++;
+          if (f.health < before) hurt++;
+        };
+        r.darts.fire(centreOf(body).add(new THREE.Vector3(0, 0, 1.2)), new THREE.Vector3(0, 0, -1), dart);
+        for (let i = 0; i < 90; i++) tick(r, PLAYER);
+        expect(touched, `${dart} met ${type}`).toBeGreaterThan(0);
+        expect(hurt, `${dart} on ${type}`).toBe(1);
+      }
+    }
+  });
+
+  it("a second dart from the same slot still hurts it, and so does every dart of a spread", async () => {
+    const r = rig(), f = await spawn(r, "F07");
+    f.health = 1000;
+    const shot = () => r.darts.fire(centreOf(f.parts.get("body")!).add(new THREE.Vector3(0, 0, 1.2)), new THREE.Vector3(0, 0, -1), "standard");
+    shot();
+    for (let i = 0; i < 30; i++) tick(r, PLAYER);
+    const one = 1000 - f.health;
+    for (let n = 0; n < 4; n++) shot();
+    for (let i = 0; i < 30; i++) tick(r, PLAYER);
+    expect(one).toBeGreaterThan(0);
+    expect(1000 - f.health).toBeCloseTo(one * 5, 5);
+  });
+});
