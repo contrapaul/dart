@@ -100,6 +100,53 @@ pushed, waiting on review; the suite there is 1344 tests, 2 skipped.
 
 ## Log
 
+### 2026-12-17: ragdolls that differ, dart knockback, localized blasts, a B09 model (Claude Opus 5.5 lead; B09 by DeepSeek V4.1 Flash)
+
+Asked (Paul): physics ragdolls for dead bodies, not one repeated death; a
+slight knockback from darts above a damage threshold; obliteration that
+takes part of a Foamer and leaves the rest limp or thrown; thresholds in the
+editor; a model for B09, which used B07's.
+
+Built:
+- **Ragdolls** (`src/foamers/ragdoll.ts`). There was one already, but every
+  joint was a one-way hinge and every death got the same push. Now joints are
+  ball joints with limits, and the push comes from where the shot landed:
+  high tips it back, low takes its feet, off to one side spins it. A seeded
+  wobble means the same shot twice does not end the same. Damping rises after
+  1.6 s so heaps come to rest.
+- **Knockback** (`hitKnock` in `data/foamers.json`). From 3 damage in one
+  shot, a spread added up. A slug moves an F01 about a third of a metre, a
+  Heavy much less. It uses the blast shove, so walls stop it.
+- **Localized blasts** (`blowApart`, `src/foamers/blast-apart.ts`). From
+  `chunkAt` a ragged bite comes out where the shot landed. Cut parts become
+  pieces of their own, and a joint holds only if its foam is still there.
+- **Editor**: "Knockback" and "Dying" groups in the Foamer tuning panel.
+- **B09** (`art/blasters/B09`, `public/models/blasters/B09.glb`): twin rails,
+  four coil clamps, a box magazine. Two models were made, one by DeepSeek and
+  one by Qwen on the Spark; the DeepSeek one is in. A draft for Paul.
+
+Decided: `popAt` went from 1.5 to 4 and is now one number for darts and
+explosions (explosions had their own 3, `obliterateAt`, now gone), so most
+big hits take a piece. Finishers and presses still burst the whole Foamer.
+
+Found, not changed: **one dart usually does its damage twice.** It hits,
+bounces inside its own hole and hits again on the way back. It was so before
+this change (on the old code, 17 of 22 single test shots did damage twice).
+Fixing it would roughly halve dart damage, so it is Paul's call, best made
+before tuning.
+
+Reviewed by Inkling-2-Mini on a V100: two remarks, neither a bug.
+
+Tests that needed a full pop now pin their own `popAt`; the B03 test at 15 m
+starts its F01 on 1 health, as the knockback moves it clear of slow bounces.
+
+Checked in the browser: blasts on F02, F07, F08 and F11, plain deaths on F01,
+F02 and F07, B09 in hand, both editor groups, and real shots from B02, B03,
+B05, B07 and B09 (some only down it, some take a piece, some burst it). Not
+verified: the feel in
+real play, the frame rate in a big fight (a blast costs 4 to 9 ms once), and
+B09's pump and reload motion.
+
 ### 2026-12-16: the controls card (pitch 3, first half) (Claude Opus 5.5)
 
 Asked: the controls card next. The result card is pushed and live (CI green).

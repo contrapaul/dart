@@ -44,7 +44,7 @@ export function buildTuningPanel(host: HTMLElement, f: PlacedFoamer, ctx: Tuning
   const own = mode === "own" ? f.tuning : undefined;
   const { spec, rig } = tunedOne(type, own, f.promoted === true);
   const fields = fieldsFor(type, own, f.promoted === true);
-  for (const group of ["Movement", "Health", "Size", "Damage dealt", "Attack speed", "Damage taken"] as const) {
+  for (const group of ["Movement", "Health", "Size", "Damage dealt", "Attack speed", "Damage taken", "Knockback", "Dying"] as const) {
     const rows = fields.filter((v) => v.field.group === group);
     if (!rows.length) continue;
     const h = document.createElement("h3");

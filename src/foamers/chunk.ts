@@ -11,7 +11,6 @@ import type { ShotChunk } from "../weapons/darts";
 export interface ChunkSpec {
   carveRadius: number;
   debrisMax: number;
-  push: number;
   /** At popAt the hole has grown from carveRadius to this many metres. */
   chunkGrowMaxMetres: number;
   /** At popAt the hole's own burst carries this many extra chunks. */

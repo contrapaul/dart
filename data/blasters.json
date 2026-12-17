@@ -131,14 +131,14 @@
     }
   },
   "B09": {
-    "_note": "R5-09: the railgun (design/blasters/B09.md). Pump-action on B07's launcher ammo (the same reserve and the same pickups: dartType is launcher), but it fires the new `rail` round: flat, 160 m/s, no blast, pierce 6. Each Foamer it passes takes its rail damage and loses every voxel part within boreRadius of the line; a breakable voxel wall is bored to boreDepth. `fireAs` is the dart type that actually leaves the muzzle; dartType stays the ammo name, so B07 and B09 share the launcher pool. Look: B07's model for now, Paul writes the name, the model and the story. Start values for Paul to tune on the range.",
-    "name": "[Paul]", "model": "/models/blasters/B07.glb",
+    "_note": "R5-09: the railgun (design/blasters/B09.md). Pump-action on B07's launcher ammo (the same reserve and the same pickups: dartType is launcher), but it fires the new `rail` round: flat, 160 m/s, no blast, pierce 6. Each Foamer it passes takes its rail damage and loses every voxel part within boreRadius of the line; a breakable voxel wall is bored to boreDepth. `fireAs` is the dart type that actually leaves the muzzle; dartType stays the ammo name, so B07 and B09 share the launcher pool. Look: its own model since 2026-12-17 (art/blasters/B09), a draft for Paul to approve; Paul writes the name and the story. Start values for Paul to tune on the range.",
+    "name": "[Paul]", "model": "/models/blasters/B09.glb",
     "mode": "pump", "dartType": "launcher", "fireAs": "rail", "dartsPerShot": 1, "spreadDeg": 0,
     "magSize": 3, "reserveMax": 18, "reserveStart": 12,
     "primeTime": 1.1, "reloadTime": 2.4, "autoReload": true,
     "muzzles": ["muzzle_1"],
-    "viewmodel": { "position": [0.18, -0.22, -0.32], "rotationDeg": [2, 5, 0], "scale": 0.85, "support": { "node": "pump", "at": [0, -0.003, -0.415] } },
-    "motion": { "kick": 0.08, "tiltDeg": 5, "return": 12, "triggerDeg": 15, "pumpTravel": 0.07, "drumStepDeg": 60, "magDrop": 0.18 },
+    "viewmodel": { "position": [0.18, -0.22, -0.32], "rotationDeg": [2, 5, 0], "scale": 0.85, "support": { "node": "pump", "at": [0, 0.02, -0.401] } },
+    "motion": { "kick": 0.08, "tiltDeg": 5, "return": 12, "triggerDeg": 15, "pumpTravel": 0.07, "magDrop": 0.18 },
     "mods": {}
   }
 }

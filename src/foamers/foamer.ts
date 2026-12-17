@@ -126,8 +126,8 @@ export class Foamer {
   sinkDrop = 0;
   sinkDepth = -1;
   sinkingNow = false;
-  /** The ragdoll's hinges (ENG-12), cleared when the sink starts. */
-  readonly ragdoll: { joint: RAPIER.ImpulseJoint; parent: RAPIER.RigidBody; child: RAPIER.RigidBody; anchorLocal: THREE.Vector3; pivotLocal: THREE.Vector3; kind: string; neutralQ: THREE.Quaternion; neutralAxisWorld: THREE.Vector3 }[] = [];
+  /** The ragdoll's joints (ENG-12), cleared when the sink starts. */
+  readonly ragdoll: { joint: RAPIER.ImpulseJoint; parent: RAPIER.RigidBody; child: RAPIER.RigidBody; anchorLocal: THREE.Vector3; pivotLocal: THREE.Vector3; kind: string; neutralQ: THREE.Quaternion }[] = [];
   /** Body pose at the start of each step for the downed Foamer (render
    *  interpolation), part id as key. */
   readonly ragdollPrev = new Map<string, { t: THREE.Vector3; q: THREE.Quaternion }>();
@@ -142,6 +142,9 @@ export class Foamer {
   readonly headPos = new THREE.Vector3();
   /** The eased motion, one step toward its state's target. */
   readonly motion: RigMotion = restMotion();
+  /** The shot hitKnock is adding up: its damage so far, the way it went and
+   *  when its last dart landed. */
+  readonly knock = { shot: -1, damage: 0, x: 0, z: 0, time: 0 };
   /** Times and amounts of recent damage, for the catastrophic window. */
   readonly recentDamage: { time: number; amount: number }[] = [];
   /** GAME-09b: dart damage tagged with the shot that dealt it, for the

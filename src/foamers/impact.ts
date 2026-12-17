@@ -15,8 +15,8 @@ import blastersJson from "../../data/blasters.json";
  *  window is kept: overkill sums one shot's darts inside it. */
 export interface CatastrophicSpec {
   window: number;
-  /** Below this the Foamer goes down, from it to popAt it chunks, at or
-   *  above it pops. */
+  /** Below this the Foamer goes down, from it to popAt part of it is blown
+   *  off, at or above popAt it pops. */
   chunkAt: number;
   popAt: number;
   /** The down's kill push is 1 + downPushShare x impact. */
@@ -30,7 +30,6 @@ export interface CatastrophicSpec {
   chunk: {
     carveRadius: number;
     debrisMax: number;
-    push: number;
     /** At popAt the hole has grown from carveRadius to chunkGrowMaxMetres. */
     chunkGrowMaxMetres: number;
     /** At popAt the hole's own burst carries this many extra chunks. */

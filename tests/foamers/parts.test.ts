@@ -684,6 +684,8 @@ describe("Foamer parts (ENG-10, rig F01)", () => {
     await settleAll(r, f);
     // A precisionHeavy dart (10 damage) on an F01 at 0.5 health: overkill
     // 9.5, impact 9.5 / 6 = 1.58, at or above popAt (1.5), so it pops.
+    // The game's popAt is Paul's to tune, so this pins one a dart can reach.
+    Object.assign(f, { spec: { ...f.spec, catastrophic: { ...f.spec.catastrophic, popAt: 1.5 } } });
     f.health = 0.5;
     const rootHandle = f.root.handle;
     const partHandles = [...f.parts.values()].map((p) => p.body.handle);

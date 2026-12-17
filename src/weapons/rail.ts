@@ -71,7 +71,7 @@ export interface RailTargets {
   readonly list: readonly RailFoamer[];
   blastDamage(
     f: RailFoamer, amount: number,
-    blast?: { point: THREE.Vector3; carveRadius: number; strength: number },
+    blast?: { point: THREE.Vector3; carveRadius: number; strength: number; dir?: THREE.Vector3 },
   ): void;
   blastCarve(f: RailFoamer, point: THREE.Vector3, radiusMetres: number): number;
 }
@@ -262,6 +262,7 @@ export class RailSystem {
       point: hit.point,
       carveRadius: RAIL.boreRadius,
       strength: RAIL.damage,
+      dir: hit.direction,
     });
   }
 

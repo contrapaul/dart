@@ -86,21 +86,38 @@
       "wearBreak": 0.4
     },
     "catastrophic": {
-      "_note": "PT-03: one impact number decides how a killed Foamer dies. overkill = the killing shot's damage on this Foamer inside window minus the health it had left before that shot (never below 0); near = 1 within the blaster's impact.fullMetres of the muzzle, falling to 0 at impact.zeroMetres (an explosion's kill uses near 1); impact = (overkill / max health) x near. Below chunkAt it goes down, pushed 1 + downPushShare x share of the way to popAt harder. From chunkAt to popAt it chunks: any tier, the hole grown from chunk.carveRadius to chunk.chunkGrowMaxMetres and the burst carrying up to chunk.debrisGrowMax extra chunks. At popAt and above it pops, the burst throwing up to popDebrisMax extra chunks at up to 1 + popPushShare times the speed. The debris system's own ring cap (data/destruction.json debris.max) stays hard above all of it. Replaces the pop rule's popTypes and share and the chunk rule's tiers, minShare and finishWeakened gates (Paul, 2026-11-08: base the explosiveness on the amount of overkill plus distance to target).",
+      "_note": "PT-03: one impact number decides how a killed Foamer dies. overkill = the killing shot's damage on this Foamer inside window minus the health it had left before that shot (never below 0); near = 1 within the blaster's impact.fullMetres of the muzzle, falling to 0 at impact.zeroMetres (an explosion's kill uses near 1); impact = (overkill / max health) x near. Below chunkAt it goes down as a ragdoll, pushed up to 1 + downPushShare times as hard. From chunkAt to popAt part of it is blown off (Paul, 2026-12-17: a localized blast). At popAt and above it is obliterated: everything bursts, with up to popDebrisMax extra chunks at up to 1 + popPushShare times the speed. popAt was 1.5 for darts and 3 for explosions until 2026-12-17; now one number for both, so most big hits take a piece and not the whole Foamer. The debris ring cap (data/destruction.json debris.max) stays hard above all of it.",
       "window": 0.1,
       "chunkAt": 0.5,
-      "popAt": 1.5,
+      "popAt": 4,
       "downPushShare": 1,
       "popDebrisMax": 40,
       "popPushShare": 1,
       "chunk": {
-        "_note": "GAME-09b: the chunk finish's carve. carveRadius is the hole's radius in metres at no impact, debrisMax the chunks its own burst throws, push the ragdoll's kill push multiplier along the shot. PT-03: chunkGrowMaxMetres and debrisGrowMax are the values at popAt, the hole and its burst growing with the impact.",
+        "_note": "The localized blast. carveRadius: the bite's radius in metres at no impact, grown to chunkGrowMaxMetres at popAt. heightShareMin, heightShareMax: it is never more than this share of the Foamer's height (at no impact, at popAt), so a small one is not gone at the first big hit. depthShare: how far inside the surface the bite's middle sits, as a share of the radius. ragged: how much its edge wanders, as a share of the radius. minPieceVoxels, minPieceShare: a lump smaller than either (the share is of the whole part) bursts instead of staying as a piece. popBelowShare: with less than this share of the Foamer left, it pops. throwSpeed: how fast loose pieces fly (m/s), lighter ones faster. debrisMax: foam chunks thrown, plus up to debrisGrowMax at popAt, at chunkSpeed times the usual speed.",
         "carveRadius": 0.35,
-        "debrisMax": 40,
-        "push": 1,
-        "chunkGrowMaxMetres": 0.6,
-        "debrisGrowMax": 40
+        "chunkGrowMaxMetres": 0.8,
+        "heightShareMin": 0.13,
+        "heightShareMax": 0.36,
+        "depthShare": 0.3,
+        "ragged": 0.18,
+        "minPieceVoxels": 40,
+        "minPieceShare": 0.12,
+        "popBelowShare": 0.12,
+        "throwSpeed": 5.5,
+        "debrisMax": 18,
+        "debrisGrowMax": 26,
+        "chunkSpeed": 1.6
       }
+    },
+    "hitKnock": {
+      "_note": "2026-12-17 (Paul): a living Foamer is knocked back a little by a hard hit. A shot whose darts do minDamage or more to it (a spread's darts count together) shoves it along the shot at speedPerDamage m/s a point, never over maxSpeed, easing off at decay (the share of speed lost a second), so it slides about speed / decay metres. waitSeconds after the shot's last dart it starts, so the first darts of a spread do not move the Foamer out of the way of the rest. tierShare scales it by the rig's tier: heavy ones barely move.",
+      "minDamage": 3,
+      "speedPerDamage": 0.45,
+      "maxSpeed": 4,
+      "decay": 7,
+      "waitSeconds": 0.05,
+      "tierShare": { "Fodder": 1, "Heavy": 0.45, "Elite": 0.35 }
     },
     "wound": {
       "coreShell": 1,
@@ -123,41 +140,46 @@
       "sinkSpeed": 0.35,
       "max": 8,
       "ragdoll": {
-        "_note": "ENG-12. density in kg/m^3 for the part cuboids. damping slows the fall to a limp, heavy foam feel. keepStride: share of a walking Foamer's speed its parts keep when it dies (the stride feeds the fall without deciding it). killSpeed: the killing shot tips the Foamer over about its feet, away from the shooter: every part gains this speed in m/s along the shot's horizontal direction, scaled by its height over the top of the body (feet barely move, the top moves most), so it falls without being thrown. limits: hinge range in radians about the part's local x axis, per part kind, measured from the pose it had when it went down (negative bends forward).",
+        "_note": "ENG-12, reworked 2026-12-17. density in kg/m^3 for the part boxes. damping slows the fall to a limp, heavy foam feel; gravityScale times the world's gravity. keepStride: share of a walking Foamer's speed its parts keep. killSpeed: how hard the killing shot throws it (m/s); where it lands decides how: high tips it back, low takes its feet, off to one side spins it by sideSpin. wobble and limbWobble: random spin (rad/s) for the whole body and for each limb, so no two deaths match. settleSeconds after it goes down, damping rises to settleDamping, so a heap of limbs comes to rest instead of twitching. solverIterations: extra work the physics puts into these joints. Joint limits in radians from the pose it died in: limits is the swing (negative forward), sideways is out from the body, twist is round the limb's own length.",
         "density": 60,
-        "linearDamping": 0.4,
-        "angularDamping": 1.5,
-        "keepStride": 0.4,
-        "killSpeed": 4,
+        "friction": 0.9,
+        "linearDamping": 0.3,
+        "angularDamping": 1.2,
+        "gravityScale": 1.5,
+        "solverIterations": 4,
+        "settleSeconds": 1.6,
+        "settleDamping": 6,
+        "keepStride": 0.5,
+        "killSpeed": 3.2,
+        "sideSpin": 1,
+        "wobble": 0.6,
+        "limbWobble": 2.5,
         "limits": {
-          "head": [
-            -0.7,
-            0.7
-          ],
-          "arm": [
-            -2.4,
-            0.4
-          ],
-          "leg": [
-            -1.8,
-            0.3
-          ],
-          "weapon": [
-            -1.5,
-            1.5
-          ],
-          "fin": [
-            -0.5,
-            0.5
-          ],
-          "ability": [
-            -0.5,
-            0.5
-          ],
-          "detail": [
-            -0.3,
-            0.3
-          ]
+          "head": [-0.8, 0.8],
+          "arm": [-2, 1],
+          "leg": [-1.7, 0.7],
+          "weapon": [-1.2, 1.2],
+          "fin": [-0.8, 0.8],
+          "ability": [-0.3, 0.3],
+          "detail": [-0.2, 0.2]
+        },
+        "sideways": {
+          "head": [-0.6, 0.6],
+          "arm": [-1.2, 1.2],
+          "leg": [-0.6, 0.6],
+          "weapon": [-0.7, 0.7],
+          "fin": [-0.6, 0.6],
+          "ability": [-0.2, 0.2],
+          "detail": [-0.2, 0.2]
+        },
+        "twist": {
+          "head": [-0.8, 0.8],
+          "arm": [-0.9, 0.9],
+          "leg": [-0.5, 0.5],
+          "weapon": [-0.6, 0.6],
+          "fin": [-0.4, 0.4],
+          "ability": [-0.15, 0.15],
+          "detail": [-0.15, 0.15]
         }
       }
     },

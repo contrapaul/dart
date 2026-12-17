@@ -11,7 +11,7 @@ import foamerData from "../../data/foamers.json";
 import rigData from "../../data/foamer-rigs.json";
 
 export type FieldGroup =
-  | "Movement" | "Health" | "Size" | "Damage dealt" | "Attack speed" | "Damage taken";
+  | "Movement" | "Health" | "Size" | "Damage dealt" | "Attack speed" | "Damage taken" | "Knockback" | "Dying";
 
 export interface TuningField {
   id: string;
@@ -151,12 +151,36 @@ export function fieldsFor(type: string, own?: FoamerTune, promoted = false): Fie
       (s) => (s as { weakpoint?: { damage?: number } }).weakpoint?.damage ?? 0,
       (_s, _r, v) => ({ spec: { weakpoint: { damage: v } } })));
   }
-  fields.push(numberField("catastrophic.chunkAt", "Damage taken", "chunk at (times)", "At what damage level a chunk flies off.", 0.05, 0.05, 2,
+  // Knocked back by darts, and how it dies (Paul, 2026-12-17).
+  type Knock = FoamerSpec["hitKnock"];
+  const knock = (key: "minDamage" | "speedPerDamage" | "maxSpeed" | "decay", label: string, title: string, step: number, min: number, max: number) =>
+    fields.push(numberField(`hitKnock.${key}`, "Knockback", label, title, step, min, max,
+      (s) => s.hitKnock[key], (_s, _r, v) => ({ spec: { hitKnock: { [key]: v } as Partial<Knock> } })));
+  knock("minDamage", "knocked back from (hp)", "The least damage one shot must do to knock it back. A spread's darts are added up.", 0.5, 0, 50);
+  knock("speedPerDamage", "knock per damage (m/s)", "How much shove each point of damage gives.", 0.05, 0, 3);
+  knock("maxSpeed", "hardest knock (m/s)", "The shove never starts faster than this.", 0.5, 0, 15);
+  knock("decay", "knock slows (per s)", "Higher stops it sooner. It slides about the knock speed divided by this, in metres.", 0.5, 1, 20);
+
+  fields.push(numberField("catastrophic.chunkAt", "Dying", "part blown off at (times)", "From this much spare damage, part of it is blown off. 1 is spare damage equal to its full health.", 0.05, 0.05, 10,
     (s) => s.catastrophic.chunkAt,
     (_s, _r, v) => ({ spec: { catastrophic: { chunkAt: v } } })));
-  fields.push(numberField("catastrophic.popAt", "Damage taken", "pop at (times)", "At what damage level the Foamer pops.", 0.1, 0.5, 5,
+  fields.push(numberField("catastrophic.popAt", "Dying", "obliterated at (times)", "From this much spare damage, all of it bursts.", 0.1, 0.5, 20,
     (s) => s.catastrophic.popAt,
     (_s, _r, v) => ({ spec: { catastrophic: { popAt: v } } })));
+  const blast = (key: "carveRadius" | "chunkGrowMaxMetres" | "heightShareMax" | "throwSpeed", label: string, title: string, step: number, min: number, max: number) =>
+    fields.push(numberField(`catastrophic.chunk.${key}`, "Dying", label, title, step, min, max,
+      (s) => s.catastrophic.chunk[key], (_s, _r, v) => ({ spec: { catastrophic: { chunk: { [key]: v } } } })));
+  blast("carveRadius", "smallest bite (m)", "Radius of the hole when a part is only just blown off.", 0.05, 0.05, 2);
+  blast("chunkGrowMaxMetres", "biggest bite (m)", "Radius of the hole just short of obliterated.", 0.05, 0.05, 2);
+  blast("heightShareMax", "bite limit (share of height)", "The bite is never wider than this share of its height, so small Foamers keep some foam.", 0.02, 0.1, 1);
+  blast("throwSpeed", "loose parts fly (m/s)", "How fast blown off pieces are thrown.", 0.5, 0, 15);
+  const limp = (key: "killSpeed" | "sideSpin" | "limbWobble" | "angularDamping", label: string, title: string, step: number, min: number, max: number) =>
+    fields.push(numberField(`down.ragdoll.${key}`, "Dying", label, title, step, min, max,
+      (s) => s.down.ragdoll[key], (_s, _r, v) => ({ spec: { down: { ragdoll: { [key]: v } } } })));
+  limp("killSpeed", "body thrown (m/s)", "How hard the killing shot throws the limp body.", 0.2, 0, 12);
+  limp("sideSpin", "spin from a side hit (times)", "How much a shot to one side turns the body.", 0.1, 0, 4);
+  limp("limbWobble", "loose limbs (rad/s)", "How wildly each limb starts to swing.", 0.5, 0, 12);
+  limp("angularDamping", "limb stiffness", "Higher makes the body fall slower and swing less.", 0.1, 0, 8);
 
   return fields.map((field) => {
     const value = field.get(spec, rig);

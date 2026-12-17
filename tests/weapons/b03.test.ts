@@ -116,7 +116,10 @@ describe("PT-03 stage 2: the B03's impact from distance", () => {
     hold(r, f);
     await settle(r);
     // 15 m is past the B03's zeroMetres 12: near is 0, so all the overkill
-    // buys is a harder down push, capped at the no-impact down.
+    // buys is a harder down push, capped at the no-impact down. On 1 health
+    // the first darts finish it: they now knock it back a little, so the
+    // slow ones that bounce off the floor may miss.
+    f.health = 1;
     const out = await pull(r, f, ["both"], 7);
     expect(out.popped).toBe(0);
     expect(out.chunks).toBe(0);

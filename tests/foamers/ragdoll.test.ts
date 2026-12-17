@@ -5,6 +5,7 @@
  */
 import { beforeAll, describe, expect, it } from "vitest";
 import * as THREE from "three";
+import { eachSolid } from "../../src/foamers/blast-apart";
 import RAPIER from "@dimforge/rapier3d-compat";
 import { linearColorTable } from "../../src/voxel/materials";
 import { greedyMesh } from "../../src/voxel/mesher";
@@ -23,7 +24,6 @@ import { SOLID_QUERY_GROUPS, groups } from "../../src/physics/world";
 const DT = 1 / 60;
 const SPEC = foamerData.test;
 const RIG = (rigData.rigs as unknown as GameRig[]).find((r) => r.id === "F01")!;
-const VS = RIG.voxelSize;
 
 function fakeMesher(): Mesher {
   const colors = linearColorTable();
@@ -85,25 +85,6 @@ async function kill(r: R, f: Foamer, part: FoamerPart, dir: THREE.Vector3,
   expect(f.state, `went down (state was ${f.state})`).toBe("down");
   return centreOf(part).clone();
 }
-/** The lowest world point of the part's ragdoll cuboid collider. */
-const _mcQ = new THREE.Quaternion();
-const _mcV = new THREE.Vector3();
-function minCorner(part: FoamerPart): number {
-  const t = part.body.translation();
-  const q = part.body.rotation();
-  _mcQ.set(q.x, q.y, q.z, q.w);
-  const sz = part.spec.size;
-  let m = Infinity;
-  for (const cx of [0, 1]) for (const cy of [0, 1]) for (const cz of [0, 1]) {
-    _mcV.set(
-      cx ? sz[0] * VS - 0.02 : 0.02,
-      cy ? sz[1] * VS - 0.02 : 0.02,
-      cz ? sz[2] * VS - 0.02 : 0.02,
-    ).applyQuaternion(_mcQ);
-    m = Math.min(m, _mcV.y + t.y);
-  }
-  return m;
-}
 beforeAll(async () => { await RAPIER.init(); });
 
 describe("Foamer ragdoll (ENG-12, rig F01)", () => {
@@ -154,8 +135,13 @@ describe("Foamer ragdoll (ENG-12, rig F01)", () => {
     await kill(r, f, f.parts.get("body")!, new THREE.Vector3(0, 0, -1), player);
     for (let i = 0; i < 180; i++) tick(r, player);
     expect(centreOf(f.parts.get("body")!).y, "body centre below 0.6 m").toBeLessThan(0.6);
+    // Each piece's lowest foam (its empty box corners may dip below).
     for (const p of f.parts.values()) {
-      expect(minCorner(p), `${p.spec.id} at or near the floor, not sunk in`).toBeGreaterThanOrEqual(-0.05);
+      let low = Infinity;
+      eachSolid(p.volume, p.spec.size, (x, y, z) => {
+        low = Math.min(low, p.voxelToWorld(new THREE.Vector3(x + 0.5, y + 0.5, z + 0.5)).y);
+      });
+      expect(low, `${p.spec.id} at or near the floor, not sunk in`).toBeGreaterThanOrEqual(-0.05);
     }
   });
 
@@ -231,40 +217,35 @@ describe("Foamer ragdoll (ENG-12, rig F01)", () => {
     }
   });
 
-  it("6. limits: through 3 s after a kill, every hinge angle stays within its limits plus 0.1 rad", async () => {
+  it("6. limits: through 3 s after a kill, no limb turns past its joint's limits", async () => {
     const r = rig();
     const player = new THREE.Vector3(0, 1.6, 8);
     const f = r.foamers.spawn(new THREE.Vector3(0, 0, 0))!;
     r.world.step();
     await settleAll(r, f);
     await kill(r, f, f.parts.get("body")!, new THREE.Vector3(0, 0, -1), player);
-    const _qP = new THREE.Quaternion(), _qC = new THREE.Quaternion();
-    const _x0 = new THREE.Vector3(), _x1 = new THREE.Vector3();
-    const angleOf = (link: (typeof f.ragdoll)[number]): number => {
-      const rp = link.parent.rotation();
-      const rc = link.child.rotation();
-      _qP.set(rp.x, rp.y, rp.z, rp.w).invert();
-      _qC.set(rc.x, rc.y, rc.z, rc.w);
-      // neutralQ = parent^-1 * child at creation, so the rel quaternion at
-      // creation was neutralQ. The rotation rel^-1 * neutralQ is the twist
-      // about the hinge axis since creation; signed about x0 = axis in the
-      // neutral frame (child local x).
-      const rel = _qP.clone().multiply(_qC);
-      const rot = rel.clone().invert().multiply(link.neutralQ).normalize();
-      _x0.set(1, 0, 0).applyQuaternion(link.neutralQ).normalize();
-      _x1.set(1, 0, 0).applyQuaternion(rot).normalize();
-      return Math.atan2(_x0.clone().cross(_x1).dot(_x0), _x0.dot(_x1));
+    // The turn since death, as a rotation vector in the child's own axes.
+    const turnOf = (link: (typeof f.ragdoll)[number]): THREE.Vector3 => {
+      const p = new THREE.Quaternion().copy(link.parent.rotation() as THREE.Quaternion);
+      const c = new THREE.Quaternion().copy(link.child.rotation() as THREE.Quaternion);
+      const d = p.multiply(link.neutralQ).invert().multiply(c).normalize();
+      if (d.w < 0) d.set(-d.x, -d.y, -d.z, -d.w);
+      const s = Math.hypot(d.x, d.y, d.z);
+      return new THREE.Vector3(d.x, d.y, d.z).multiplyScalar(s < 1e-6 ? 2 : (2 * Math.atan2(s, d.w)) / s);
     };
+    const rag = SPEC.down.ragdoll as unknown as Record<string, Record<string, number[]>>;
+    let most = 0;
     for (let i = 0; i < 180; i++) {
       tick(r, player);
       for (const link of f.ragdoll) {
-        const lim = (SPEC.down.ragdoll.limits as Record<string, number[]>)[link.kind] ?? [-0.5, 0.5];
-        const a = angleOf(link);
-        const t = ((i + 1) * DT).toFixed(2);
-        expect(a, `hinge ${link.kind} at t=${t} s above its low limit`).toBeGreaterThanOrEqual(lim[0] - 0.1);
-        expect(a, `hinge ${link.kind} at t=${t} s below its high limit`).toBeLessThanOrEqual(lim[1] + 0.1);
+        // No limb turns further than all three of its limits together allow.
+        const reach = ["limits", "sideways", "twist"].map((k) => Math.max(...rag[k]![link.kind]!.map(Math.abs)));
+        const turn = turnOf(link).length();
+        most = Math.max(most, turn);
+        expect(turn, `${link.kind} at step ${i}`).toBeLessThanOrEqual(Math.hypot(...reach) + 0.25);
       }
     }
+    expect(most, "the limbs do swing").toBeGreaterThan(0.3);
   });
 
   it("7. pass through: a ray in SOLID_QUERY_GROUPS through a lying ragdoll hits nothing of it, and a dart fired through it does not count a hit", async () => {
@@ -465,5 +446,28 @@ describe("Foamer ragdoll (ENG-12, rig F01)", () => {
         }
       }
     }
+  });
+
+  it("12. where it is hit decides how it falls: two sides turn it opposite ways, and the same shot twice does not end the same", async () => {
+    const player = new THREE.Vector3(0, 1.6, 8);
+    const r = rig();
+    const turn = async (side: number) => {
+      const f = r.foamers.spawn(new THREE.Vector3(0, 0, 0))!;
+      r.world.step();
+      await settleAll(r, f);
+      tick(r, player);
+      f.health = 0.2;
+      const c = centreOf(f.parts.get("body")!);
+      r.darts.fire(c.add(new THREE.Vector3(side, 0.1, 1)), new THREE.Vector3(0, 0, -1), "standard");
+      for (let i = 0; i < 90 && f.state !== "down"; i++) tick(r, player);
+      expect(f.state).toBe("down");
+      const spin = f.parts.get("body")!.body.angvel().y;
+      for (let i = 0; i < 400 && r.foamers.downed.includes(f); i++) tick(r, player);
+      return spin;
+    };
+    const right = await turn(0.18), left = await turn(-0.18), again = await turn(0.18);
+    expect(Math.sign(right)).toBe(-Math.sign(left));
+    expect(Math.abs(right - left)).toBeGreaterThan(2);
+    expect(again).not.toBeCloseTo(right, 3);
   });
 });

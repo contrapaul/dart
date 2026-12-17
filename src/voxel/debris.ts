@@ -85,7 +85,7 @@ export class DebrisSystem {
    * Spawn chunks for a carve. Positions are in the volume's voxel space;
    * toWorld maps a voxel-space point to world space. PT-03: speedShare
    * multiplies the launch speed, so a big impact throws its foam harder
-   * (the ring cap stays the cap).
+   * (the ring cap stays the cap). Returns how many chunks it threw.
    */
   spawn(
     removed: RemovedVoxel[],
@@ -93,8 +93,8 @@ export class DebrisSystem {
     voxelSize: number,
     toWorld: (v: THREE.Vector3) => THREE.Vector3,
     speedShare = 1,
-  ) {
-    if (removed.length === 0) return;
+  ): number {
+    if (removed.length === 0) return 0;
     const count = Math.min(T.perCarveMax, Math.max(1, Math.round(removed.length / T.voxelsPerPiece ** 2)));
     const size = voxelSize * T.voxelsPerPiece * 0.6;
     const c = toWorld(centre.clone());
@@ -107,6 +107,7 @@ export class DebrisSystem {
       const speed = (T.minSpeed + Math.random() * (T.maxSpeed - T.minSpeed)) * speedShare;
       this.add(pos, dir.multiplyScalar(speed).setY(dir.y + T.upBoost), size, v.material);
     }
+    return count;
   }
 
   /** GAME-10a: a burst of loose foam chunks at a world point (a foam ball

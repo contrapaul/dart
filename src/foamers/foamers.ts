@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import type RAPIER from "@dimforge/rapier3d-compat";
 import RAPIER_V from "@dimforge/rapier3d-compat";
-import { CAPSULE_GROUPS, DEBRIS_GROUPS, RAGDOLL_GROUPS, SOLID_QUERY_GROUPS } from "../physics/world";
+import { CAPSULE_GROUPS, DEBRIS_GROUPS, SOLID_QUERY_GROUPS } from "../physics/world";
 import type { Rapier } from "../physics/world";
 import type { Mesher } from "../voxel/pieces";
 import type { DebrisSystem } from "../voxel/debris";
@@ -10,10 +10,10 @@ import type { VoxelTarget } from "../weapons/impacts";
 import dartTuning from "../../data/darts.json";
 import { materialId, material, EMPTY, linearColorTable } from "../voxel/materials";
 import { CHUNK_SIZE } from "../voxel/chunk";
-import { carveSphere } from "../voxel/carve";
+import { carveSphere, type RemovedVoxel } from "../voxel/carve";
 import { chooseBurstVoxels } from "./head-burst";
 import { Foamer, type FoamerSpec, type GameRig } from "./foamer";
-import type { FoamerPart } from "./foamer-part";
+import { FoamerPart } from "./foamer-part";
 import { armourOf, plateFaces } from "./armour";
 import { SpawnFx } from "./spawn-fx";
 import { voxelFoamMaterial } from "../render/foam-material";
@@ -22,7 +22,9 @@ import { SPAWN_IN, spawnInPose } from "./spawn-in";
 import { SPURT, spurtsFoam } from "./spurt";
 import { coneDirection } from "../voxel/spray";
 import { addShotDamage, shotSummary, chunkRadius } from "./chunk";
-import { judgeImpact, downPushOf, impactChunkRadius, chunkDebrisExtra, popBurstBoost, DEFAULT_IMPACT } from "./impact";
+import { judgeImpact, downPushOf, growthOf, impactChunkRadius, chunkDebrisExtra, popBurstBoost, DEFAULT_IMPACT } from "./impact";
+import { eachSolid, holderOf, holdOf, lumpsOf, ripSphere } from "./blast-apart";
+import { boxPoint, buildRagdoll, wholeLinks, type Kill, type RagdollLink } from "./ragdoll";
 import { chargeOf, type ChargeSpec } from "./charge";
 import {
   bandReaches, leapFlight, leapOf, landingPoint, shockwaveOf, slamOf,
@@ -42,7 +44,6 @@ import { BALL_MATERIAL } from "./projectiles";
 import { makeRng } from "../audio/synth";
 import { decideCharge } from "../ai/f05-brain";
 import foamerData from "../../data/foamers.json";
-import blastData from "../../data/explosion.json";
 import playerData from "../../data/player.json";
 import rigData from "../../data/foamer-rigs.json";
 import aiData from "../../data/ai.json";
@@ -73,6 +74,10 @@ const SPAWNER = foamerData.spawner;
 // One source for rig shape, speed and health: data/foamer-rigs.json.
 const RIGS = rigData.rigs as unknown as GameRig[];
 const CORE = materialId("foam-core");
+/** A localized blast: voxels per burst of chunks, and how many pieces one
+ *  part may be cut into (the cap on new bodies). */
+const CHUNK_BATCH = 126;
+const MAX_SPLIT = 2;
 // GAME-10b: how close a charging Darter's centre comes to the player's
 // before it counts as a hit: its capsule radius (0.27 m from the rig) plus
 // the player's (0.35 m, data/player.json), and a little slack for a step.
@@ -268,13 +273,9 @@ const _topP = new THREE.Vector3();
 const _topQ = new THREE.Quaternion();
 const _topV = new THREE.Vector3();
 const _sc = new THREE.Vector3();
-const _kbB = new THREE.Vector3(); // kill push: a part's centre
-const _kbV = new THREE.Vector3(); // kill push: the shot's horizontal direction
 const _exitC = new THREE.Vector3(); // PT-03: the pierce exit carve centre
 const _blastP = new THREE.Vector3(); // PT-05: a part's box centre, for the blast
 const _blastQ = new THREE.Vector3(); // PT-05: a blast carve's centre, per part
-/** PT-05: a blast kill's impact at or above this is total obliteration. */
-const OBLITERATE_AT: number = blastData.obliterateAt;
 /** PT-05: the blast's wall ray, from the point to a part. */
 const _blastRay = new RAPIER_V.Ray({ x: 0, y: 0, z: 0 }, { x: 0, y: 0, z: -1 });
 const EXCLUDE_SENSORS = 8;
@@ -384,6 +385,8 @@ export class FoamerSystem {
   private readonly spurtExpiry = new Float64Array(SPURT.maxLive);
   private spurtNext = 0;
   private readonly spurtRng = makeRng(SPURT.seed);
+  /** Seeded: no two deaths in a run alike, the same run the same. */
+  private readonly deathRng = makeRng(0xd0f);
   /** Fallen pieces, oldest first. Capped at brokenParts.max. */
   readonly broken: BrokenPiece[] = [];
   /** Downed Foamers, in the order they went down (oldest first). */
@@ -783,6 +786,7 @@ export class FoamerSystem {
         if (f.spawnLeft === 0) setTeleportColliders(f, true);
         continue;
       }
+      if (f.state !== "down" && !f.dyingHit) this.spendHit(f);
       // Downed Foamers keep stepping (lie, sink) but no longer walk.
       // GAME-09b: a dying Foamer (its kill held for the rest of its shot)
       // keeps its colliders and its pose, and does nothing else.
@@ -2289,6 +2293,7 @@ export class FoamerSystem {
       );
     }
     this.stats.hits++;
+    this.hitKnock(f, hit, dmg);
     // ENG-08 stage 3b: being shot wakes it (the brain's tookDamage).
     f.damageSinceStep = true;
     this.paintWound(f, part, hit);
@@ -2388,8 +2393,9 @@ export class FoamerSystem {
     if (verdict.outcome === "pop") {
       this.pop(f, verdict.impact);
     } else if (verdict.outcome === "chunk" && sum && hit?.shot) {
-      // GAME-09b: the shot blows a hole through it instead.
-      this.chunk(f, hit, verdict.impact);
+      // GAME-09b: the shot blows a piece of it away instead.
+      const base = hit.shot.chunk ? chunkRadius(spec.chunk, hit.shot.chunk) : spec.chunk.carveRadius;
+      this.blowApart(f, sum.mean, hit.direction, base, verdict.impact);
     } else {
       // R5-10 (lead): killed by a headshot, the head bursts and stays on.
       const headHit = f.headKillHit;
@@ -2398,7 +2404,7 @@ export class FoamerSystem {
         f.headBursted = true;
         this.burstHead(f, head, headHit);
       }
-      this.goDown(f, hit ?? undefined, downPushOf(spec, verdict.impact));
+      this.goDown(f, { dir: hit?.direction, point: hit?.point, push: downPushOf(spec, verdict.impact) });
     }
   }
 
@@ -2467,7 +2473,7 @@ export class FoamerSystem {
    *  "it can down or pop"). */
   blastDamage(
     f: Foamer, amount: number,
-    blast?: { point: THREE.Vector3; carveRadius: number; strength: number },
+    blast?: { point: THREE.Vector3; carveRadius: number; strength: number; dir?: THREE.Vector3 },
   ): void {
     if (f.state === "down") return;
     if (f.dyingHit) return;
@@ -2484,7 +2490,7 @@ export class FoamerSystem {
       // The kill's impact reads the blast's strength at its centre (the
       // shot), not the amount the falloff left here: a big blast 1 m from a
       // small Foamer is still a big blast (PT-05 stage 2).
-      if (blast) this.blastKill(f, blast.point, blast.strength, blast.carveRadius, healthBefore);
+      if (blast) this.blastKill(f, blast.point, blast.strength, blast.carveRadius, healthBefore, blast.dir);
       else this.resolveKill(f, null);
       return;
     }
@@ -2539,36 +2545,44 @@ export class FoamerSystem {
 
   /** PT-05 stage 2: a blast kill, judged by the same impact rule a dart's
    *  kill uses, with the blast's damage as the shot and near 1 (its damage
-   *  already falls off with distance). Below chunkAt it goes down; in the
-   *  chunk band the hole is carved at the point and it goes down with the
-   *  hole in it; at popAt it pops, the foam thrown outward from the point;
-   *  at obliterateAt and above it is obliterated: every part bursts into
-   *  foam and nothing is left (inside the debris caps). */
+   *  already falls off with distance). Below chunkAt it goes down, thrown
+   *  away from the blast; in the chunk band the side facing the blast is
+   *  blown off (2026-12-17); at popAt and above it is obliterated, the foam
+   *  thrown outward from the point. `dir` is the way a round that bores
+   *  through was going (B09); a blast pushes straight out from its point. */
   private blastKill(
     f: Foamer, point: THREE.Vector3, damage: number, carveRadius: number,
-    healthBefore: number,
+    healthBefore: number, dir?: THREE.Vector3,
   ) {
     const spec = f.spec.catastrophic;
     const verdict = judgeImpact(spec, null, damage, healthBefore, f.maxHealth, 0);
-    if (verdict.impact >= OBLITERATE_AT) {
-      this.pop(f, verdict.impact, point);
-      return;
-    }
     if (verdict.outcome === "pop") {
       this.pop(f, verdict.impact, point);
       return;
     }
+    const away = dir ?? f.centre.clone().setY(f.centre.y + f.height * 0.5).sub(point);
     if (verdict.outcome === "chunk") {
-      // The hole is the profile's Foamer carve, grown with the impact; at
-      // least the level carve's own, so it always shows.
-      this.blastCarve(
-        f, point, Math.max(carveRadius, impactChunkRadius(spec, carveRadius, verdict.impact)),
-      );
-      this.stats.chunks++;
-      this.goDown(f, undefined, downPushOf(spec, verdict.impact));
+      this.blowApart(f, this.nearestFoam(f, point), away, Math.max(carveRadius, spec.chunk.carveRadius), verdict.impact);
       return;
     }
-    this.goDown(f, undefined, downPushOf(spec, verdict.impact));
+    this.goDown(f, { dir: away, point: dir ? point : undefined, push: downPushOf(spec, verdict.impact) });
+  }
+
+  /** The solid voxel of the Foamer nearest a world point, in world space. */
+  private nearestFoam(f: Foamer, point: THREE.Vector3): THREE.Vector3 {
+    let best = Infinity;
+    const at = point.clone();
+    for (const part of f.parts.values()) {
+      const c = part.worldToVoxel(_chunkC.copy(point)).clone();
+      const near = new THREE.Vector3();
+      let d2 = Infinity;
+      eachSolid(part.volume, part.spec.size, (x, y, z) => {
+        const d = (x + 0.5 - c.x) ** 2 + (y + 0.5 - c.y) ** 2 + (z + 0.5 - c.z) ** 2;
+        if (d < d2) { d2 = d; near.set(x + 0.5, y + 0.5, z + 0.5); }
+      });
+      if (d2 < best) { best = d2; at.copy(part.voxelToWorld(near)); }
+    }
+    return at;
   }
 
   /** PT-05: the sphere of a blast reaches a Foamer's parts, not only its
@@ -2613,6 +2627,46 @@ export class FoamerSystem {
     // every ray: a hit at the start is not a wall in the way.
     if (hit !== null && hit.timeOfImpact <= 1e-4) return false;
     return hit !== null;
+  }
+
+  /** 2026-12-17 (Paul): a hard enough shot knocks a living Foamer back a
+   *  little (data/foamers.json hitKnock). A spread's darts are added up, so
+   *  a close shotgun blast counts as one hit. This only adds them up:
+   *  spendHit shoves once the shot has landed, or its first darts would move
+   *  the Foamer out of the way of the rest. */
+  private hitKnock(f: Foamer, hit: DartHit, damage: number) {
+    const id = hit.shot?.id ?? -1;
+    const k = f.knock;
+    if (k.shot !== id || (id < 0 && k.damage === 0)) {
+      // The first dart sets the way: one bouncing about in its own hole hits
+      // again going backward.
+      k.shot = id;
+      k.damage = 0;
+      k.x = hit.direction.x;
+      k.z = hit.direction.z;
+    }
+    k.damage += damage;
+    k.time = this.time;
+  }
+
+  /** The shove itself, a moment after the shot's last dart (a spread from
+   *  across the room lands over a few steps). It is
+   *  the same knock speed a blast gives, so a wall stops it and nothing
+   *  teleports. */
+  private spendHit(f: Foamer) {
+    const K = f.spec.hitKnock, k = f.knock;
+    if (k.damage === 0 || this.time < k.time + K.waitSeconds) return;
+    const damage = k.damage;
+    k.damage = 0;
+    if (damage < K.minDamage || f.state === "fall" || f.state === "finish") return;
+    const share = (K.tierShare as Record<string, number>)[f.rig.tier] ?? 1;
+    const speed = Math.min(K.maxSpeed, damage * K.speedPerDamage) * share;
+    const flat = Math.hypot(k.x, k.z);
+    // A bigger shove already under way (a blast) is not cut short.
+    if (flat < 1e-3 || speed <= Math.hypot(this.knockVX.get(f) ?? 0, this.knockVZ.get(f) ?? 0)) return;
+    this.knockVX.set(f, (k.x / flat) * speed);
+    this.knockVZ.set(f, (k.z / flat) * speed);
+    this.knockDecay.set(f, K.decay);
   }
 
   /** PT-05: the blast's timed shove. It sets the Foamer's own knock speed
@@ -2694,44 +2748,123 @@ export class FoamerSystem {
     return f;
   }
 
-  /** GAME-09b: the chunk finish. Carve a sphere at the shot's mean hit
-   *  point through every part it reaches, throw the removed foam out as one
-   *  burst (inside the debris caps and chunk.debrisMax plus the impact's
-   *  extra), and go down with the hole in it, pushed hard along the shot.
-   *  PT-03: the hole's radius and its debris count grow with `impact`, so
-   *  any tier can chunk and a big kill carves a big hole. A part the carve
-   *  took below its break line breaks off on the next step's wear check.
-   *  Pops are untouched: a chunk is never a pop. */
-  private chunk(f: Foamer, hit: DartHit, impact: number) {
-    const shot = hit.shot!;
-    const sum = shotSummary(f.shotDamage, shot.id, this.time, f.spec.catastrophic.window)!;
-    const spec = f.spec.catastrophic.chunk;
-    // A blaster or mod with no chunk block of its own carves with the
-    // Foamer-wide one (review fix: the card's chunk band is for every shot).
-    const base = shot.chunk ? chunkRadius(spec, shot.chunk) : spec.carveRadius;
-    const r = impactChunkRadius(f.spec.catastrophic, base, impact);
-    let left = spec.debrisMax + chunkDebrisExtra(f.spec.catastrophic, impact);
-    // The mean point is world space; each part carves it in its own voxel
-    // space, so a hole through a hip takes the body and the leg. The debris
-    // goes out of the part that lost it, as a pop's does.
-    for (const part of f.parts.values()) {
-      if (left <= 0) break;
-      const vs = part.volume.voxelSize;
-      const rv = r / vs;
-      const c = part.worldToVoxel(_chunkC.copy(sum.mean));
-      const sz = part.spec.size;
-      // Skip a part the sphere cannot reach: its box plus the radius.
-      if (c.x < -rv || c.y < -rv || c.z < -rv) continue;
-      if (c.x > sz[0] + rv || c.y > sz[1] + rv || c.z > sz[2] + rv) continue;
-      const removed = carveSphere(part.volume, c.x, c.y, c.z, rv).slice(0, left);
-      if (removed.length === 0) continue;
-      left -= removed.length;
-      this.debris.spawn(removed, c, vs, (v) => part.voxelToWorld(v));
+  /** The localized blast (2026-12-17, over GAME-09b's chunk finish): a
+   *  ragged bite comes out where the shot landed, its radius growing with
+   *  the impact, through every part it reaches. A part left with almost
+   *  nothing bursts whole. A part cut in two becomes two pieces, and a joint
+   *  holds only where the foam it sat in is still there, so a hit at the
+   *  waist drops the legs and throws the top, and one at a shoulder takes
+   *  the arm. What is left goes limp (ragdoll.ts). When next to nothing is
+   *  left, it is a pop. */
+  private blowApart(f: Foamer, point: THREE.Vector3, dir: THREE.Vector3, base: number, impact: number) {
+    const cat = f.spec.catastrophic, spec = cat.chunk;
+    const vs = f.rig.voxelSize;
+    const grown = growthOf(cat, impact);
+    const radius = Math.min(
+      impactChunkRadius(cat, base, impact),
+      f.height * (spec.heightShareMin + (spec.heightShareMax - spec.heightShareMin) * grown),
+    );
+    const way = dir.clone().normalize();
+    // The bite sits a little inside the surface the shot met.
+    const centre = point.clone().addScaledVector(way, radius * spec.depthShare);
+
+    // What holds each joint, read while it is whole.
+    const joints = wholeLinks(f).map(({ parent, child, spec: cs }) => ({
+      parent, child, spec: cs,
+      parentHold: holdOf(parent.volume, parent.spec.size, boxPoint(parent.spec.size, cs.at ?? [0, 0, 0])),
+      childHold: holdOf(child.volume, cs.size, boxPoint(cs.size, cs.pivot ?? [0, 1, 0])),
+    }));
+
+    // Chunks for the whole burst, shared out so no one part spends them all.
+    let chunks = spec.debrisMax + chunkDebrisExtra(cat, impact);
+    const throwFoam = (part: FoamerPart, voxels: RemovedVoxel[]) => {
+      const c = part.worldToVoxel(_chunkC.copy(centre)).clone();
+      for (let i = 0; i < voxels.length && chunks > 0; i += CHUNK_BATCH) {
+        chunks -= this.debris.spawn(
+          voxels.slice(i, i + CHUNK_BATCH), c, vs * f.spec.popChunkScale, (v) => part.voxelToWorld(v),
+          spec.chunkSpeed,
+        );
+      }
+    };
+
+    const pieces = new Map<FoamerPart, FoamerPart[]>();
+    let before = 0, after = 0;
+    for (const part of [...f.parts.values()]) {
+      before += part.startVoxels;
+      const size = part.spec.size;
+      const removed = ripSphere(
+        part.volume, size, part.worldToVoxel(_chunkC.copy(centre)), radius / vs, spec.ragged, CORE,
+      );
+      pieces.set(part, [part]);
+      if (removed.length === 0) { after += part.voxelCount; continue; }
+      // Crumbs and nearly spent parts burst with the rest of the bite.
+      const least = Math.max(spec.minPieceVoxels, part.startVoxels * spec.minPieceShare);
+      const keep: RemovedVoxel[][] = [];
+      for (const lump of lumpsOf(part.volume, size)) {
+        if (lump.length >= least && keep.length < MAX_SPLIT) keep.push(lump);
+        else {
+          for (const v of lump) part.volume.set(v.x, v.y, v.z, EMPTY);
+          removed.push(...lump);
+        }
+      }
+      throwFoam(part, removed);
+      if (keep.length === 0) {
+        pieces.set(part, []);
+        this.dropPart(f, part);
+        continue;
+      }
+      for (const lump of keep.slice(1)) pieces.get(part)!.push(this.splitPart(f, part, lump));
+      for (const lump of keep) after += lump.length;
     }
-    // The hole's own burst, before the down's topple: not a pop.
+    if (after < before * spec.popBelowShare) {
+      this.pop(f, impact, point);
+      return;
+    }
+
+    const links: RagdollLink[] = [];
+    for (const j of joints) {
+      const ps = pieces.get(j.parent)!, cs = pieces.get(j.child)!;
+      const a = holderOf(j.parentHold, ps.map((p) => p.volume));
+      const b = holderOf(j.childHold, cs.map((p) => p.volume));
+      if (a >= 0 && b >= 0) links.push({ parent: ps[a]!, child: cs[b]!, spec: j.spec });
+    }
     this.stats.chunks++;
-    sound(this, "chunk", f, sum.mean);
-    this.goDown(f, hit, spec.push);
+    sound(this, "chunk", f, point);
+    this.goDown(f, {
+      dir: way, point, links,
+      blast: { centre, speed: spec.throwSpeed * (0.6 + 0.4 * grown) },
+    });
+  }
+
+  /** A part the blast left nothing of: out of the Foamer and the world. */
+  private dropPart(f: Foamer, part: FoamerPart) {
+    const t = this.targets.indexOf(part);
+    if (t >= 0) this.targets.splice(t, 1);
+    f.parts.delete(part.spec.id);
+    part.dispose(this.world);
+  }
+
+  /** Moves one lump of a part into a piece of its own, in the same place. */
+  private splitPart(f: Foamer, part: FoamerPart, lump: RemovedVoxel[]): FoamerPart {
+    let n = 2;
+    while (f.parts.has(`${part.spec.id}~${n}`)) n++;
+    const piece = new FoamerPart(
+      this.rapier, this.world, this.mesher,
+      { ...part.spec, id: `${part.spec.id}~${n}` }, part.volume.voxelSize, f.rig.material, part.hp,
+    );
+    eachSolid(piece.volume, part.spec.size, (x, y, z) => { piece.volume.set(x, y, z, EMPTY); });
+    for (const v of lump) {
+      part.volume.set(v.x, v.y, v.z, EMPTY);
+      piece.volume.set(v.x, v.y, v.z, v.material);
+    }
+    piece.setInPlace(part.prevPose);
+    piece.setInPlace(part.pose);
+    const t = part.body.translation(), r = part.body.rotation();
+    piece.body.setTranslation(t, true);
+    piece.body.setRotation(r, true);
+    f.parts.set(piece.spec.id, piece);
+    f.group.add(piece.group);
+    return piece;
   }
 
   /** PT-03 stage 3: the far side of a punched-through hole. The dart
@@ -2770,9 +2903,9 @@ export class FoamerSystem {
    *  leave targets and lose their trimesh colliders (darts pass through),
    *  and the root capsule is removed. Then it becomes a ragdoll (ENG-12):
    *  every attached part is a dynamic body with a cuboid collider and a
-   *  hinge to its parent, pushed by the killing hit. Stuck darts drop when
+   *  ball joint to its parent, pushed by what killed it. Stuck darts drop when
    *  its bodies are disposed. Counts as gone for the spawner. */
-  private goDown(f: Foamer, hit?: DartHit, push = 1) {
+  private goDown(f: Foamer, kill: Kill = {}) {
     if (f.state === "down") return;
     f.state = "down";
     f.stateTime = 0;
@@ -2788,159 +2921,8 @@ export class FoamerSystem {
       if (t >= 0) this.targets.splice(t, 1);
       part.mesh.dropColliders();
     }
-    this.buildRagdoll(f, hit, push);
+    buildRagdoll(this.rapier, this.world, f, kill, Math.max(this.dtPrev, 1 / 240), this.deathRng);
     this.downed.push(f);
-  }
-
-  /** ENG-12: turn a downed Foamer into a ragdoll. Every attached part is
-   *  a dynamic body with the same cuboid collider broken pieces use (in
-   *  RAGDOLL_GROUPS, at down.ragdoll.density) at the data's damping,
-   *  starting with the velocity it had on its last step. Every part with
-   *  a parent still attached gets a hinge (card step 4): revolute joint
-   *  at the rig joint, anchor on the parent at `at`, pivot on the child
-   *  at `pivot`, both in their bodies' local frames, axis the child's
-   *  local x (the axis the rig's walk swings about), limits from
-   *  down.ragdoll.limits (negative bends forward) measured from the angle
-   *  the joint had when it went down, contacts off so the pair never
-   *  grinds. The killing hit changes the whole ragdoll's speed along the
-   *  dart's travel by down.ragdoll.killSpeed (m/s), applied as one
-   *  impulse on the body part (not the small part that was hit) at the
-   *  hit's height clamped inside the body's box, so a high hit tips it
-   *  over away from the shooter. Runs once per death, so it allocates
-   *  freely rather than reusing the per-step scratch. */
-  private buildRagdoll(f: Foamer, hit?: DartHit, push = 1) {
-    const rag = f.spec.down.ragdoll;
-    const vs = f.rig.voxelSize;
-    const dt = Math.max(this.dtPrev, 1 / 240);
-    for (const part of f.parts.values()) {
-      const body = part.body;
-      body.setBodyType(this.rapier.RigidBodyType.Dynamic, true);
-      body.setLinearDamping(rag.linearDamping);
-      body.setAngularDamping(rag.angularDamping);
-      const p2 = new THREE.Vector3(), q2 = new THREE.Quaternion();
-      part.pose.decompose(p2, q2, _sc);
-      const pPrev = new THREE.Vector3(), qPrev = new THREE.Quaternion();
-      part.prevPose.decompose(pPrev, qPrev, _sc);
-      const sz = part.spec.size;
-      const hx = sz[0] * vs / 2, hy = sz[1] * vs / 2, hz = sz[2] * vs / 2;
-      this.world.createCollider(
-        this.rapier.ColliderDesc.cuboid(
-          Math.max(0.02, hx - 0.02),
-          Math.max(0.02, hy - 0.02),
-          Math.max(0.02, hz - 0.02),
-        )
-          .setTranslation(hx, hy, hz)
-          .setDensity(rag.density)
-          .setCollisionGroups(RAGDOLL_GROUPS),
-        body,
-      );
-      // Velocity it had on its last step (pose change / dt), linear and
-      // angular, scaled by keepStride: the stride feeds the fall without
-      // deciding where it lands (F01 walks forward when it is shot). A
-      // cap keeps a kill on a very early step (a fresh part's first pose
-      // is written against the previous step's origin) from seeding a
-      // garbage velocity: a real stride is a few m/s at most.
-      const lvx0 = (p2.x - pPrev.x) / dt, lvY0 = (p2.y - pPrev.y) / dt, lvz0 = (p2.z - pPrev.z) / dt;
-      const lm = Math.hypot(lvx0, lvY0, lvz0);
-      const k = lm > FoamerSystem.VMAX ? FoamerSystem.VMAX / lm : 1;
-      // The walk's horizontal momentum lingers, scaled by keepStride, so
-      // the walk feeds the fall without overriding the shot (F01 walks
-      // forward when it is shot). What dies at once: the vertical part
-      // of it (a rising limb was being raised, it does not keep rising)
-      // and every rotation (the last swing's wind-up must not start the
-      // fall).
-      body.setLinvel({ x: lvx0 * k * rag.keepStride, y: 0, z: lvz0 * k * rag.keepStride }, true);
-      body.setAngvel({ x: 0, y: 0, z: 0 }, true);
-    }
-    // One hinge per attached part with a parent. Rapier initialises a new
-    // impulse joint at the current relative pose, so its free angle reads
-    // zero right now: the limits are then measured from the pose the
-    // Foamer had when it went down, as the card wants.
-    const links = f.ragdoll;
-    for (const child of f.parts.values()) {
-      const spec = child.spec;
-      if (spec.parent === null) continue;
-      const parent = f.parts.get(spec.parent);
-      if (!parent) continue; // a broken-off part leaves no hinge
-      const at = spec.at ?? [0, 0, 0];
-      const pv = spec.pivot ?? [0, 1, 0];
-      const ps = parent.spec.size, cs = spec.size;
-      const wJ = new THREE.Vector3(
-        ((at[0] + 1) / 2) * ps[0] * vs,
-        ((at[1] + 1) / 2) * ps[1] * vs,
-        ((at[2] + 1) / 2) * ps[2] * vs,
-      ).applyMatrix4(parent.pose);
-      const wP = new THREE.Vector3(
-        ((pv[0] + 1) / 2) * cs[0] * vs,
-        ((pv[1] + 1) / 2) * cs[1] * vs,
-        ((pv[2] + 1) / 2) * cs[2] * vs,
-      ).applyMatrix4(child.pose);
-      const tp = new THREE.Vector3(), qp = new THREE.Quaternion();
-      parent.pose.decompose(tp, qp, _sc);
-      const tc = new THREE.Vector3(), qc = new THREE.Quaternion();
-      child.pose.decompose(tc, qc, _sc);
-      const anchorP = wJ.clone().sub(tp).applyQuaternion(qp.clone().invert());
-      const anchorC = wP.clone().sub(tc).applyQuaternion(qc.clone().invert());
-      // The hinge axis: the child's local x (its walk swing); the same
-      // world direction in the parent's frame, so both frames agree.
-      const axisP = new THREE.Vector3(1, 0, 0).applyQuaternion(qp.clone().invert().multiply(qc));
-      const j = this.world.createImpulseJoint(
-        this.rapier.JointData.revoluteWithAxes(
-          { x: anchorP.x, y: anchorP.y, z: anchorP.z },
-          { x: anchorC.x, y: anchorC.y, z: anchorC.z },
-          { x: axisP.x, y: axisP.y, z: axisP.z },
-          { x: 1, y: 0, z: 0 },
-        ),
-        parent.body, child.body, true,
-      );
-      const lim = (rag.limits as Record<string, number[]>)[spec.kind] ?? [-0.5, 0.5];
-      (j as unknown as { setLimits(min: number, max: number): void }).setLimits(lim[0], lim[1]);
-      j.setContactsEnabled(false);
-      // The neutral pose and axis at creation, so the joint angle can be
-      // read as the twist about the axis since the kill (test 6).
-      const neutralQ = qp.clone().invert().multiply(qc).normalize();
-      const axisWorld = new THREE.Vector3(1, 0, 0).applyQuaternion(qc);
-      links.push({
-        joint: j,
-        parent: parent.body,
-        child: child.body,
-        anchorLocal: anchorP,
-        pivotLocal: anchorC,
-        kind: spec.kind,
-        neutralQ,
-        neutralAxisWorld: axisWorld,
-      });
-    }
-    // The kill push (card step 5, redesigned in review): the shot tips the
-    // Foamer over about its feet, away from the shooter. Every part gains
-    // killSpeed along the shot's horizontal direction, scaled by the
-    // height of its centre over the top of the body, so the feet barely
-    // move and the top moves most. A push on one part (the first design)
-    // either spun that part alone or, scaled up, threw the whole body.
-    if (hit) {
-      _kbV.set(hit.direction.x, 0, hit.direction.z);
-      if (_kbV.lengthSq() > 1e-6) {
-        _kbV.normalize();
-        const body = f.parts.get(f.rig.parts.find((p) => p.parent === null)!.id);
-        const top = body ? this.topYOfPart(body) : 1;
-        for (const part of f.parts.values()) {
-          const c = part.voxelToWorld(_kbB.set(part.spec.size[0] / 2, part.spec.size[1] / 2, part.spec.size[2] / 2));
-          // GAME-09b: a chunk finish pushes harder along the shot.
-          const k = push * rag.killSpeed * THREE.MathUtils.clamp(c.y / top, 0, 1.2);
-          const v = part.body.linvel();
-          part.body.setLinvel({ x: v.x + _kbV.x * k, y: v.y, z: v.z + _kbV.z * k }, true);
-        }
-      }
-    }
-
-    for (const part of f.parts.values()) {
-      const t = part.body.translation();
-      const r = part.body.rotation();
-      f.ragdollPrev.set(part.spec.id, {
-        t: new THREE.Vector3(t.x, t.y, t.z),
-        q: new THREE.Quaternion(r.x, r.y, r.z, r.w),
-      });
-    }
   }
 
   /** Collapse, lie, then sink (ENG-12): while lying, nothing moves the
@@ -2953,7 +2935,15 @@ export class FoamerSystem {
   private stepDown(f: Foamer, dt: number) {
     f.prevCentre.copy(f.centre);
     f.prevYaw = f.yaw;
+    const rag = f.spec.down.ragdoll;
+    const settle = f.stateTime < rag.settleSeconds && f.stateTime + dt >= rag.settleSeconds;
     f.stateTime += dt;
+    if (settle) {
+      for (const part of f.parts.values()) {
+        part.body.setLinearDamping(rag.settleDamping);
+        part.body.setAngularDamping(rag.settleDamping);
+      }
+    }
     // Render interpolation: each part body remembers its pose at the
     // start of the step; the frame lerps to where physics leaves it.
     for (const part of f.parts.values()) {
@@ -3001,15 +2991,6 @@ export class FoamerSystem {
     for (const d of this.downed)
       if (d.sinkDrop === 0 && !d.sinkingNow) n++;
     return n;
-  }
-
-  /** Top of one part's box in world y, from its live body. */
-  private topYOfPart(part: FoamerPart): number {
-    const sz = part.spec.size;
-    let top = -Infinity;
-    for (const cx of [0, 1]) for (const cy of [0, 1]) for (const cz of [0, 1])
-      top = Math.max(top, part.voxelToWorld(_topV.set(cx * sz[0], cy * sz[1], cz * sz[2])).y);
-    return top;
   }
 
   /** Top of the Foamer's ragdoll in world y (its height as it lies for
@@ -3201,17 +3182,9 @@ export class FoamerSystem {
         f.headBursted = true;
         this.burstHead(f, part, hit);
       }
-      this.goDown(f);
-      // A short extra impulse to the body along the shot, so the topple
-      // reads as a heavy hit.
-      if (hit) {
-        const spec = f.spec.headBurst;
-        for (const p of f.parts.values()) {
-          if (p.spec.parent !== null) continue;
-          const v = p.body.linvel();
-          p.body.setLinvel({ x: v.x + hit.direction.x * spec.bodyImpulse, y: v.y, z: v.z + hit.direction.z * spec.bodyImpulse }, true);
-        }
-      }
+      // The shot that took the head throws the body harder.
+      const extra = f.spec.headBurst.bodyImpulse / f.spec.down.ragdoll.killSpeed;
+      this.goDown(f, hit ? { dir: hit.direction, point: hit.point, push: 1 + extra } : {});
       return;
     }
     const rig = f.rig;

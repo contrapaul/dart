@@ -164,14 +164,14 @@ describe("PT-03: the chunk finish by impact", () => {
   it("6. a B03 kill that clears chunkAt carves the hole: any tier, Fodder included", async () => {
     const r = rig();
     // An F01 (health 6) at 1 health, both barrels (16 damage) at 3 m:
-    // overkill 15, impact 15 / 6 = 2.5, at or above popAt, so this pops.
-    // The chunk band is what the next test after this one pins down.
+    // overkill 15, impact 15 / 6 = 2.5. That popped until 2026-12-17; now
+    // it is short of popAt, and part of it is blown off instead.
     const f = await spawn(r, "F01");
     f.health = 1;
     shot(r, f, 3, B03, 16);
-    for (let i = 0; i < 240 && r.foamers.stats.popped < 1; i++) tick(r);
-    expect(r.foamers.stats.popped, "it popped").toBe(1);
-    expect(r.foamers.stats.chunks).toBe(0);
+    for (let i = 0; i < 240 && f.state !== "down"; i++) tick(r);
+    expect(r.foamers.stats.popped, "not all of it").toBe(0);
+    expect(r.foamers.stats.chunks).toBe(1);
   });
 
   it("8. a shot with no chunk block chunks in the chunk band too; a low impact only downs", async () => {

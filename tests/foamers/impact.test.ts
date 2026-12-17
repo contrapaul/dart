@@ -18,7 +18,10 @@ import {
 // edges it names. overkill, near, impact and the three outcomes, with the
 // debris cap staying hard; an explosion's kill reads near 1.
 
-const spec = foamersData.test.catastrophic as unknown as CatastrophicSpec;
+// The worked cases' own numbers, not the game's: Paul tunes those.
+const spec: CatastrophicSpec = {
+  ...foamersData.test.catastrophic, chunkAt: 0.5, popAt: 1.5,
+};
 const b03 = (blastersData as unknown as {
   impact: { fullMetres: number; zeroMetres: number };
   B03: { impact: { fullMetres: number; zeroMetres: number } };

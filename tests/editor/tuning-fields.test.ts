@@ -8,7 +8,7 @@ describe("tuning fields", () => {
   it("lists the grouped fields for a type, all unchanged at first", () => {
     const fields = fieldsFor("F01");
     const groups = new Set(fields.map((f) => f.field.group));
-    expect(groups).toEqual(new Set(["Movement", "Health", "Size", "Damage dealt", "Attack speed", "Damage taken"]));
+    expect(groups).toEqual(new Set(["Movement", "Health", "Size", "Damage dealt", "Attack speed", "Damage taken", "Knockback", "Dying"]));
     expect(fields.every((f) => !f.changed)).toBe(true);
     expect(fields.find((f) => f.field.id === "rig.voxelSize")!.value).toBeCloseTo(1, 5);
   });
@@ -59,6 +59,17 @@ describe("tuning fields", () => {
     expect(patch.rig!.voxelSize).toBeCloseTo(0.15, 5);
     // The committed value resets to 1 (normal).
     expect(committedValue(tuned.field, "F01")).toBeCloseTo(1, 5);
+  });
+
+  it("the knockback and dying numbers are there, and a change reaches the spec a Foamer spawns with", () => {
+    for (const id of ["hitKnock.minDamage", "catastrophic.chunkAt", "catastrophic.popAt", "catastrophic.chunk.throwSpeed", "down.ragdoll.killSpeed"]) {
+      const field = fieldsFor("F05").find((f) => f.field.id === id)!;
+      tuneFoamer("F05", field.field.patch({} as never, {} as never, 7));
+      const after = fieldsFor("F05").find((f) => f.field.id === id)!;
+      expect(after.value, id).toBe(7);
+      expect(after.changed, id).toBe(true);
+      expect(fieldsFor("F01").find((f) => f.field.id === id)!.changed, `${id} on F01`).toBe(false);
+    }
   });
 
   it("weakpoint fields appear only for types that declare a weakpoint", () => {

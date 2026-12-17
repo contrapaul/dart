@@ -190,6 +190,8 @@ describe("test Foamer (ENG-10, rig F01)", () => {
     // so it holds still through the fight.
     const player = new THREE.Vector3(0, 1.6, 1);
     const f = r.foamers.spawn(new THREE.Vector3(0, 0, 0))!;
+    // The game's popAt is Paul's to tune, so this pins one a dart can reach.
+    Object.assign(f, { spec: { ...f.spec, catastrophic: { ...f.spec.catastrophic, popAt: 1.5 } } });
     const rootHandle = f.root.handle;
     const partHandles = [...f.parts.values()].map((p) => p.body.handle);
     // The body part must be meshed, so its trimesh collider exists: the
@@ -278,6 +280,8 @@ describe("test Foamer (ENG-10, rig F01)", () => {
     const r = rig();
     const player = new THREE.Vector3(0, 1.6, 1);
     const f = r.foamers.spawn(new THREE.Vector3(0, 0, 0))!;
+    // The game's popAt is Paul's to tune, so this pins one a dart can reach.
+    Object.assign(f, { spec: { ...f.spec, catastrophic: { ...f.spec.catastrophic, popAt: 1.5 } } });
     await settle(f.parts.get("body")!.mesh, r.world);
     // The suction dart sticks to the body first, so it is sitting on the
     // body when the popping hit removes it. PT-03: the popping hit is no

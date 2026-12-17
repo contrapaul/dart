@@ -527,6 +527,8 @@ describe("card test 8: Foamers", () => {
     {
       const R = surfRig();
       const f = await spawnF01(R, new THREE.Vector3(0, 0, 1));
+      // The game's popAt is Paul's to tune, so this pins one a dart can reach.
+      Object.assign(f, { spec: { ...f.spec, catastrophic: { ...f.spec.catastrophic, popAt: 1.5 } } });
       f.health = 0.5;
       const body = f.parts.get("body")!;
       const c = body.voxelToWorld(new THREE.Vector3(

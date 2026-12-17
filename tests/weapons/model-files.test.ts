@@ -27,16 +27,11 @@ describe("every model path in data/blasters.json exists in public/", () => {
     // B02 pointed at the B01 file as a placeholder while its own model was
     // being made. That exemption is over: B02 has shipped its own glb, so
     // every blaster now names its own file. If a placeholder is ever needed
-    // again, add it here with the reason.
-    // R5-09: B09 the railgun is built (2026-12-08) and shows B07's glb until
-    // Paul approves a model of its own (design/blasters/B09.md).
-    const allowed = new Set(["/models/blasters/B07.glb"]);
+    // again, exempt it here with the reason.
     const shared: Record<string, string> = {};
     for (const id of raw.order) {
       const model = (raw[id] as { model: string }).model;
-      if (!allowed.has(model)) {
-        expect(shared[model], `${id} and ${shared[model]} both use ${model}`).toBeUndefined();
-      }
+      expect(shared[model], `${id} and ${shared[model]} both use ${model}`).toBeUndefined();
       shared[model] = id;
     }
   });

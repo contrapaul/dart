@@ -71,9 +71,11 @@ beforeAll(async () => {
 });
 
 describe("PT-05 stage 2: blasts carve Foamers and obliterate them", () => {
-  it("1. a launcher round 1 m from an F01 obliterates it", async () => {
+  it("1. a launcher round 1 m from an F01 obliterates it, with popAt low enough", async () => {
     const r = rig();
     const f = await spawn(r, "F01");
+    // The game's popAt is Paul's to tune, so this pins one a dart can reach.
+    Object.assign(f, { spec: { ...f.spec, catastrophic: { ...f.spec.catastrophic, popAt: 1.5 } } });
     expect(voxels(f)).toBeGreaterThan(0);
     r.explosion.explode(new THREE.Vector3(1.0, 0.9, 0), "launcher");
     tick(r);

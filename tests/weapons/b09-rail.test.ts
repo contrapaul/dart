@@ -114,8 +114,8 @@ describe("R5-09: B09 reads its card", () => {
     expect(s.explosiveEvery).toBe(0);          // no blast at the end of anything
     // A strong recoil kick, bigger than B07's.
     expect(s.motion.kick).toBeGreaterThan(resolveSpec("B07", []).motion.kick);
-    // Look: B07's model for now, and Paul writes the name.
-    expect(s.model).toBe("/models/blasters/B07.glb");
+    // Look: its own model, and Paul writes the name.
+    expect(s.model).toBe("/models/blasters/B09.glb");
     expect(s.name).toBe("[Paul]");
   });
 
