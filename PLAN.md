@@ -251,7 +251,8 @@ model and Hunyuan3D route (Proposed until the ART-00 spike passes).
 
 **[Paul]** writes the story. Template:
 
-- **Premise:** [Paul] (working idea: the Foam dimension is breaking through into our world)
+- **Premise (Paul, 2026-12-18):** a portal opens and Foamers begin to invade the earth from their realm. The Foam Slayer (the player character) gradually arms up and fights the Foamers, then eventually enters the portal and travels to the Foamer planet, taking the fight to them.
+- **Settings (Paul, 2026-12-18):** on earth, the protagonist's city: a colourful 1990s Japanese city, the feel of a cartoon game town; some parts pristine, others damaged by the invasion. The Foamer planet is something of an industrial hell where new Foamers are manufactured: glowing rivers of sludge filling vats used for processing, a darker atmosphere that never sets out to scare players or evoke DOOM's hell levels.
 - **Player character:** [Paul]
 - **Why foam?** [Paul: what the Foam dimension is, why Foamers come, why darts hurt them]
 - **Allies / guide voice:** [Paul]
@@ -713,6 +714,7 @@ All twelve answered 2026-10-29.
 
 | Date | Decision | Section |
 |---|---|---|
+| 2026-12-18 | CITY-01: a second model sprint for the earth levels, the city structures (homes, shops, street, invasion damage), each key building in a pristine and a damaged version, built by Qwen4 35B A3B in the PROPS-01 pipeline and shown in the same Model library. The Foamer planet set is a later sprint. No shrines or temples (no religious imagery), no letters on signs, no copied game designs; the portal itself is [Paul]. | 6, 8.2 |
 | 2026-12-18 | PROPS-01: the map builder has a Model library of 100 textured models (terrain, walls and structure, buildings, factory, street, storage, toys), built in Blender by Qwen4 35B A3B through the Blender MCP and reviewed by Claude from renders. A pick copies the GLB into the level like an imported model and gives it the catalogue's collider, behaviour and hit points. Sources: `art/props/`; looks, names and hit points are start values for Paul. | 8.2, 9 |
 | 2026-12-17 | One dart hurts a Foamer once, of every type (Paul). It used to bounce in its own hole and do its damage again. The damage numbers are as they were, for Paul to tune. | 5 |
 | 2026-12-17 | Deaths and hits (Paul): a downed Foamer is a ragdoll of limited ball joints pushed from where the shot landed. A dart shot of `hitKnock.minDamage` or more knocks a living Foamer back a little. Between `catastrophic.chunkAt` and `popAt` part of it is blown off and the rest goes limp; only at `popAt` (now 4, one number for darts and explosions) does all of it burst. Finishers and presses still burst it whole. All tunable per type in the editor. | 5 |

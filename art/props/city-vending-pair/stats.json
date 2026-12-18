@@ -1,0 +1,14 @@
+{
+ "id": "city-vending-pair",
+ "tris": 2924,
+ "size_m": [
+  2.2,
+  0.9,
+  1.9
+ ],
+ "glb_bytes": 202844,
+ "texture": 1024,
+ "materials_before_bake": 9,
+ "seconds": 3.8,
+ "warnings": []
+}

@@ -1,0 +1,14 @@
+{
+ "id": "city-barricade",
+ "tris": 6564,
+ "size_m": [
+  4.92,
+  1.511,
+  1.75
+ ],
+ "glb_bytes": 408148,
+ "texture": 1024,
+ "materials_before_bake": 11,
+ "seconds": 3.3,
+ "warnings": []
+}

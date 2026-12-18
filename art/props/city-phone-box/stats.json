@@ -1,0 +1,14 @@
+{
+ "id": "city-phone-box",
+ "tris": 3624,
+ "size_m": [
+  1.11,
+  1.105,
+  2.4
+ ],
+ "glb_bytes": 209364,
+ "texture": 1024,
+ "materials_before_bake": 8,
+ "seconds": 4.1,
+ "warnings": []
+}

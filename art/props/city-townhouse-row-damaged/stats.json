@@ -1,0 +1,14 @@
+{
+ "id": "city-townhouse-row-damaged",
+ "tris": 16412,
+ "size_m": [
+  12.3,
+  7.713,
+  6.9
+ ],
+ "glb_bytes": 1276644,
+ "texture": 2048,
+ "materials_before_bake": 16,
+ "seconds": 4.5,
+ "warnings": []
+}

@@ -1,0 +1,16 @@
+{
+ "id": "city-planter-box",
+ "tris": 5904,
+ "size_m": [
+  2.0,
+  0.8,
+  1.125
+ ],
+ "glb_bytes": 359972,
+ "texture": 1024,
+ "materials_before_bake": 10,
+ "seconds": 3.4,
+ "warnings": [
+  "z size 1.12 m, the catalogue asks about 0.9 m"
+ ]
+}

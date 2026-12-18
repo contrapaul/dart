@@ -1,0 +1,17 @@
+{
+ "id": "city-utility-pole",
+ "tris": 5292,
+ "size_m": [
+  3.269,
+  1.94,
+  9.0
+ ],
+ "glb_bytes": 360576,
+ "texture": 1024,
+ "materials_before_bake": 7,
+ "seconds": 3.0,
+ "warnings": [
+  "x size 3.27 m, the catalogue asks about 1.2 m",
+  "y size 1.94 m, the catalogue asks about 1 m"
+ ]
+}

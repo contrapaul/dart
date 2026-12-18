@@ -1,0 +1,14 @@
+{
+ "id": "city-house-small-damaged",
+ "tris": 12366,
+ "size_m": [
+  7.493,
+  8.304,
+  7.737
+ ],
+ "glb_bytes": 1161004,
+ "texture": 2048,
+ "materials_before_bake": 12,
+ "seconds": 5.0,
+ "warnings": []
+}

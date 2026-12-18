@@ -1,0 +1,14 @@
+{
+ "id": "city-office",
+ "tris": 4580,
+ "size_m": [
+  10.0,
+  10.0,
+  22.0
+ ],
+ "glb_bytes": 755336,
+ "texture": 2048,
+ "materials_before_bake": 11,
+ "seconds": 5.2,
+ "warnings": []
+}

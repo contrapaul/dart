@@ -1,0 +1,14 @@
+{
+ "id": "city-blossom-tree",
+ "tris": 12940,
+ "size_m": [
+  4.549,
+  4.619,
+  4.794
+ ],
+ "glb_bytes": 549512,
+ "texture": 1024,
+ "materials_before_bake": 6,
+ "seconds": 3.4,
+ "warnings": []
+}

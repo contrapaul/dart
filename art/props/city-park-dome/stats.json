@@ -1,0 +1,14 @@
+{
+ "id": "city-park-dome",
+ "tris": 5298,
+ "size_m": [
+  5.0,
+  4.987,
+  2.2
+ ],
+ "glb_bytes": 272404,
+ "texture": 1024,
+ "materials_before_bake": 7,
+ "seconds": 4.3,
+ "warnings": []
+}

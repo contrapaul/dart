@@ -1,0 +1,14 @@
+{
+ "id": "city-park-slide",
+ "tris": 3440,
+ "size_m": [
+  4.154,
+  2.312,
+  2.8
+ ],
+ "glb_bytes": 232864,
+ "texture": 1024,
+ "materials_before_bake": 4,
+ "seconds": 3.1,
+ "warnings": []
+}

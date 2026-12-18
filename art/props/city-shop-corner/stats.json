@@ -1,0 +1,14 @@
+{
+ "id": "city-shop-corner",
+ "tris": 6482,
+ "size_m": [
+  9.0,
+  8.75,
+  5.0
+ ],
+ "glb_bytes": 814136,
+ "texture": 2048,
+ "materials_before_bake": 19,
+ "seconds": 5.3,
+ "warnings": []
+}

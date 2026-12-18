@@ -1,0 +1,17 @@
+{
+ "id": "city-car-small-damaged",
+ "tris": 7132,
+ "size_m": [
+  1.701,
+  3.48,
+  1.615
+ ],
+ "glb_bytes": 385012,
+ "texture": 1024,
+ "materials_before_bake": 9,
+ "seconds": 3.8,
+ "warnings": [
+  "x size 1.70 m, the catalogue asks about 3.4 m",
+  "y size 3.48 m, the catalogue asks about 1.6 m"
+ ]
+}

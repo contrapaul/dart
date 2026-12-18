@@ -1,0 +1,14 @@
+{
+ "id": "city-shop-front-damaged",
+ "tris": 16088,
+ "size_m": [
+  6.57,
+  8.376,
+  7.133
+ ],
+ "glb_bytes": 1312656,
+ "texture": 2048,
+ "materials_before_bake": 18,
+ "seconds": 5.1,
+ "warnings": []
+}

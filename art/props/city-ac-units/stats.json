@@ -1,0 +1,14 @@
+{
+ "id": "city-ac-units",
+ "tris": 1868,
+ "size_m": [
+  1.8,
+  0.57,
+  1.4
+ ],
+ "glb_bytes": 121784,
+ "texture": 512,
+ "materials_before_bake": 7,
+ "seconds": 3.0,
+ "warnings": []
+}

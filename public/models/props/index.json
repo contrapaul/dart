@@ -1206,6 +1206,666 @@
    ],
    "collider": "hull",
    "behaviour": "solid"
+  },
+  {
+   "id": "city-house-small",
+   "label": "Town house",
+   "group": "City homes",
+   "size": [
+    7,
+    7,
+    7.5
+   ],
+   "collider": "mesh",
+   "behaviour": "solid"
+  },
+  {
+   "id": "city-house-small-damaged",
+   "label": "Town house, damaged",
+   "group": "City homes",
+   "size": [
+    7,
+    7,
+    7.5
+   ],
+   "collider": "mesh",
+   "behaviour": "solid"
+  },
+  {
+   "id": "city-house-wide",
+   "label": "Corner house",
+   "group": "City homes",
+   "size": [
+    10,
+    8,
+    7.5
+   ],
+   "collider": "mesh",
+   "behaviour": "solid"
+  },
+  {
+   "id": "city-house-wide-damaged",
+   "label": "Corner house, damaged",
+   "group": "City homes",
+   "size": [
+    10,
+    8,
+    7.5
+   ],
+   "collider": "mesh",
+   "behaviour": "solid"
+  },
+  {
+   "id": "city-apartment",
+   "label": "Apartment block",
+   "group": "City homes",
+   "size": [
+    14,
+    9,
+    13
+   ],
+   "collider": "mesh",
+   "behaviour": "solid"
+  },
+  {
+   "id": "city-apartment-damaged",
+   "label": "Apartment block, damaged",
+   "group": "City homes",
+   "size": [
+    14,
+    9,
+    13
+   ],
+   "collider": "mesh",
+   "behaviour": "solid"
+  },
+  {
+   "id": "city-townhouse-row",
+   "label": "Row houses",
+   "group": "City homes",
+   "size": [
+    12,
+    7,
+    7
+   ],
+   "collider": "mesh",
+   "behaviour": "solid"
+  },
+  {
+   "id": "city-townhouse-row-damaged",
+   "label": "Row houses, damaged",
+   "group": "City homes",
+   "size": [
+    12,
+    7,
+    7
+   ],
+   "collider": "mesh",
+   "behaviour": "solid"
+  },
+  {
+   "id": "city-garden-wall",
+   "label": "Garden wall",
+   "group": "City homes",
+   "size": [
+    4,
+    0.9,
+    1.7
+   ],
+   "collider": "box",
+   "behaviour": "solid"
+  },
+  {
+   "id": "city-garden-wall-damaged",
+   "label": "Garden wall, damaged",
+   "group": "City homes",
+   "size": [
+    4,
+    1.1,
+    1.7
+   ],
+   "collider": "mesh",
+   "behaviour": "solid"
+  },
+  {
+   "id": "city-garden-gate",
+   "label": "Garden gate",
+   "group": "City homes",
+   "size": [
+    5.3,
+    0.6,
+    2.2
+   ],
+   "collider": "mesh",
+   "behaviour": "solid"
+  },
+  {
+   "id": "city-shop-corner",
+   "label": "Corner store",
+   "group": "City shops",
+   "size": [
+    9,
+    8,
+    5
+   ],
+   "collider": "mesh",
+   "behaviour": "solid"
+  },
+  {
+   "id": "city-shop-corner-damaged",
+   "label": "Corner store, damaged",
+   "group": "City shops",
+   "size": [
+    9.0,
+    9.6,
+    5.0
+   ],
+   "collider": "mesh",
+   "behaviour": "solid"
+  },
+  {
+   "id": "city-shop-front",
+   "label": "Shop house",
+   "group": "City shops",
+   "size": [
+    6,
+    7,
+    7
+   ],
+   "collider": "mesh",
+   "behaviour": "solid"
+  },
+  {
+   "id": "city-shop-front-damaged",
+   "label": "Shop house, damaged",
+   "group": "City shops",
+   "size": [
+    6,
+    7,
+    7
+   ],
+   "collider": "mesh",
+   "behaviour": "solid"
+  },
+  {
+   "id": "city-cafe",
+   "label": "Corner cafe",
+   "group": "City shops",
+   "size": [
+    7,
+    7,
+    5.5
+   ],
+   "collider": "mesh",
+   "behaviour": "solid"
+  },
+  {
+   "id": "city-arcade",
+   "label": "Game arcade",
+   "group": "City shops",
+   "size": [
+    10,
+    9,
+    8
+   ],
+   "collider": "mesh",
+   "behaviour": "solid"
+  },
+  {
+   "id": "city-arcade-damaged",
+   "label": "Game arcade, damaged",
+   "group": "City shops",
+   "size": [
+    10,
+    9,
+    8
+   ],
+   "collider": "mesh",
+   "behaviour": "solid"
+  },
+  {
+   "id": "city-office",
+   "label": "Office tower",
+   "group": "City shops",
+   "size": [
+    10,
+    10,
+    22
+   ],
+   "collider": "mesh",
+   "behaviour": "solid"
+  },
+  {
+   "id": "city-office-damaged",
+   "label": "Office tower, damaged",
+   "group": "City shops",
+   "size": [
+    10,
+    10,
+    22
+   ],
+   "collider": "mesh",
+   "behaviour": "solid"
+  },
+  {
+   "id": "city-station",
+   "label": "Train station",
+   "group": "City shops",
+   "size": [
+    16,
+    8,
+    7
+   ],
+   "collider": "mesh",
+   "behaviour": "solid"
+  },
+  {
+   "id": "city-arcade-entrance",
+   "label": "Shopping arcade gate",
+   "group": "City shops",
+   "size": [
+    9,
+    1.2,
+    7
+   ],
+   "collider": "mesh",
+   "behaviour": "solid"
+  },
+  {
+   "id": "city-arcade-roof",
+   "label": "Shopping arcade roof",
+   "group": "City shops",
+   "size": [
+    8,
+    10,
+    7
+   ],
+   "collider": "mesh",
+   "behaviour": "solid"
+  },
+  {
+   "id": "city-billboard",
+   "label": "Rooftop billboard",
+   "group": "City shops",
+   "size": [
+    6,
+    1,
+    4.5
+   ],
+   "collider": "box",
+   "behaviour": "solid"
+  },
+  {
+   "id": "city-sign-tower",
+   "label": "Vertical shop sign",
+   "group": "City shops",
+   "size": [
+    0.5,
+    1.0,
+    4.4
+   ],
+   "collider": "box",
+   "behaviour": "solid"
+  },
+  {
+   "id": "city-utility-pole",
+   "label": "Utility pole",
+   "group": "City street",
+   "size": [
+    3.3,
+    1.9,
+    9.0
+   ],
+   "collider": "hull",
+   "behaviour": "solid"
+  },
+  {
+   "id": "city-utility-pole-damaged",
+   "label": "Utility pole, snapped",
+   "group": "City street",
+   "size": [
+    3,
+    2,
+    6
+   ],
+   "collider": "mesh",
+   "behaviour": "solid"
+  },
+  {
+   "id": "city-vending-pair",
+   "label": "Drink machines",
+   "group": "City street",
+   "size": [
+    2.2,
+    0.9,
+    1.9
+   ],
+   "collider": "box",
+   "behaviour": "solid"
+  },
+  {
+   "id": "city-phone-box",
+   "label": "Phone booth",
+   "group": "City street",
+   "size": [
+    1.1,
+    1.1,
+    2.4
+   ],
+   "collider": "box",
+   "behaviour": "solid"
+  },
+  {
+   "id": "city-postbox",
+   "label": "Postbox",
+   "group": "City street",
+   "size": [
+    0.55,
+    0.55,
+    1.4
+   ],
+   "collider": "hull",
+   "behaviour": "solid"
+  },
+  {
+   "id": "city-traffic-light",
+   "label": "Traffic light",
+   "group": "City street",
+   "size": [
+    1.3,
+    4.3,
+    5.5
+   ],
+   "collider": "hull",
+   "behaviour": "solid"
+  },
+  {
+   "id": "city-rail-crossing",
+   "label": "Railway crossing",
+   "group": "City street",
+   "size": [
+    4,
+    1,
+    3.6
+   ],
+   "collider": "box",
+   "behaviour": "solid"
+  },
+  {
+   "id": "city-footbridge",
+   "label": "Footbridge",
+   "group": "City street",
+   "size": [
+    16,
+    3,
+    6.5
+   ],
+   "collider": "mesh",
+   "behaviour": "solid"
+  },
+  {
+   "id": "city-car-small",
+   "label": "Small car",
+   "group": "City street",
+   "size": [
+    1.5,
+    3.5,
+    1.6
+   ],
+   "collider": "hull",
+   "behaviour": "solid"
+  },
+  {
+   "id": "city-car-small-damaged",
+   "label": "Small car, wrecked",
+   "group": "City street",
+   "size": [
+    1.7,
+    3.5,
+    1.6
+   ],
+   "collider": "hull",
+   "behaviour": "solid"
+  },
+  {
+   "id": "city-van",
+   "label": "Delivery van",
+   "group": "City street",
+   "size": [
+    2.0,
+    4.7,
+    2.2
+   ],
+   "collider": "hull",
+   "behaviour": "solid"
+  },
+  {
+   "id": "city-bike-rack",
+   "label": "Bike rack",
+   "group": "City street",
+   "size": [
+    3,
+    1.2,
+    1.1
+   ],
+   "collider": "box",
+   "behaviour": "solid"
+  },
+  {
+   "id": "city-guardrail",
+   "label": "Pavement guardrail",
+   "group": "City street",
+   "size": [
+    4,
+    0.3,
+    1
+   ],
+   "collider": "box",
+   "behaviour": "solid"
+  },
+  {
+   "id": "city-curve-mirror",
+   "label": "Corner mirror",
+   "group": "City street",
+   "size": [
+    0.9,
+    0.5,
+    3.2
+   ],
+   "collider": "hull",
+   "behaviour": "solid"
+  },
+  {
+   "id": "city-street-tree",
+   "label": "Street tree",
+   "group": "City street",
+   "size": [
+    3,
+    3,
+    6
+   ],
+   "collider": "hull",
+   "behaviour": "solid"
+  },
+  {
+   "id": "city-blossom-tree",
+   "label": "Blossom tree",
+   "group": "City street",
+   "size": [
+    5,
+    5,
+    5.5
+   ],
+   "collider": "hull",
+   "behaviour": "solid"
+  },
+  {
+   "id": "city-planter-box",
+   "label": "Flower planter",
+   "group": "City street",
+   "size": [
+    2.0,
+    0.8,
+    1.1
+   ],
+   "collider": "box",
+   "behaviour": "solid"
+  },
+  {
+   "id": "city-park-dome",
+   "label": "Play dome",
+   "group": "City street",
+   "size": [
+    5,
+    5,
+    2.2
+   ],
+   "collider": "mesh",
+   "behaviour": "solid"
+  },
+  {
+   "id": "city-park-slide",
+   "label": "Park slide",
+   "group": "City street",
+   "size": [
+    4.5,
+    2,
+    2.8
+   ],
+   "collider": "mesh",
+   "behaviour": "solid"
+  },
+  {
+   "id": "city-road",
+   "label": "Road section",
+   "group": "City street",
+   "size": [
+    8,
+    8,
+    0.2
+   ],
+   "collider": "box",
+   "behaviour": "solid"
+  },
+  {
+   "id": "city-crosswalk",
+   "label": "Zebra crossing",
+   "group": "City street",
+   "size": [
+    8,
+    4,
+    0.2
+   ],
+   "collider": "box",
+   "behaviour": "solid"
+  },
+  {
+   "id": "city-pavement",
+   "label": "Pavement",
+   "group": "City street",
+   "size": [
+    4,
+    4,
+    0.25
+   ],
+   "collider": "box",
+   "behaviour": "solid"
+  },
+  {
+   "id": "city-rooftop-tank",
+   "label": "Rooftop water tank",
+   "group": "City street",
+   "size": [
+    2.5,
+    2.5,
+    4
+   ],
+   "collider": "hull",
+   "behaviour": "solid"
+  },
+  {
+   "id": "city-ac-units",
+   "label": "Air conditioner units",
+   "group": "City street",
+   "size": [
+    1.8,
+    0.6,
+    1.4
+   ],
+   "collider": "box",
+   "behaviour": "solid"
+  },
+  {
+   "id": "city-rubble",
+   "label": "Rubble pile",
+   "group": "City invasion",
+   "size": [
+    4,
+    3.5,
+    1.4
+   ],
+   "collider": "hull",
+   "behaviour": "solid"
+  },
+  {
+   "id": "city-foam-burst",
+   "label": "Foam burst",
+   "group": "City invasion",
+   "size": [
+    4,
+    2.5,
+    3.5
+   ],
+   "collider": "mesh",
+   "behaviour": "solid"
+  },
+  {
+   "id": "city-foam-pool",
+   "label": "Foam spill",
+   "group": "City invasion",
+   "size": [
+    4,
+    4,
+    0.35
+   ],
+   "collider": "box",
+   "behaviour": "solid"
+  },
+  {
+   "id": "city-crater",
+   "label": "Road crater",
+   "group": "City invasion",
+   "size": [
+    6,
+    6,
+    1
+   ],
+   "collider": "mesh",
+   "behaviour": "solid"
+  },
+  {
+   "id": "city-barricade",
+   "label": "Street barricade",
+   "group": "City invasion",
+   "size": [
+    5,
+    1.5,
+    1.6
+   ],
+   "collider": "box",
+   "behaviour": "solid"
+  },
+  {
+   "id": "city-car-flipped",
+   "label": "Car on its roof",
+   "group": "City invasion",
+   "size": [
+    1.5,
+    3.5,
+    1.6
+   ],
+   "collider": "hull",
+   "behaviour": "solid"
   }
  ]
 }

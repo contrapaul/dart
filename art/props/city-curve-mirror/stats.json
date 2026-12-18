@@ -1,0 +1,14 @@
+{
+ "id": "city-curve-mirror",
+ "tris": 1884,
+ "size_m": [
+  0.9,
+  0.405,
+  3.203
+ ],
+ "glb_bytes": 111460,
+ "texture": 512,
+ "materials_before_bake": 4,
+ "seconds": 2.5,
+ "warnings": []
+}

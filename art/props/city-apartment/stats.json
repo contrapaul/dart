@@ -1,0 +1,14 @@
+{
+ "id": "city-apartment",
+ "tris": 15910,
+ "size_m": [
+  14.1,
+  9.79,
+  13.34
+ ],
+ "glb_bytes": 1417348,
+ "texture": 2048,
+ "materials_before_bake": 7,
+ "seconds": 4.4,
+ "warnings": []
+}

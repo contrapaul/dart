@@ -1,0 +1,14 @@
+{
+ "id": "city-bike-rack",
+ "tris": 5388,
+ "size_m": [
+  2.9,
+  1.2,
+  1.075
+ ],
+ "glb_bytes": 439144,
+ "texture": 1024,
+ "materials_before_bake": 8,
+ "seconds": 2.9,
+ "warnings": []
+}

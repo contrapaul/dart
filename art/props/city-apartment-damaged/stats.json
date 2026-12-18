@@ -1,0 +1,14 @@
+{
+ "id": "city-apartment-damaged",
+ "tris": 19892,
+ "size_m": [
+  14.387,
+  10.461,
+  13.609
+ ],
+ "glb_bytes": 1669856,
+ "texture": 2048,
+ "materials_before_bake": 9,
+ "seconds": 4.3,
+ "warnings": []
+}

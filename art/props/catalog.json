@@ -1505,6 +1505,831 @@
    "behaviour": "solid",
    "brief": "A giant toy rocket standing on three fins: round body, a nose cone, porthole windows, bright bands.",
    "status": "approved"
+  },
+  {
+   "id": "city-house-small",
+   "label": "Town house",
+   "group": "City homes",
+   "class": "xl",
+   "size": [
+    7,
+    7,
+    7.5
+   ],
+   "collider": "mesh",
+   "behaviour": "solid",
+   "brief": "A two-storey 1990s family town house: pale mint rendered walls, a red clay-tile hip roof with deep eaves, a recessed front entry with a sliding door and a small tiled porch roof, sliding windows with frames on both floors, a balcony with a chunky rail on the upper front, a stubby chimney vent, a wall air conditioner unit, rain gutters and downpipes. Closed building, not enterable.",
+   "status": "approved"
+  },
+  {
+   "id": "city-house-small-damaged",
+   "label": "Town house, damaged",
+   "group": "City homes",
+   "class": "xl",
+   "size": [
+    7,
+    7,
+    7.5
+   ],
+   "collider": "mesh",
+   "behaviour": "solid",
+   "brief": "The town house after the invasion: built on city-house-small with k.base. A corner of the roof is smashed in with tiles missing, one upper window and part of the wall are broken out, purple foam growths bulge from the hole and pool by the door, rubble on the ground, the balcony rail bent.",
+   "status": "approved"
+  },
+  {
+   "id": "city-house-wide",
+   "label": "Corner house",
+   "group": "City homes",
+   "class": "xl",
+   "size": [
+    10,
+    8,
+    7.5
+   ],
+   "collider": "mesh",
+   "behaviour": "solid",
+   "brief": "A wider two-storey L-shaped corner house: pale sky blue walls, a blue clay-tile gable roof on the main block and a lower wing with its own roof, a garage opening with a roller shutter, a front door with a small porch, sliding windows with flower boxes, a small fenced balcony, gutters. Closed building.",
+   "status": "approved"
+  },
+  {
+   "id": "city-house-wide-damaged",
+   "label": "Corner house, damaged",
+   "group": "City homes",
+   "class": "xl",
+   "size": [
+    10,
+    8,
+    7.5
+   ],
+   "collider": "mesh",
+   "behaviour": "solid",
+   "brief": "The corner house after the invasion: built on city-house-wide with k.base. The garage shutter is torn half off, the wing roof has a big hole with foam growths pushing up through it, windows broken, rubble and foam at the base.",
+   "status": "approved"
+  },
+  {
+   "id": "city-apartment",
+   "label": "Apartment block",
+   "group": "City homes",
+   "class": "xl",
+   "size": [
+    14,
+    9,
+    13
+   ],
+   "collider": "mesh",
+   "behaviour": "solid",
+   "brief": "A four-storey 1990s apartment block (danchi style): pale peach walls with cream floor bands, an open walkway on every floor along the front with a solid parapet, a row of front doors and small windows, a stair tower at one end, balconies with laundry rails at the back, rooftop water tank and railing, air conditioner units. Closed building.",
+   "status": "approved"
+  },
+  {
+   "id": "city-apartment-damaged",
+   "label": "Apartment block, damaged",
+   "group": "City homes",
+   "class": "xl",
+   "size": [
+    14,
+    9,
+    13
+   ],
+   "collider": "mesh",
+   "behaviour": "solid",
+   "brief": "The apartment block after the invasion: built on city-apartment with k.base. A bite out of one top corner with floors showing, parapet sections missing, foam growths spilling down the front from the hole, the rooftop tank toppled, a rubble heap at the base.",
+   "status": "approved"
+  },
+  {
+   "id": "city-townhouse-row",
+   "label": "Row houses",
+   "group": "City homes",
+   "class": "xl",
+   "size": [
+    12,
+    7,
+    7
+   ],
+   "collider": "mesh",
+   "behaviour": "solid",
+   "brief": "Three narrow two-storey row houses side by side, each a different pastel (mint, lilac, cream), each with its own small tiled roof slope, front door, upstairs window with a little balcony and a potted plant. Shared roofline steps a little between houses. Closed building.",
+   "status": "approved"
+  },
+  {
+   "id": "city-townhouse-row-damaged",
+   "label": "Row houses, damaged",
+   "group": "City homes",
+   "class": "xl",
+   "size": [
+    12,
+    7,
+    7
+   ],
+   "collider": "mesh",
+   "behaviour": "solid",
+   "brief": "The row houses after the invasion: built on city-townhouse-row with k.base. The middle house front is broken open with foam growths filling it, its roof sagging, the neighbours with broken windows, rubble on the step.",
+   "status": "approved"
+  },
+  {
+   "id": "city-garden-wall",
+   "label": "Garden wall",
+   "group": "City homes",
+   "class": "medium",
+   "size": [
+    4,
+    0.9,
+    1.7
+   ],
+   "collider": "box",
+   "behaviour": "solid",
+   "brief": "A low concrete block garden wall with a rounded cream cap, a band of decorative open blocks near the top and a hedge peeking over from behind. Modular 4 m piece.",
+   "status": "approved"
+  },
+  {
+   "id": "city-garden-wall-damaged",
+   "label": "Garden wall, damaged",
+   "group": "City homes",
+   "class": "medium",
+   "size": [
+    4,
+    1.1,
+    1.7
+   ],
+   "collider": "mesh",
+   "behaviour": "solid",
+   "brief": "The garden wall after the invasion: built on city-garden-wall with k.base. A gap smashed through one side down to knee height, blocks lying in front, a foam blob stuck to the face.",
+   "status": "approved"
+  },
+  {
+   "id": "city-garden-gate",
+   "label": "Garden gate",
+   "group": "City homes",
+   "class": "medium",
+   "size": [
+    5.3,
+    0.6,
+    2.2
+   ],
+   "collider": "mesh",
+   "behaviour": "solid",
+   "brief": "A house entrance: two chunky block pillars with lamp caps and a sliding metal gate between them, left half open so there is a 2 m clear gap. Matches city-garden-wall.",
+   "status": "approved"
+  },
+  {
+   "id": "city-shop-corner",
+   "label": "Corner store",
+   "group": "City shops",
+   "class": "xl",
+   "size": [
+    9,
+    8,
+    5
+   ],
+   "collider": "mesh",
+   "behaviour": "solid",
+   "brief": "A one-storey 1990s corner convenience store: a long glass front glowing warm inside with shelf shapes behind it, a sliding door, a broad horizontal colour band of three stripes (orange, lime, teal) along the top front instead of a sign, a flat roof with a parapet and roof units, bins and a phone box shape by the door. No letters.",
+   "status": "approved"
+  },
+  {
+   "id": "city-shop-corner-damaged",
+   "label": "Corner store, damaged",
+   "group": "City shops",
+   "class": "xl",
+   "size": [
+    9.0,
+    9.6,
+    5.0
+   ],
+   "collider": "mesh",
+   "behaviour": "solid",
+   "brief": "The corner store after the invasion: built on city-shop-corner with k.base. The glass front is smashed out over half its length, foam pours out of the doorway, the stripe band hangs loose at one end, rubble and foam outside.",
+   "status": "approved"
+  },
+  {
+   "id": "city-shop-front",
+   "label": "Shop house",
+   "group": "City shops",
+   "class": "xl",
+   "size": [
+    6,
+    7,
+    7
+   ],
+   "collider": "mesh",
+   "behaviour": "solid",
+   "brief": "A narrow two-storey shop house: the ground floor an open shop front with a roller shutter half up and a fabric awning, display shelves of colourful boxes visible inside, a blank coloured signboard over the awning (shapes only, no letters), a home upstairs with a window and air conditioner, a tiled roof.",
+   "status": "approved"
+  },
+  {
+   "id": "city-shop-front-damaged",
+   "label": "Shop house, damaged",
+   "group": "City shops",
+   "class": "xl",
+   "size": [
+    6,
+    7,
+    7
+   ],
+   "collider": "mesh",
+   "behaviour": "solid",
+   "brief": "The shop house after the invasion: built on city-shop-front with k.base. The awning torn and drooping, the shutter crumpled, the signboard fallen at an angle, foam growth on the upstairs wall, rubble on the pavement.",
+   "status": "approved"
+  },
+  {
+   "id": "city-cafe",
+   "label": "Corner cafe",
+   "group": "City shops",
+   "class": "xl",
+   "size": [
+    7,
+    7,
+    5.5
+   ],
+   "collider": "mesh",
+   "behaviour": "solid",
+   "brief": "A small cafe: cream walls with a wood-panel front, big arched windows, a striped awning (lilac and cream), two round outdoor tables with chairs under it, a hanging round sign with a cup shape, flower boxes. Flat roof with a low rail.",
+   "status": "approved"
+  },
+  {
+   "id": "city-arcade",
+   "label": "Game arcade",
+   "group": "City shops",
+   "class": "xl",
+   "size": [
+    10,
+    9,
+    8
+   ],
+   "collider": "mesh",
+   "behaviour": "solid",
+   "brief": "A two-storey game arcade building: a wide open ground floor entrance glowing with rows of cabinet shapes inside, a facade of colourful glowing panels (star, circle and diamond shapes, no letters), round marquee bulbs around the entrance, a big flat roof with a billboard frame. Bright and fun.",
+   "status": "approved"
+  },
+  {
+   "id": "city-arcade-damaged",
+   "label": "Game arcade, damaged",
+   "group": "City shops",
+   "class": "xl",
+   "size": [
+    10,
+    9,
+    8
+   ],
+   "collider": "mesh",
+   "behaviour": "solid",
+   "brief": "The game arcade after the invasion: built on city-arcade with k.base. Half the facade panels dark and broken, the billboard frame bent and leaning, a foam growth bursting out of the upper floor, rubble and foam in the entrance.",
+   "status": "approved"
+  },
+  {
+   "id": "city-office",
+   "label": "Office tower",
+   "group": "City shops",
+   "class": "xl",
+   "size": [
+    10,
+    10,
+    22
+   ],
+   "collider": "mesh",
+   "behaviour": "solid",
+   "brief": "A seven-storey 1990s office tower: a stepped base, bands of blue glass windows between cream concrete floor bands, a recessed lobby with glass doors, a rooftop with a water tank, railings and a blank rooftop sign frame with coloured panels. Closed building.",
+   "status": "approved"
+  },
+  {
+   "id": "city-office-damaged",
+   "label": "Office tower, damaged",
+   "group": "City shops",
+   "class": "xl",
+   "size": [
+    10,
+    10,
+    22
+   ],
+   "collider": "mesh",
+   "behaviour": "solid",
+   "brief": "The office tower after the invasion: built on city-office with k.base. Upper floors on one corner broken open with foam growths clinging to the outside, many windows dark or missing, the roof sign fallen, rubble at the base.",
+   "status": "approved"
+  },
+  {
+   "id": "city-station",
+   "label": "Train station",
+   "group": "City shops",
+   "class": "xl",
+   "size": [
+    16,
+    8,
+    7
+   ],
+   "collider": "mesh",
+   "behaviour": "solid",
+   "brief": "A small local train station building: a pitched tiled roof, a covered entrance with a deep canopy on pillars, ticket window shapes, a round clock face with no numbers, benches, a platform canopy on steel posts extending at the back. No letters.",
+   "status": "approved"
+  },
+  {
+   "id": "city-arcade-entrance",
+   "label": "Shopping arcade gate",
+   "group": "City shops",
+   "class": "large",
+   "size": [
+    9,
+    1.2,
+    7
+   ],
+   "collider": "mesh",
+   "behaviour": "solid",
+   "brief": "The gateway to a covered shopping street: two tall square pillars with a lattice arch spanning between them, a blank colourful banner panel on the arch (shapes only), hanging round lanterns, 7 m wide clear opening down to the ground.",
+   "status": "approved"
+  },
+  {
+   "id": "city-arcade-roof",
+   "label": "Shopping arcade roof",
+   "group": "City shops",
+   "class": "xl",
+   "size": [
+    8,
+    10,
+    7
+   ],
+   "collider": "mesh",
+   "behaviour": "solid",
+   "brief": "A modular section of covered shopping street roof: a row of steel posts on both sides supporting a curved translucent-look roof (sky glass panels in a teal frame), hanging banners and lamps. Open underneath for walking, 8 m long along X, posts at the edges in Y.",
+   "status": "approved"
+  },
+  {
+   "id": "city-billboard",
+   "label": "Rooftop billboard",
+   "group": "City shops",
+   "class": "large",
+   "size": [
+    6,
+    1,
+    4.5
+   ],
+   "collider": "box",
+   "behaviour": "solid",
+   "brief": "A rooftop billboard: a steel lattice frame on legs with a big blank board of colourful shapes (sunburst and stars, no letters) and floodlights on arms.",
+   "status": "approved"
+  },
+  {
+   "id": "city-sign-tower",
+   "label": "Vertical shop sign",
+   "group": "City shops",
+   "class": "medium",
+   "size": [
+    0.5,
+    1.0,
+    4.4
+   ],
+   "collider": "box",
+   "behaviour": "solid",
+   "brief": "A tall vertical shop sign that sticks out from a wall: a steel bracket to the back (-Y), a panel of stacked glowing coloured blocks with simple shapes, no letters.",
+   "status": "approved"
+  },
+  {
+   "id": "city-utility-pole",
+   "label": "Utility pole",
+   "group": "City street",
+   "class": "medium",
+   "size": [
+    3.3,
+    1.9,
+    9.0
+   ],
+   "collider": "hull",
+   "behaviour": "solid",
+   "brief": "A concrete utility pole: tapered, with two crossarms with insulators, a round transformer drum, a short ladder of step pegs, a streetlight arm, cable stubs. Chunky enough to read.",
+   "status": "approved"
+  },
+  {
+   "id": "city-utility-pole-damaged",
+   "label": "Utility pole, snapped",
+   "group": "City street",
+   "class": "medium",
+   "size": [
+    3,
+    2,
+    6
+   ],
+   "collider": "mesh",
+   "behaviour": "solid",
+   "brief": "The utility pole snapped: built from city-utility-pole parts with k.base, the top half leaning at about 40 degrees on its stump with the crossarm hanging, foam around the base.",
+   "status": "approved"
+  },
+  {
+   "id": "city-vending-pair",
+   "label": "Drink machines",
+   "group": "City street",
+   "class": "medium",
+   "size": [
+    2.2,
+    0.9,
+    1.9
+   ],
+   "collider": "box",
+   "behaviour": "solid",
+   "brief": "Two drink vending machines side by side, one red and one teal: glowing display windows with rows of colourful can shapes, button rows, coin slots, a drop bay at the bottom, a recycling bin beside them.",
+   "status": "approved"
+  },
+  {
+   "id": "city-phone-box",
+   "label": "Phone booth",
+   "group": "City street",
+   "class": "medium",
+   "size": [
+    1.1,
+    1.1,
+    2.4
+   ],
+   "collider": "box",
+   "behaviour": "solid",
+   "brief": "A public phone booth: a slim green-framed glass box with a rounded roof cap, a door with a handle, a phone shape and a shelf visible inside.",
+   "status": "approved"
+  },
+  {
+   "id": "city-postbox",
+   "label": "Postbox",
+   "group": "City street",
+   "class": "small",
+   "size": [
+    0.55,
+    0.55,
+    1.4
+   ],
+   "collider": "hull",
+   "behaviour": "solid",
+   "brief": "A chunky round pillar postbox on a short base: red, with a domed cap, a slot on the front and a small plate shape, no symbols or letters.",
+   "status": "approved"
+  },
+  {
+   "id": "city-traffic-light",
+   "label": "Traffic light",
+   "group": "City street",
+   "class": "medium",
+   "size": [
+    1.3,
+    4.3,
+    5.5
+   ],
+   "collider": "hull",
+   "behaviour": "solid",
+   "brief": "A traffic light on a pole with a long arm over the road toward +Y: a horizontal three-lamp light box (green, orange, red lenses with hoods) and a small pedestrian light on the pole.",
+   "status": "approved"
+  },
+  {
+   "id": "city-rail-crossing",
+   "label": "Railway crossing",
+   "group": "City street",
+   "class": "medium",
+   "size": [
+    4,
+    1,
+    3.6
+   ],
+   "collider": "box",
+   "behaviour": "solid",
+   "brief": "A railway level crossing signal: a post with two round flashing red lamps under a crossbuck made of two crossed striped boards (orange and ink), a bell box, and a striped barrier arm lowered across 3.5 m.",
+   "status": "approved"
+  },
+  {
+   "id": "city-footbridge",
+   "label": "Footbridge",
+   "group": "City street",
+   "class": "xl",
+   "size": [
+    16,
+    3,
+    6.5
+   ],
+   "collider": "mesh",
+   "behaviour": "solid",
+   "brief": "A pedestrian overpass for walking over: a deck 5 m up spanning 8 m between two stair towers, stairs going down at both ends along X, chunky solid side panels with a teal rail on top, concrete legs. Walkable, stairs with real steps (0.3 m).",
+   "status": "approved"
+  },
+  {
+   "id": "city-car-small",
+   "label": "Small car",
+   "group": "City street",
+   "class": "large",
+   "size": [
+    1.5,
+    3.5,
+    1.6
+   ],
+   "collider": "hull",
+   "behaviour": "solid",
+   "brief": "A boxy 1990s small city car: tall and short, rounded corners, big windows, round headlights, chunky bumpers, four wheels with hubcaps. Bright colour (sky blue with a cream stripe). Front faces +Y, length along Y. No badges.",
+   "status": "approved"
+  },
+  {
+   "id": "city-car-small-damaged",
+   "label": "Small car, wrecked",
+   "group": "City street",
+   "class": "large",
+   "size": [
+    1.7,
+    3.5,
+    1.6
+   ],
+   "collider": "hull",
+   "behaviour": "solid",
+   "brief": "The small car after the invasion: built on city-car-small with k.base. Roof dented in, windows broken, one wheel off, foam growth on the bonnet.",
+   "status": "approved"
+  },
+  {
+   "id": "city-van",
+   "label": "Delivery van",
+   "group": "City street",
+   "class": "large",
+   "size": [
+    2.0,
+    4.7,
+    2.2
+   ],
+   "collider": "hull",
+   "behaviour": "solid",
+   "brief": "A boxy delivery van: a cab at the front (+Y) and a tall box body behind with a side sliding door and rear doors, round headlights, colour bands (orange and cream) on the box, no letters.",
+   "status": "approved"
+  },
+  {
+   "id": "city-bike-rack",
+   "label": "Bike rack",
+   "group": "City street",
+   "class": "medium",
+   "size": [
+    3,
+    1.2,
+    1.1
+   ],
+   "collider": "box",
+   "behaviour": "solid",
+   "brief": "A row of looped bike stands with three chunky city bicycles parked in it (baskets on the front, thick tyres).",
+   "status": "approved"
+  },
+  {
+   "id": "city-guardrail",
+   "label": "Pavement guardrail",
+   "group": "City street",
+   "class": "medium",
+   "size": [
+    4,
+    0.3,
+    1
+   ],
+   "collider": "box",
+   "behaviour": "solid",
+   "brief": "A pavement guardrail: two chunky posts at the ends and one in the middle, two rounded rails, painted cream with teal tips. Modular 4 m.",
+   "status": "approved"
+  },
+  {
+   "id": "city-curve-mirror",
+   "label": "Corner mirror",
+   "group": "City street",
+   "class": "small",
+   "size": [
+    0.9,
+    0.5,
+    3.2
+   ],
+   "collider": "hull",
+   "behaviour": "solid",
+   "brief": "A road corner mirror: an orange pole with a big round convex mirror (glass blue) in an orange rim, tilted down a little, facing +Y.",
+   "status": "approved"
+  },
+  {
+   "id": "city-street-tree",
+   "label": "Street tree",
+   "group": "City street",
+   "class": "large",
+   "size": [
+    3,
+    3,
+    6
+   ],
+   "collider": "hull",
+   "behaviour": "solid",
+   "brief": "A roadside tree in a square iron grate: a straight trunk and a big round leafy canopy of merged rounded clumps, two shades of green.",
+   "status": "approved"
+  },
+  {
+   "id": "city-blossom-tree",
+   "label": "Blossom tree",
+   "group": "City street",
+   "class": "large",
+   "size": [
+    5,
+    5,
+    5.5
+   ],
+   "collider": "hull",
+   "behaviour": "solid",
+   "brief": "A wide flowering tree in a round stone edging: a twisting trunk with branches and a broad canopy of soft clumps in pale lilac and cream blossom (not pink), some fallen petals as flat patches on the ground.",
+   "status": "approved"
+  },
+  {
+   "id": "city-planter-box",
+   "label": "Flower planter",
+   "group": "City street",
+   "class": "medium",
+   "size": [
+    2.0,
+    0.8,
+    1.1
+   ],
+   "collider": "box",
+   "behaviour": "solid",
+   "brief": "A long brick planter with a cream cap holding colourful flower clumps (orange, lilac, cream) and green leaves.",
+   "status": "approved"
+  },
+  {
+   "id": "city-park-dome",
+   "label": "Play dome",
+   "group": "City street",
+   "class": "large",
+   "size": [
+    5,
+    5,
+    2.2
+   ],
+   "collider": "mesh",
+   "behaviour": "solid",
+   "brief": "A playground climbing dome: a concrete half dome painted in bright sections, with three round holes to crawl through at ground level (1.2 m tall) and climbing holds on the outside.",
+   "status": "approved"
+  },
+  {
+   "id": "city-park-slide",
+   "label": "Park slide",
+   "group": "City street",
+   "class": "large",
+   "size": [
+    4.5,
+    2,
+    2.8
+   ],
+   "collider": "mesh",
+   "behaviour": "solid",
+   "brief": "A chunky playground slide: a ladder up to a small platform with a rail, and a wide wavy slide down toward +Y, bright plastic colours.",
+   "status": "approved"
+  },
+  {
+   "id": "city-road",
+   "label": "Road section",
+   "group": "City street",
+   "class": "large",
+   "size": [
+    8,
+    8,
+    0.2
+   ],
+   "collider": "box",
+   "behaviour": "solid",
+   "brief": "An 8 by 8 m piece of two-lane road: asphalt with a dashed centre line and solid edge lines in cream, a drain grate at one side. Modular, flat top.",
+   "status": "approved"
+  },
+  {
+   "id": "city-crosswalk",
+   "label": "Zebra crossing",
+   "group": "City street",
+   "class": "large",
+   "size": [
+    8,
+    4,
+    0.2
+   ],
+   "collider": "box",
+   "behaviour": "solid",
+   "brief": "An 8 by 4 m road piece with a zebra crossing. The road runs along Y as on city-road, so the broad cream bars run along Y, spaced across the road in X. Modular, flat top.",
+   "status": "approved"
+  },
+  {
+   "id": "city-pavement",
+   "label": "Pavement",
+   "group": "City street",
+   "class": "medium",
+   "size": [
+    4,
+    4,
+    0.25
+   ],
+   "collider": "box",
+   "behaviour": "solid",
+   "brief": "A 4 by 4 m pavement piece: square paving slabs with a row of textured tactile tiles, and a raised kerb along the front edge (+Y). Modular.",
+   "status": "approved"
+  },
+  {
+   "id": "city-rooftop-tank",
+   "label": "Rooftop water tank",
+   "group": "City street",
+   "class": "medium",
+   "size": [
+    2.5,
+    2.5,
+    4
+   ],
+   "collider": "hull",
+   "behaviour": "solid",
+   "brief": "A rooftop water tank: a round tank on a steel stand with cross braces, a ladder, a pipe down to the base plate.",
+   "status": "approved"
+  },
+  {
+   "id": "city-ac-units",
+   "label": "Air conditioner units",
+   "group": "City street",
+   "class": "small",
+   "size": [
+    1.8,
+    0.6,
+    1.4
+   ],
+   "collider": "box",
+   "behaviour": "solid",
+   "brief": "Three outdoor air conditioner units stacked on a wall bracket frame: fan grilles, pipe runs going up the wall at the back (-Y).",
+   "status": "approved"
+  },
+  {
+   "id": "city-rubble",
+   "label": "Rubble pile",
+   "group": "City invasion",
+   "class": "large",
+   "size": [
+    4,
+    3.5,
+    1.4
+   ],
+   "collider": "hull",
+   "behaviour": "solid",
+   "brief": "A heap of broken concrete, wall pieces with pastel render on them, a bent rail and a few roof tiles, with small purple foam blobs mixed in. Use k.rubble and k.foam_growth.",
+   "status": "approved"
+  },
+  {
+   "id": "city-foam-burst",
+   "label": "Foam burst",
+   "group": "City invasion",
+   "class": "large",
+   "size": [
+    4,
+    2.5,
+    3.5
+   ],
+   "collider": "mesh",
+   "behaviour": "solid",
+   "brief": "A section of pastel wall with a foam growth bursting through it: the wall cracked open in the middle and a mass of purple foam bubbles bulging out to the front, with lime-tipped bubbles and foam spilling to the ground.",
+   "status": "approved"
+  },
+  {
+   "id": "city-foam-pool",
+   "label": "Foam spill",
+   "group": "City invasion",
+   "class": "medium",
+   "size": [
+    4,
+    4,
+    0.35
+   ],
+   "collider": "box",
+   "behaviour": "solid",
+   "brief": "A wide flat spill of purple foam on the ground: low merged blobs with a few bigger bubbles and lime specks. Walkable, mostly under 0.3 m.",
+   "status": "approved"
+  },
+  {
+   "id": "city-crater",
+   "label": "Road crater",
+   "group": "City invasion",
+   "class": "large",
+   "size": [
+    6,
+    6,
+    1
+   ],
+   "collider": "mesh",
+   "behaviour": "solid",
+   "brief": "A crater in a road: a broken ring of tilted asphalt slabs around a shallow dip, with foam bubbling up in the middle.",
+   "status": "approved"
+  },
+  {
+   "id": "city-barricade",
+   "label": "Street barricade",
+   "group": "City invasion",
+   "class": "large",
+   "size": [
+    5,
+    1.5,
+    1.6
+   ],
+   "collider": "box",
+   "behaviour": "solid",
+   "brief": "A barricade the townspeople built: a toppled vending machine, crates, a bench on its side, traffic cones and road barriers piled in a line, about cover height.",
+   "status": "approved"
+  },
+  {
+   "id": "city-car-flipped",
+   "label": "Car on its roof",
+   "group": "City invasion",
+   "class": "large",
+   "size": [
+    1.5,
+    3.5,
+    1.6
+   ],
+   "collider": "hull",
+   "behaviour": "solid",
+   "brief": "A small 1990s city car lying on its roof, wheels up, windows broken, with a purple foam blob on its underside. Same look as city-car-small (built on it with k.base and turned over).",
+   "status": "approved"
   }
  ]
 }

@@ -1,0 +1,14 @@
+{
+ "id": "city-utility-pole-damaged",
+ "tris": 5208,
+ "size_m": [
+  3.098,
+  2.126,
+  6.739
+ ],
+ "glb_bytes": 391492,
+ "texture": 1024,
+ "materials_before_bake": 10,
+ "seconds": 3.6,
+ "warnings": []
+}

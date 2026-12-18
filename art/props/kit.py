@@ -55,12 +55,18 @@ DIRT, DIRT_D = "#9a6e48", "#6b4a30"
 SAND = "#e2c98f"
 ROCK, ROCK_D, ROCK_L = "#8c8580", "#5d5753", "#b3aca5"
 WHITE = "#f4f1ea"
+# The city (CITY-01): 1990s colourful town. Pastel walls, strong roofs.
+WALL_MINT, WALL_SKY, WALL_PEACH, WALL_LILAC, WALL_CREAM = "#bfe8d2", "#bcdcf2", "#ffd2b3", "#dccbf2", "#f6ead2"
+ROOF_RED, ROOF_BLUE, ROOF_GREEN, ROOF_TERRA = "#d6474d", "#3e6fc2", "#3f9b6c", "#c4683f"
+ASPHALT, ASPHALT_L = "#4a4a52", "#6b6b73"
+GLASS = "#5b8fb8"
 
 SIZE_CLASSES = {
     # tris budget, base colour texture size (normal and ORM are half), GLB cap in bytes
     "small": (2000, 512, 350_000),
     "medium": (6000, 1024, 700_000),
     "large": (14000, 1024, 1_000_000),
+    "xl": (20000, 2048, 2_000_000),  # whole city buildings (CITY-01)
 }
 
 DEG = math.pi / 180
@@ -290,6 +296,9 @@ def dup(ob, name, at=None, rot=None, scale=None):
 def cut(target, cutter, op="DIFFERENCE"):
     """Boolean: cut (or union, intersect) the cutter out of target, then delete the cutter."""
     bpy.context.view_layer.update()
+    if not cutter.data.materials and target.data.materials:
+        # The cut faces take the target's material, not an empty slot.
+        cutter.data.materials.append(target.data.materials[0])
     mod = target.modifiers.new("cut", "BOOLEAN")
     mod.operation = op
     mod.object = cutter
@@ -299,6 +308,56 @@ def cut(target, cutter, op="DIFFERENCE"):
         _parts.remove(cutter)
     bpy.data.objects.remove(cutter, do_unlink=True)
     return target
+
+
+def base(asset_id):
+    """Build another model's parts into this one: a damaged version starts from its
+    approved pristine model. Returns {part name: part}. Parts are named as in that build.py."""
+    path = HERE / asset_id / "build.py"
+    ns = {"__file__": str(path), "__name__": f"props_base_{asset_id.replace('-', '_')}"}
+    exec(compile(path.read_text(), str(path), "exec"), ns)
+    start = len(_parts)
+    ns["build"](sys.modules[__name__])
+    return {o.name: o for o in _parts[start:]}
+
+
+def drop(ob):
+    """Delete a part (a piece the damage knocked away)."""
+    if ob in _parts:
+        _parts.remove(ob)
+    bpy.data.objects.remove(ob, do_unlink=True)
+
+
+def foam_growth(name, size, at=(0, 0, 0), mat=None, seed=1, count=9):
+    """Invading foam: a cluster of seeded bubbles filling about size (x, y, z), resting on at's z.
+    Returns the bubbles (separate parts; they join with the rest at finish)."""
+    import random
+    rnd = random.Random(seed)
+    sx, sy, sz = size
+    out = []
+    for i in range(count):
+        r = min(sx, sy, sz) * rnd.uniform(0.22, 0.45)
+        x = at[0] + rnd.uniform(-0.5, 0.5) * max(sx - 2 * r, 0)
+        y = at[1] + rnd.uniform(-0.5, 0.5) * max(sy - 2 * r, 0)
+        z = at[2] + r * 0.7 + rnd.uniform(0, 1) * max(sz - 2 * r, 0)
+        out.append(sphere(f"{name}_{i}", r, (x, y, z), mat=mat, segments=8,
+                          scale=(1, 1, rnd.uniform(0.75, 1.0))))
+    return out
+
+
+def rubble(name, size, at=(0, 0, 0), mat=None, seed=1, count=8):
+    """Broken chunks lying in a heap of about size (x, y, z), resting on at's z."""
+    import random
+    rnd = random.Random(seed)
+    sx, sy, sz = size
+    out = []
+    for i in range(count):
+        c = (rnd.uniform(0.25, 0.5) * sx, rnd.uniform(0.25, 0.5) * sy, rnd.uniform(0.3, 0.7) * sz)
+        x = at[0] + rnd.uniform(-0.5, 0.5) * (sx - c[0])
+        y = at[1] + rnd.uniform(-0.5, 0.5) * (sy - c[1])
+        out.append(rock(f"{name}_{i}", c, (x, y, at[2] + c[2] * 0.4), (0, 0, rnd.uniform(0, 360)),
+                        mat=mat, seed=seed * 13 + i, rough=0.2, detail=1))
+    return out
 
 
 def _apply(ob):
@@ -316,7 +375,7 @@ def _apply(ob):
 # finish(). kind is one of KINDS; colour and colour2 are hex strings.
 
 KINDS = ("plastic", "foam", "metal", "painted", "rubber", "concrete", "wood", "stripes",
-         "tiles", "panel", "brick", "rock", "grass", "dirt", "sand", "glow", "fabric")
+         "tiles", "panel", "brick", "rock", "grass", "dirt", "sand", "glow", "fabric", "rooftile")
 
 
 def mat(name, colour, kind="plastic", colour2=None, rough=None, metal=None, scale=1.0, bump=1.0,
@@ -342,7 +401,8 @@ def mat(name, colour, kind="plastic", colour2=None, rough=None, metal=None, scal
     defaults = {"plastic": (0.42, 0), "foam": (0.85, 0), "metal": (0.35, METAL_CAP), "painted": (0.5, 0.15),
                 "rubber": (0.9, 0), "concrete": (0.92, 0), "wood": (0.7, 0), "stripes": (0.5, 0.1),
                 "tiles": (0.55, 0), "panel": (0.45, 0.3), "brick": (0.9, 0), "rock": (0.88, 0),
-                "grass": (0.95, 0), "dirt": (0.95, 0), "sand": (0.95, 0), "glow": (0.4, 0), "fabric": (0.95, 0)}
+                "grass": (0.95, 0), "dirt": (0.95, 0), "sand": (0.95, 0), "glow": (0.4, 0), "fabric": (0.95, 0),
+                "rooftile": (0.5, 0.1)}
     r0, m0 = defaults[kind]
     bsdf.inputs["Roughness"].default_value = r0 if rough is None else rough
     bsdf.inputs["Metallic"].default_value = m0 if metal is None else metal
@@ -442,6 +502,33 @@ def mat(name, colour, kind="plastic", colour2=None, rough=None, metal=None, scal
         L.new(co, w.inputs["Vector"])
         colour_out = mix(w.outputs["Fac"], c2 or shade(c1, 0.82), c1)
         bump_from(w.outputs["Fac"], 0.03)
+    elif kind == "rooftile":
+        # Clay roof tiles: rounded channels 0.28 m apart along axis (the eave line),
+        # and a dark course line every 0.35 m of height, so courses stay level on any slope.
+        sep = node("ShaderNodeSeparateXYZ")
+        L.new(co, sep.inputs["Vector"])
+        dv = node("ShaderNodeMath", operation="MULTIPLY")
+        dv.inputs[1].default_value = 2 * math.pi / 0.28
+        L.new(sep.outputs[axis], dv.inputs[0])
+        sn = node("ShaderNodeMath", operation="SINE")
+        L.new(dv.outputs[0], sn.inputs[0])
+        rib = node("ShaderNodeMapRange")
+        rib.inputs["From Min"].default_value = -1
+        L.new(sn.outputs[0], rib.inputs["Value"])
+        dz = node("ShaderNodeMath", operation="DIVIDE")
+        dz.inputs[1].default_value = 0.35
+        L.new(sep.outputs["Z"], dz.inputs[0])
+        fr = node("ShaderNodeMath", operation="FRACT")
+        L.new(dz.outputs[0], fr.inputs[0])
+        course = node("ShaderNodeMath", operation="LESS_THAN")
+        course.inputs[1].default_value = 0.1
+        L.new(fr.outputs[0], course.inputs[0])
+        colour_out = mix(rib.outputs["Result"], shade(c1, 0.8), shade(c1, 1.08))
+        colour_out = mix(course.outputs[0], colour_out, c2 or shade(c1, 0.55))
+        h = node("ShaderNodeMath", operation="SUBTRACT")
+        L.new(rib.outputs["Result"], h.inputs[0])
+        L.new(course.outputs[0], h.inputs[1])
+        bump_from(h.outputs[0], 0.5, 0.03)
     elif kind in ("stripes", "tiles", "panel", "brick"):
         if kind == "stripes":
             # Diagonal bands: hazard stripes, 0.2 m wide at scale 1.
@@ -468,7 +555,16 @@ def mat(name, colour, kind="plastic", colour2=None, rough=None, metal=None, scal
             b.inputs["Color1"].default_value = c1
             b.inputs["Color2"].default_value = shade(c1, 0.85)
             b.inputs["Mortar"].default_value = c2 or hex_rgb(CONCRETE_L)
-            L.new(co, b.inputs["Vector"])
+            # Brick reads x and y: feed it (x + y, z) so courses run level on every wall.
+            sep = node("ShaderNodeSeparateXYZ")
+            L.new(co, sep.inputs["Vector"])
+            xy = node("ShaderNodeMath", operation="ADD")
+            L.new(sep.outputs["X"], xy.inputs[0])
+            L.new(sep.outputs["Y"], xy.inputs[1])
+            cmb = node("ShaderNodeCombineXYZ")
+            L.new(xy.outputs[0], cmb.inputs["X"])
+            L.new(sep.outputs["Z"], cmb.inputs["Y"])
+            L.new(cmb.outputs["Vector"], b.inputs["Vector"])
             colour_out = b.outputs["Color"]
             bump_from(b.outputs["Fac"], -0.5)
         else:

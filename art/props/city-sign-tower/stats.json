@@ -1,0 +1,16 @@
+{
+ "id": "city-sign-tower",
+ "tris": 2796,
+ "size_m": [
+  0.48,
+  0.99,
+  4.38
+ ],
+ "glb_bytes": 187036,
+ "texture": 1024,
+ "materials_before_bake": 8,
+ "seconds": 3.5,
+ "warnings": [
+  "x size 0.48 m, the catalogue asks about 0.3 m"
+ ]
+}

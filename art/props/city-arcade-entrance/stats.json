@@ -1,0 +1,14 @@
+{
+ "id": "city-arcade-entrance",
+ "tris": 7176,
+ "size_m": [
+  9.0,
+  1.16,
+  6.954
+ ],
+ "glb_bytes": 316844,
+ "texture": 1024,
+ "materials_before_bake": 7,
+ "seconds": 3.8,
+ "warnings": []
+}

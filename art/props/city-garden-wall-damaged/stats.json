@@ -1,0 +1,14 @@
+{
+ "id": "city-garden-wall-damaged",
+ "tris": 5756,
+ "size_m": [
+  4.0,
+  1.141,
+  1.7
+ ],
+ "glb_bytes": 382872,
+ "texture": 1024,
+ "materials_before_bake": 5,
+ "seconds": 3.2,
+ "warnings": []
+}

@@ -1,0 +1,14 @@
+{
+ "id": "city-road",
+ "tris": 652,
+ "size_m": [
+  8.0,
+  8.0,
+  0.201
+ ],
+ "glb_bytes": 86936,
+ "texture": 1024,
+ "materials_before_bake": 4,
+ "seconds": 2.8,
+ "warnings": []
+}

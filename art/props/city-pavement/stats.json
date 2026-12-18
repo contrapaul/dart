@@ -1,0 +1,14 @@
+{
+ "id": "city-pavement",
+ "tris": 1348,
+ "size_m": [
+  4.0,
+  4.0,
+  0.25
+ ],
+ "glb_bytes": 119728,
+ "texture": 1024,
+ "materials_before_bake": 5,
+ "seconds": 2.7,
+ "warnings": []
+}

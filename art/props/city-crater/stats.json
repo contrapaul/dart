@@ -1,0 +1,14 @@
+{
+ "id": "city-crater",
+ "tris": 6716,
+ "size_m": [
+  6.0,
+  6.0,
+  0.92
+ ],
+ "glb_bytes": 326844,
+ "texture": 1024,
+ "materials_before_bake": 5,
+ "seconds": 3.4,
+ "warnings": []
+}

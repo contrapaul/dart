@@ -1,0 +1,14 @@
+{
+ "id": "city-house-wide-damaged",
+ "tris": 16982,
+ "size_m": [
+  10.4,
+  8.775,
+  7.491
+ ],
+ "glb_bytes": 1391560,
+ "texture": 2048,
+ "materials_before_bake": 14,
+ "seconds": 5.1,
+ "warnings": []
+}

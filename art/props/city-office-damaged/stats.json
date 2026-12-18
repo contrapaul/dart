@@ -1,0 +1,14 @@
+{
+ "id": "city-office-damaged",
+ "tris": 12138,
+ "size_m": [
+  11.684,
+  11.884,
+  21.972
+ ],
+ "glb_bytes": 1096728,
+ "texture": 2048,
+ "materials_before_bake": 14,
+ "seconds": 5.1,
+ "warnings": []
+}

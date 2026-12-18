@@ -1,0 +1,14 @@
+{
+ "id": "city-rooftop-tank",
+ "tris": 3964,
+ "size_m": [
+  2.2,
+  2.2,
+  4.0
+ ],
+ "glb_bytes": 268984,
+ "texture": 1024,
+ "materials_before_bake": 4,
+ "seconds": 2.8,
+ "warnings": []
+}

@@ -1,0 +1,14 @@
+{
+ "id": "city-billboard",
+ "tris": 3068,
+ "size_m": [
+  5.8,
+  0.959,
+  4.493
+ ],
+ "glb_bytes": 208992,
+ "texture": 1024,
+ "materials_before_bake": 8,
+ "seconds": 3.2,
+ "warnings": []
+}

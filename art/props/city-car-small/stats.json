@@ -1,0 +1,17 @@
+{
+ "id": "city-car-small",
+ "tris": 4224,
+ "size_m": [
+  1.52,
+  3.48,
+  1.61
+ ],
+ "glb_bytes": 259148,
+ "texture": 1024,
+ "materials_before_bake": 7,
+ "seconds": 3.9,
+ "warnings": [
+  "x size 1.52 m, the catalogue asks about 3.4 m",
+  "y size 3.48 m, the catalogue asks about 1.5 m"
+ ]
+}

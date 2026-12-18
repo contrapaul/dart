@@ -1,0 +1,14 @@
+{
+ "id": "city-house-small",
+ "tris": 6878,
+ "size_m": [
+  7.24,
+  7.44,
+  7.725
+ ],
+ "glb_bytes": 871636,
+ "texture": 2048,
+ "materials_before_bake": 10,
+ "seconds": 5.6,
+ "warnings": []
+}

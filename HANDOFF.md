@@ -100,6 +100,65 @@ pushed, waiting on review; the suite there is 1344 tests, 2 skipped.
 
 ## Log
 
+### 2026-12-18: CITY-01, 55 city structures for the earth levels (Claude Opus 5.5 with Qwen4 35B A3B)
+
+Asked (Paul): a set of structures for the earth levels, set in the hero's
+city: a colourful 1990s Japanese city, some parts pristine and some
+damaged by the invasion. Also: check the PROPS-01 deploy and delete
+leftover files.
+
+Done first: the live site serves the library (the editor on
+dart.contrapaul.com lists 100 models and fetched `silo.glb.gz`). Deleted
+the bake folders, preview renders, run logs, bytecode and the merged
+`props-01` branch. Not touched: `benchmarks/` and `scratchpad/` (not ours).
+Found: the live editor also loads `static.cloudflareinsights.com` (Cloudflare
+Web Analytics injected from the dashboard, not the repo), against the no
+other hosts rule. For Paul to switch off.
+
+Built: 55 models in four new library groups (City homes, City shops, City
+street, City invasion), rows `city-*` in `art/props/catalog.json`, the
+same pipeline and library as PROPS-01 (155 models now). Paul's premise and
+settings are in PLAN.md section 6. Card: `tasks/CITY-01.md`.
+
+- Kit (`art/props/kit.py`): the `xl` class (20000 triangles, 2048
+  textures, 2 MB) for whole buildings; city palette constants; a
+  `rooftile` material; `k.base`/`k.drop` so a damaged version is built on
+  its approved pristine model; `k.foam_growth` and `k.rubble`; a cutter
+  with no material takes its target's (the cut faces had an empty slot
+  and the bake crashed); the `brick` material now runs level courses on
+  every wall (it drew vertical stripes on walls facing Y; `house-block`
+  rebuilt, the only older model using it).
+- README: a city section (style, glass is opaque so shop windows have no
+  pane, damage must read from 30 m, foam only through `k.foam_growth`),
+  and two working rules for Qwen: think briefly (let `kit.dry` check the
+  numbers) and write a short file first, then small edits.
+- References built by Claude: `city-house-small` and its damaged version.
+- 81 Qwen runs for 53 models: 29 approved on the first run, 20 after one
+  revision, 4 after two. 5 runs spent the whole output budget thinking
+  (checking overlaps by hand) and saved nothing; the think-briefly rule
+  and a ready-made layout (the footbridge stairs) fixed them. Claude
+  finished five by hand: cafe (awning narrowed), shop-corner (glass pane
+  removed, crates moved out of the wall), rail-crossing (arm on one side,
+  stripes along it), crosswalk (my brief had the bars the wrong way),
+  office-damaged (a deeper bite, lower foam).
+- Final headless rebuild of all 55 from their build.py: no failures; the
+  size warnings were catalogue mistakes (cars and van long on Y) or models
+  that grew for a reason, so those catalogue sizes now match the models.
+
+Checked: preflight (277 files, 2150 passed, 2 skipped, no em dashes);
+`npm run build` (models 54.9 MB, 31.4 MB gzipped); the dev editor's
+library lists 155 models, the damaged town house and the arcade placed
+and drawn textured, no console errors.
+
+Not checked or decided:
+- Not played or walked into: collisions of the city models are untested.
+- Level weight: a city building is 0.8 to 1.7 MB and each model a level
+  uses is stored in the level file, so the 12 MB level cap holds about 8 to
+  12 different buildings (reused copies are free). Paul may want 1024
+  textures for buildings, or the cap raised.
+- Looks and labels are start values for Paul. The portal is [Paul].
+- The Foamer planet set (sludge rivers, vats) is the next sprint.
+
 ### 2026-12-18: PROPS-01, a library of 100 models for the map builder (Claude Opus 5.5 with Qwen4 35B A3B)
 
 Asked (Paul): about 100 terrain, building and decor objects, textured, made

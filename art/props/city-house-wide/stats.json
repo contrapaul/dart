@@ -1,0 +1,14 @@
+{
+ "id": "city-house-wide",
+ "tris": 9790,
+ "size_m": [
+  10.4,
+  8.775,
+  7.48
+ ],
+ "glb_bytes": 1024264,
+ "texture": 2048,
+ "materials_before_bake": 12,
+ "seconds": 5.1,
+ "warnings": []
+}

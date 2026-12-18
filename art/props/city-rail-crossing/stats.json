@@ -1,0 +1,14 @@
+{
+ "id": "city-rail-crossing",
+ "tris": 3468,
+ "size_m": [
+  4.222,
+  1.0,
+  3.48
+ ],
+ "glb_bytes": 281720,
+ "texture": 1024,
+ "materials_before_bake": 8,
+ "seconds": 3.9,
+ "warnings": []
+}

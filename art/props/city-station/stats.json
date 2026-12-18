@@ -1,0 +1,14 @@
+{
+ "id": "city-station",
+ "tris": 5832,
+ "size_m": [
+  16.0,
+  8.0,
+  6.96
+ ],
+ "glb_bytes": 734104,
+ "texture": 2048,
+ "materials_before_bake": 9,
+ "seconds": 5.3,
+ "warnings": []
+}

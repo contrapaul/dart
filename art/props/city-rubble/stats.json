@@ -1,0 +1,14 @@
+{
+ "id": "city-rubble",
+ "tris": 3592,
+ "size_m": [
+  3.842,
+  3.314,
+  1.386
+ ],
+ "glb_bytes": 303620,
+ "texture": 1024,
+ "materials_before_bake": 6,
+ "seconds": 3.6,
+ "warnings": []
+}

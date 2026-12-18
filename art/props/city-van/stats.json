@@ -1,0 +1,17 @@
+{
+ "id": "city-van",
+ "tris": 3300,
+ "size_m": [
+  2.04,
+  4.745,
+  2.25
+ ],
+ "glb_bytes": 214836,
+ "texture": 1024,
+ "materials_before_bake": 7,
+ "seconds": 3.7,
+ "warnings": [
+  "x size 2.04 m, the catalogue asks about 4.6 m",
+  "y size 4.74 m, the catalogue asks about 1.9 m"
+ ]
+}

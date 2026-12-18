@@ -1,0 +1,14 @@
+{
+ "id": "city-cafe",
+ "tris": 15430,
+ "size_m": [
+  7.0,
+  7.085,
+  5.5
+ ],
+ "glb_bytes": 1122640,
+ "texture": 2048,
+ "materials_before_bake": 14,
+ "seconds": 4.6,
+ "warnings": []
+}

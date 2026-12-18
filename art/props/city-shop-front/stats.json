@@ -1,0 +1,14 @@
+{
+ "id": "city-shop-front",
+ "tris": 8784,
+ "size_m": [
+  6.24,
+  7.59,
+  7.12
+ ],
+ "glb_bytes": 962316,
+ "texture": 2048,
+ "materials_before_bake": 16,
+ "seconds": 5.1,
+ "warnings": []
+}

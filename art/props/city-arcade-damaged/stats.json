@@ -1,0 +1,14 @@
+{
+ "id": "city-arcade-damaged",
+ "tris": 18804,
+ "size_m": [
+  10.577,
+  10.668,
+  7.834
+ ],
+ "glb_bytes": 1277720,
+ "texture": 2048,
+ "materials_before_bake": 24,
+ "seconds": 5.5,
+ "warnings": []
+}

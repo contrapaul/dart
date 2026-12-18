@@ -1,0 +1,14 @@
+{
+ "id": "city-foam-pool",
+ "tris": 4752,
+ "size_m": [
+  3.495,
+  3.327,
+  0.34
+ ],
+ "glb_bytes": 297336,
+ "texture": 1024,
+ "materials_before_bake": 2,
+ "seconds": 3.5,
+ "warnings": []
+}

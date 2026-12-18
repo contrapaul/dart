@@ -1,0 +1,16 @@
+{
+ "id": "city-garden-gate",
+ "tris": 4084,
+ "size_m": [
+  5.26,
+  0.59,
+  2.2
+ ],
+ "glb_bytes": 289048,
+ "texture": 1024,
+ "materials_before_bake": 5,
+ "seconds": 3.5,
+ "warnings": [
+  "x size 5.26 m, the catalogue asks about 4 m"
+ ]
+}

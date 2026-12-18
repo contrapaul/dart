@@ -1,0 +1,16 @@
+{
+ "id": "city-traffic-light",
+ "tris": 2912,
+ "size_m": [
+  1.34,
+  4.26,
+  5.49
+ ],
+ "glb_bytes": 236628,
+ "texture": 1024,
+ "materials_before_bake": 9,
+ "seconds": 4.0,
+ "warnings": [
+  "x size 1.34 m, the catalogue asks about 0.8 m"
+ ]
+}

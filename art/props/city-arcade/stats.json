@@ -1,0 +1,14 @@
+{
+ "id": "city-arcade",
+ "tris": 11000,
+ "size_m": [
+  10.0,
+  9.275,
+  8.0
+ ],
+ "glb_bytes": 893320,
+ "texture": 2048,
+ "materials_before_bake": 17,
+ "seconds": 5.9,
+ "warnings": []
+}

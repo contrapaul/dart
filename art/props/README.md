@@ -26,10 +26,20 @@ the shape in 3D before you write it.
 
 ### Steps
 
+**Think briefly.** Do not check overlaps, gaps, tolerances or coordinates
+by hand in your thinking: write the code, run `kit.dry`, and read its
+numbers. Small overlaps between parts are fine (they join). Long thinking
+runs out of output space and nothing is saved.
+
 1. Read the brief for your id in `catalog.json` and `crate-small/build.py`.
    If `<id>/REVIEW.md` exists, it lists what to change: do all of it.
 2. Write `art/props/<id>/build.py` with one function `build(k)`. Plan the
    parts on paper first: list them with their centre and size in metres.
+   Write it in steps: first a short file (under 60 lines, the main
+   masses only), check it, then add details with small edits of 10 to 30
+   lines. Never write more than about 80 lines in one reply: a reply that
+   long hits the output limit and nothing is saved. Use loops for
+   repeated parts.
 3. Check it without baking (fast, about a second), with
    `execute_blender_code`:
 
@@ -48,7 +58,8 @@ the shape in 3D before you write it.
    every warning and run again. One exception: if REVIEW.md asked for a
    change that makes the size differ from the catalogue, that size
    warning is expected; say so in your report and stop there. Do not
-   look through other models' files.
+   look through other models' files, except your group's reference
+   and, for a damaged version, its pristine model.
 5. Finish with a short report: the parts you made, the final size and
    triangle count, and anything in the brief you could not do.
 
@@ -120,7 +131,7 @@ bump=1.0, axis="X", wear=0.0, glow=0.0)` makes a material. Kinds:
 | rubber | tyres, belts, seals | |
 | concrete | concrete, speckled | darker patches |
 | wood | wood grain along axis | grain colour |
-| stripes | diagonal hazard stripes | second stripe (default ink) |
+| stripes | diagonal hazard stripes; the bands never change along `axis`, so a long bar along X needs `axis="Y"` | second stripe (default ink) |
 | tiles | 0.5 m tiles with grout (scale changes size) | grout |
 | panel | 1 m panels with seams | seam colour |
 | brick | bricks with mortar | mortar |
@@ -158,3 +169,66 @@ colours, trims and proportions.
 
 Doorways and openings stay clear down to the floor: no skirting, sill or
 strip across the floor of a doorway.
+
+## The city (groups City homes, City shops, City street, City invasion)
+
+The earth levels take place in the hero's home town: a colourful 1990s
+Japanese city with the feel of a cartoon game town. Bright, clean and
+friendly: pastel rendered walls, strong clay-tile roofs, cream trims,
+chunky window frames, awnings, air conditioner units, gutters, utility
+poles. Rounded and toy-like, like the rest of the kit, never realistic or
+grimy.
+
+- Walls: `k.WALL_MINT`, `k.WALL_SKY`, `k.WALL_PEACH`, `k.WALL_LILAC`,
+  `k.WALL_CREAM` (plastic or painted kind, `wear` about 0.3). Trims and
+  frames `k.CREAM` or `k.WHITE`, bases `k.CONCRETE`.
+- Roofs: `k.ROOF_RED`, `k.ROOF_BLUE`, `k.ROOF_GREEN`, `k.ROOF_TERRA` with
+  the `rooftile` kind (channels run along `axis`, give it the eave
+  direction). Deep eaves (0.4 to 0.6 m overhang) and a ridge cap.
+- Glass `k.GLASS` (plastic, `rough=0.15`); a lit shop window is a `glow`
+  material at glow 1 to 2 in `k.CORE` or `k.CREAM`.
+  Glass is opaque in the game: anything behind a pane is hidden. For a
+  shop window that shows goods, leave the pane out (frame and mullions
+  only) and put a glow panel and shelves inside.
+- Roads `k.ASPHALT`, lines `k.CREAM`.
+- Windows and doors are recessed (cut into the wall about 0.15 m) with a
+  frame and a sill, never painted flat on.
+- Buildings are closed shells the player walks round, not into, unless the
+  brief says open. Floors are about 3 m apart.
+- `xl` class: whole buildings, 20000 triangles, 2048 textures, 2 MB.
+
+No letters, numbers, kanji or logos on signs: use coloured shapes (stars,
+circles, stripes, a cup). No shrines, temples or gates of worship. No copy
+of any game's buildings, characters or symbols.
+
+### Damaged versions (City invasion and every `-damaged` id)
+
+A damaged model starts from its approved pristine model so the two match:
+
+```python
+def build(k):
+    p = k.base("city-house-small")   # {part name: part}, the pristine parts
+    k.drop(p["chimney"])              # a part knocked away
+    hole = k.box("hole", (2, 1, 2), at=(2, 3.5, 5))
+    k.cut(p["walls"], hole)          # a hole broken out (cutter a bit deeper than the wall)
+    foam = k.mat("foam", k.PURPLE, "foam")
+    k.foam_growth("growth", (2.2, 1.5, 2.0), at=(2, 3.8, 4), mat=foam, seed=3)
+    k.rubble("rubble", (3, 2, 0.8), at=(2, 4.5, 0), mat="walls_mat", seed=2)
+```
+
+Read the pristine model's build.py first for its part names and material
+names (a `k.pipe` makes parts `name.0`, `name.1`, ... and joints `name.j0`) (`k.mat` names can be passed as strings once made). The invasion's
+look: purple foam growths (`k.PURPLE` foam kind, a few `k.LIME` bubbles),
+broken edges with rubble below, things bent and leaning. The damage must
+read from 30 m away: break open at least a fifth of the building (roof
+and wall together), foam masses as big as a room spilling to the ground,
+rubble at the foot, and some damage on the back and sides as well. A
+few missing panes is not enough. Make foam with `k.foam_growth` only:
+never a flat or squashed purple shape on a wall face, which reads as
+paint. Damage is
+playful wreckage, never scary: no fire, no burnt black, no people.
+
+| Group | Reference | Its style |
+|---|---|---|
+| City homes, City shops | `city-house-small` | mint render, red rooftile hip roof, cream frames, recessed windows |
+| City invasion and `-damaged` | `city-house-small-damaged` | built on the pristine model with k.base, a broken corner, purple foam |

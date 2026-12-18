@@ -1,0 +1,14 @@
+{
+ "id": "city-crosswalk",
+ "tris": 720,
+ "size_m": [
+  8.0,
+  4.0,
+  0.2
+ ],
+ "glb_bytes": 97500,
+ "texture": 1024,
+ "materials_before_bake": 2,
+ "seconds": 2.8,
+ "warnings": []
+}

@@ -1,0 +1,14 @@
+{
+ "id": "city-arcade-roof",
+ "tris": 11252,
+ "size_m": [
+  8.2,
+  9.76,
+  7.0
+ ],
+ "glb_bytes": 945388,
+ "texture": 2048,
+ "materials_before_bake": 9,
+ "seconds": 4.9,
+ "warnings": []
+}
