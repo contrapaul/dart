@@ -19,3 +19,4 @@ audio-raw/
 art/props/.logs/
 art/props/*/.bake/
 art/props/*/preview.png
+__pycache__/
