@@ -1,0 +1,14 @@
+{
+ "id": "toy-rocket",
+ "tris": 4552,
+ "size_m": [
+  1.698,
+  1.698,
+  4.0
+ ],
+ "glb_bytes": 290912,
+ "texture": 1024,
+ "materials_before_bake": 7,
+ "seconds": 5.1,
+ "warnings": []
+}

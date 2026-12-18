@@ -1,0 +1,14 @@
+{
+ "id": "crate-stack",
+ "tris": 4536,
+ "size_m": [
+  2.0,
+  1.145,
+  1.59
+ ],
+ "glb_bytes": 242972,
+ "texture": 1024,
+ "materials_before_bake": 6,
+ "seconds": 4.8,
+ "warnings": []
+}

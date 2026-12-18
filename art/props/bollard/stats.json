@@ -1,0 +1,14 @@
+{
+ "id": "bollard",
+ "tris": 1480,
+ "size_m": [
+  0.3,
+  0.3,
+  0.9
+ ],
+ "glb_bytes": 100608,
+ "texture": 512,
+ "materials_before_bake": 5,
+ "seconds": 5.3,
+ "warnings": []
+}

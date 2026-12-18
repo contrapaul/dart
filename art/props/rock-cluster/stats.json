@@ -1,0 +1,14 @@
+{
+ "id": "rock-cluster",
+ "tris": 1920,
+ "size_m": [
+  3.004,
+  2.3,
+  1.153
+ ],
+ "glb_bytes": 226924,
+ "texture": 1024,
+ "materials_before_bake": 2,
+ "seconds": 4.0,
+ "warnings": []
+}

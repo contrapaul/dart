@@ -1,0 +1,14 @@
+{
+ "id": "fan-unit",
+ "tris": 5124,
+ "size_m": [
+  1.6,
+  0.498,
+  1.6
+ ],
+ "glb_bytes": 300780,
+ "texture": 1024,
+ "materials_before_bake": 5,
+ "seconds": 5.3,
+ "warnings": []
+}

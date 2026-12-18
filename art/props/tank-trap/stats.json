@@ -1,0 +1,14 @@
+{
+ "id": "tank-trap",
+ "tris": 1928,
+ "size_m": [
+  1.4,
+  1.4,
+  1.1
+ ],
+ "glb_bytes": 88684,
+ "texture": 512,
+ "materials_before_bake": 3,
+ "seconds": 3.4,
+ "warnings": []
+}

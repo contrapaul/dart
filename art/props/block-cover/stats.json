@@ -1,0 +1,14 @@
+{
+ "id": "block-cover",
+ "tris": 608,
+ "size_m": [
+  1.6,
+  0.8,
+  1.2
+ ],
+ "glb_bytes": 96832,
+ "texture": 1024,
+ "materials_before_bake": 4,
+ "seconds": 4.5,
+ "warnings": []
+}

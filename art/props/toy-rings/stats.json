@@ -1,0 +1,14 @@
+{
+ "id": "toy-rings",
+ "tris": 4168,
+ "size_m": [
+  1.41,
+  1.41,
+  2.15
+ ],
+ "glb_bytes": 250756,
+ "texture": 1024,
+ "materials_before_bake": 10,
+ "seconds": 4.4,
+ "warnings": []
+}

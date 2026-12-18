@@ -14,3 +14,8 @@ audio-raw/
 .swarm/*
 !.swarm/preflight.sh
 !.swarm/ownership
+
+# props pipeline scratch
+art/props/.logs/
+art/props/*/.bake/
+art/props/*/preview.png

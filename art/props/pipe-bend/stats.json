@@ -1,0 +1,14 @@
+{
+ "id": "pipe-bend",
+ "tris": 4004,
+ "size_m": [
+  2.0,
+  1.9,
+  2.0
+ ],
+ "glb_bytes": 270712,
+ "texture": 1024,
+ "materials_before_bake": 5,
+ "seconds": 4.8,
+ "warnings": []
+}

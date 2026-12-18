@@ -1,0 +1,14 @@
+{
+ "id": "shutter-door",
+ "tris": 2008,
+ "size_m": [
+  4.0,
+  0.4,
+  4.0
+ ],
+ "glb_bytes": 142396,
+ "texture": 1024,
+ "materials_before_bake": 6,
+ "seconds": 4.6,
+ "warnings": []
+}

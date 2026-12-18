@@ -16,6 +16,8 @@ import {
   buildModelFields, modelAssetOf, modelAt, modelFileProblem, modelGhost, removeUnusedAssets,
   unusedAssetIds, voxelCapProblem,
 } from "./models-editor";
+import { libraryAsset, libraryAssetIn, libraryDefaults, type LibraryEntry } from "./model-library";
+import { buildLibrary, libraryEntries, libraryModelBase64 } from "./model-library-ui";
 import { loadModelAsset } from "../level/models";
 import { AMMO_TYPES, BLASTERS, MARKERS, MIN_SIZE, RIGS, dragPatch, foamerColour, pickupColour, makeDoor, makeFoamer, makePickup, makeProp, makeSpawn, makeZone, rigLabel } from "./parts";
 import { buildPaintPanel, PAINT_BRUSH, paintHint, type PaintSettings } from "./paint-tool";
@@ -1988,11 +1990,15 @@ function placeModel(assetId: string, point: THREE.Vector3) {
     return;
   }
   const id = doc.nextId("model");
-  void modelAt(doc.level, id, assetId, point).then((entry) => {
+  // PROPS-01: a library model takes its catalogue's collider and behaviour.
+  const library = libraryEntries().catch((): LibraryEntry[] => []);
+  void Promise.all([modelAt(doc.level, id, assetId, point), library]).then(([entry, entries]) => {
     if (!entry) {
       status.textContent = `${assetId} is not an asset of this level.`;
       return;
     }
+    const asset = doc.level.modelAssets?.find((a) => a.id === assetId);
+    Object.assign(entry, libraryDefaults(entries, asset));
     doc.add("models", entry);
     pick(entry.id);
     status.textContent = `Placed ${entry.id}.`;
@@ -3211,6 +3217,37 @@ $<HTMLInputElement>("importModelFile").addEventListener("change", () => {
     const taken = (doc.level.modelAssets ?? []).map((a) => a.id);
     const asset = modelAssetOf(file.name, new Uint8Array(buffer), taken);
     void importAsset(asset);
+  });
+});
+
+// PROPS-01: the model library. A pick copies the model into the level as
+// an ordinary asset (or reuses the copy already there) and arms it.
+$("libraryBtn").addEventListener("click", () => {
+  void dialog("Model library", (body) => {
+    const wait = document.createElement("p");
+    wait.className = "hint";
+    wait.textContent = "Loading the library...";
+    body.append(wait);
+    libraryEntries().then((entries) => {
+      wait.remove();
+      buildLibrary(body, entries, (entry) => {
+        $("dialogs").hidden = true;
+        const have = libraryAssetIn(doc.level.modelAssets ?? [], entry);
+        if (have) {
+          armModel(have.id);
+          return;
+        }
+        status.textContent = `Loading ${entry.label}...`;
+        libraryModelBase64(entry).then((base64) => {
+          const taken = (doc.level.modelAssets ?? []).map((a) => a.id);
+          return importAsset(libraryAsset(entry, base64, taken));
+        }).catch((e: unknown) => {
+          status.textContent = (e as Error).message;
+        });
+      });
+    }).catch((e: unknown) => {
+      wait.textContent = `The library did not load: ${(e as Error).message}`;
+    });
   });
 });
 

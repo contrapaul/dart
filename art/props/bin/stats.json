@@ -1,0 +1,14 @@
+{
+ "id": "bin",
+ "tris": 1626,
+ "size_m": [
+  0.58,
+  0.586,
+  0.999
+ ],
+ "glb_bytes": 95208,
+ "texture": 512,
+ "materials_before_bake": 6,
+ "seconds": 5.2,
+ "warnings": []
+}

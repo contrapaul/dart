@@ -1,0 +1,14 @@
+{
+ "id": "house-block",
+ "tris": 3124,
+ "size_m": [
+  5.999,
+  6.0,
+  6.0
+ ],
+ "glb_bytes": 228276,
+ "texture": 1024,
+ "materials_before_bake": 5,
+ "seconds": 5.2,
+ "warnings": []
+}

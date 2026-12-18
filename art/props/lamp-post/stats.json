@@ -1,0 +1,14 @@
+{
+ "id": "lamp-post",
+ "tris": 2396,
+ "size_m": [
+  0.67,
+  1.415,
+  4.501
+ ],
+ "glb_bytes": 242732,
+ "texture": 1024,
+ "materials_before_bake": 6,
+ "seconds": 3.8,
+ "warnings": []
+}

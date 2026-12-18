@@ -1,0 +1,14 @@
+{
+ "id": "tank-horizontal",
+ "tris": 5388,
+ "size_m": [
+  4.04,
+  2.175,
+  2.385
+ ],
+ "glb_bytes": 309968,
+ "texture": 1024,
+ "materials_before_bake": 6,
+ "seconds": 5.2,
+ "warnings": []
+}

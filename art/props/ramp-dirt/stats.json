@@ -1,0 +1,14 @@
+{
+ "id": "ramp-dirt",
+ "tris": 2000,
+ "size_m": [
+  4.194,
+  6.215,
+  1.57
+ ],
+ "glb_bytes": 185528,
+ "texture": 1024,
+ "materials_before_bake": 3,
+ "seconds": 7.0,
+ "warnings": []
+}

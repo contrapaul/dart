@@ -1,0 +1,14 @@
+{
+ "id": "barrel-metal",
+ "tris": 1112,
+ "size_m": [
+  0.6,
+  0.6,
+  0.88
+ ],
+ "glb_bytes": 72064,
+ "texture": 512,
+ "materials_before_bake": 6,
+ "seconds": 4.4,
+ "warnings": []
+}

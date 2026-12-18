@@ -1,0 +1,14 @@
+{
+ "id": "stairs-tall",
+ "tris": 4096,
+ "size_m": [
+  2.0,
+  5.14,
+  3.484
+ ],
+ "glb_bytes": 246372,
+ "texture": 1024,
+ "materials_before_bake": 6,
+ "seconds": 5.8,
+ "warnings": []
+}

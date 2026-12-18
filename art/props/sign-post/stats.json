@@ -1,0 +1,14 @@
+{
+ "id": "sign-post",
+ "tris": 1968,
+ "size_m": [
+  0.76,
+  0.3,
+  2.39
+ ],
+ "glb_bytes": 112668,
+ "texture": 512,
+ "materials_before_bake": 6,
+ "seconds": 4.2,
+ "warnings": []
+}

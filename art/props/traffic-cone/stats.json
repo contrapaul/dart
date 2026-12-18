@@ -1,0 +1,14 @@
+{
+ "id": "traffic-cone",
+ "tris": 700,
+ "size_m": [
+  0.45,
+  0.45,
+  0.75
+ ],
+ "glb_bytes": 53264,
+ "texture": 512,
+ "materials_before_bake": 3,
+ "seconds": 4.3,
+ "warnings": []
+}

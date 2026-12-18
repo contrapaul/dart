@@ -1,0 +1,14 @@
+{
+ "id": "valve-wheel",
+ "tris": 1840,
+ "size_m": [
+  0.75,
+  0.645,
+  1.27
+ ],
+ "glb_bytes": 127808,
+ "texture": 512,
+ "materials_before_bake": 5,
+ "seconds": 4.8,
+ "warnings": []
+}

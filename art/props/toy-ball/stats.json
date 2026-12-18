@@ -1,0 +1,14 @@
+{
+ "id": "toy-ball",
+ "tris": 1124,
+ "size_m": [
+  1.5,
+  1.5,
+  1.5
+ ],
+ "glb_bytes": 113692,
+ "texture": 1024,
+ "materials_before_bake": 4,
+ "seconds": 2.8,
+ "warnings": []
+}

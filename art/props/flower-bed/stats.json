@@ -1,0 +1,14 @@
+{
+ "id": "flower-bed",
+ "tris": 1876,
+ "size_m": [
+  1.6,
+  0.8,
+  0.577
+ ],
+ "glb_bytes": 140284,
+ "texture": 512,
+ "materials_before_bake": 11,
+ "seconds": 4.2,
+ "warnings": []
+}

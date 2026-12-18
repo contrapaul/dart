@@ -1,0 +1,14 @@
+{
+ "id": "generator",
+ "tris": 3164,
+ "size_m": [
+  2.0,
+  1.2,
+  1.4
+ ],
+ "glb_bytes": 186152,
+ "texture": 1024,
+ "materials_before_bake": 7,
+ "seconds": 5.3,
+ "warnings": []
+}

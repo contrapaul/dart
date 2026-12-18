@@ -1,0 +1,14 @@
+{
+ "id": "conveyor",
+ "tris": 3540,
+ "size_m": [
+  4.0,
+  1.2,
+  1.0
+ ],
+ "glb_bytes": 192940,
+ "texture": 1024,
+ "materials_before_bake": 4,
+ "seconds": 4.0,
+ "warnings": []
+}

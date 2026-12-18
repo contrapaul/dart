@@ -1,0 +1,14 @@
+{
+ "id": "rock-large",
+ "tris": 640,
+ "size_m": [
+  3.156,
+  2.615,
+  2.359
+ ],
+ "glb_bytes": 183372,
+ "texture": 1024,
+ "materials_before_bake": 2,
+ "seconds": 22.5,
+ "warnings": []
+}

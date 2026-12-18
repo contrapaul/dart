@@ -1,0 +1,14 @@
+{
+ "id": "toy-duck",
+ "tris": 4424,
+ "size_m": [
+  1.38,
+  1.862,
+  1.557
+ ],
+ "glb_bytes": 216272,
+ "texture": 1024,
+ "materials_before_bake": 4,
+ "seconds": 4.2,
+ "warnings": []
+}

@@ -1,0 +1,14 @@
+{
+ "id": "wall-window",
+ "tris": 1688,
+ "size_m": [
+  4.0,
+  0.4,
+  4.5
+ ],
+ "glb_bytes": 140572,
+ "texture": 1024,
+ "materials_before_bake": 8,
+ "seconds": 4.2,
+ "warnings": []
+}

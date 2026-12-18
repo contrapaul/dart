@@ -1,0 +1,14 @@
+{
+ "id": "rock-medium",
+ "tris": 1280,
+ "size_m": [
+  1.737,
+  1.178,
+  0.968
+ ],
+ "glb_bytes": 199420,
+ "texture": 1024,
+ "materials_before_bake": 2,
+ "seconds": 4.2,
+ "warnings": []
+}

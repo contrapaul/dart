@@ -1,0 +1,14 @@
+{
+ "id": "barrel-group",
+ "tris": 3484,
+ "size_m": [
+  1.211,
+  1.14,
+  0.9
+ ],
+ "glb_bytes": 265184,
+ "texture": 1024,
+ "materials_before_bake": 17,
+ "seconds": 5.6,
+ "warnings": []
+}

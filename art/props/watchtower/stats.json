@@ -1,0 +1,14 @@
+{
+ "id": "watchtower",
+ "tris": 2688,
+ "size_m": [
+  3.278,
+  3.2,
+  7.995
+ ],
+ "glb_bytes": 317084,
+ "texture": 1024,
+ "materials_before_bake": 4,
+ "seconds": 4.7,
+ "warnings": []
+}

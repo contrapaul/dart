@@ -1,0 +1,14 @@
+{
+ "id": "awning",
+ "tris": 2952,
+ "size_m": [
+  3.0,
+  1.49,
+  1.0
+ ],
+ "glb_bytes": 220100,
+ "texture": 1024,
+ "materials_before_bake": 4,
+ "seconds": 5.1,
+ "warnings": []
+}

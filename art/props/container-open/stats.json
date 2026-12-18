@@ -1,0 +1,14 @@
+{
+ "id": "container-open",
+ "tris": 3688,
+ "size_m": [
+  6.972,
+  2.4,
+  2.6
+ ],
+ "glb_bytes": 269884,
+ "texture": 1024,
+ "materials_before_bake": 5,
+ "seconds": 3.8,
+ "warnings": []
+}

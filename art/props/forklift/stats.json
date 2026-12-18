@@ -1,0 +1,14 @@
+{
+ "id": "forklift",
+ "tris": 4628,
+ "size_m": [
+  1.4,
+  2.81,
+  2.4
+ ],
+ "glb_bytes": 289948,
+ "texture": 1024,
+ "materials_before_bake": 7,
+ "seconds": 3.9,
+ "warnings": []
+}

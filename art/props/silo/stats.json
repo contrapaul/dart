@@ -1,0 +1,14 @@
+{
+ "id": "silo",
+ "tris": 4796,
+ "size_m": [
+  4.075,
+  3.8,
+  10.0
+ ],
+ "glb_bytes": 335912,
+ "texture": 1024,
+ "materials_before_bake": 4,
+ "seconds": 4.4,
+ "warnings": []
+}

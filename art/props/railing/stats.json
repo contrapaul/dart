@@ -1,0 +1,14 @@
+{
+ "id": "railing",
+ "tris": 1684,
+ "size_m": [
+  4.0,
+  0.1,
+  1.1
+ ],
+ "glb_bytes": 77036,
+ "texture": 512,
+ "materials_before_bake": 4,
+ "seconds": 3.8,
+ "warnings": []
+}

@@ -1,0 +1,14 @@
+{
+ "id": "catwalk",
+ "tris": 4900,
+ "size_m": [
+  4.0,
+  1.6,
+  3.5
+ ],
+ "glb_bytes": 250748,
+ "texture": 1024,
+ "materials_before_bake": 5,
+ "seconds": 3.8,
+ "warnings": []
+}

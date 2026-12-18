@@ -1,0 +1,14 @@
+{
+ "id": "barrier-concrete",
+ "tris": 1532,
+ "size_m": [
+  2.0,
+  0.593,
+  0.9
+ ],
+ "glb_bytes": 135456,
+ "texture": 1024,
+ "materials_before_bake": 4,
+ "seconds": 4.8,
+ "warnings": []
+}

@@ -1,0 +1,14 @@
+{
+ "id": "sandbag-wall",
+ "tris": 5688,
+ "size_m": [
+  2.385,
+  0.687,
+  1.1
+ ],
+ "glb_bytes": 362664,
+ "texture": 1024,
+ "materials_before_bake": 2,
+ "seconds": 5.1,
+ "warnings": []
+}

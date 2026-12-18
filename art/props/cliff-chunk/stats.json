@@ -1,0 +1,14 @@
+{
+ "id": "cliff-chunk",
+ "tris": 4116,
+ "size_m": [
+  4.606,
+  2.351,
+  3.582
+ ],
+ "glb_bytes": 252320,
+ "texture": 1024,
+ "materials_before_bake": 3,
+ "seconds": 5.3,
+ "warnings": []
+}

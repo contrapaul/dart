@@ -1,0 +1,14 @@
+{
+ "id": "bush-round",
+ "tris": 1520,
+ "size_m": [
+  1.325,
+  1.23,
+  0.902
+ ],
+ "glb_bytes": 88036,
+ "texture": 512,
+ "materials_before_bake": 2,
+ "seconds": 3.2,
+ "warnings": []
+}

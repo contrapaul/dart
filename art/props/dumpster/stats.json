@@ -1,0 +1,14 @@
+{
+ "id": "dumpster",
+ "tris": 2556,
+ "size_m": [
+  2.0,
+  1.27,
+  1.295
+ ],
+ "glb_bytes": 161460,
+ "texture": 1024,
+ "materials_before_bake": 5,
+ "seconds": 5.8,
+ "warnings": []
+}

@@ -1,0 +1,14 @@
+{
+ "id": "toy-robot",
+ "tris": 4600,
+ "size_m": [
+  1.2,
+  0.83,
+  2.4
+ ],
+ "glb_bytes": 242328,
+ "texture": 1024,
+ "materials_before_bake": 6,
+ "seconds": 3.9,
+ "warnings": []
+}

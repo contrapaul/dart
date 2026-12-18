@@ -1,0 +1,14 @@
+{
+ "id": "roof-slope",
+ "tris": 1884,
+ "size_m": [
+  4.0,
+  4.0,
+  1.508
+ ],
+ "glb_bytes": 123508,
+ "texture": 1024,
+ "materials_before_bake": 5,
+ "seconds": 4.5,
+ "warnings": []
+}

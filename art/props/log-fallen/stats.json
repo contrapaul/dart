@@ -1,0 +1,14 @@
+{
+ "id": "log-fallen",
+ "tris": 3172,
+ "size_m": [
+  3.376,
+  0.864,
+  0.685
+ ],
+ "glb_bytes": 257716,
+ "texture": 1024,
+ "materials_before_bake": 4,
+ "seconds": 4.4,
+ "warnings": []
+}

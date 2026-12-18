@@ -1,0 +1,1510 @@
+{
+ "_note": "The props catalogue: one row per model the map builder offers. size is the target bounding box in metres: x width, y depth (front is +Y), z height. class sets the triangle budget and texture size (art/props/kit.py SIZE_CLASSES). collider and behaviour are the placed model's defaults (src/editor/models-editor.ts). brief is the modelling brief. status: todo, built, approved. hitPoints: a breakable model's hit points (start values, Paul to tune).",
+ "assets": [
+  {
+   "id": "rock-small",
+   "label": "Small rock",
+   "group": "Rocks and nature",
+   "class": "small",
+   "size": [
+    0.7,
+    0.6,
+    0.45
+   ],
+   "collider": "hull",
+   "behaviour": "solid",
+   "brief": "A rounded, chunky toy-world rock, grey with lighter top. Smooth lumps, not jagged.",
+   "status": "approved"
+  },
+  {
+   "id": "rock-medium",
+   "label": "Medium rock",
+   "group": "Rocks and nature",
+   "class": "medium",
+   "size": [
+    1.6,
+    1.3,
+    1.0
+   ],
+   "collider": "hull",
+   "behaviour": "solid",
+   "brief": "A waist-high boulder that works as cover. Two or three merged lumps, flat-ish bottom.",
+   "status": "approved"
+  },
+  {
+   "id": "rock-large",
+   "label": "Large boulder",
+   "group": "Rocks and nature",
+   "class": "medium",
+   "size": [
+    3.2,
+    2.6,
+    2.4
+   ],
+   "collider": "hull",
+   "behaviour": "solid",
+   "brief": "A big boulder taller than the player, a few big facets and a moss-green patch on top.",
+   "status": "approved"
+  },
+  {
+   "id": "rock-cluster",
+   "label": "Rock cluster",
+   "group": "Rocks and nature",
+   "class": "medium",
+   "size": [
+    3.0,
+    2.2,
+    1.2
+   ],
+   "collider": "mesh",
+   "behaviour": "solid",
+   "brief": "One medium rock with three or four small rocks round its foot.",
+   "status": "approved"
+  },
+  {
+   "id": "cliff-chunk",
+   "label": "Cliff chunk",
+   "group": "Rocks and nature",
+   "class": "large",
+   "size": [
+    4.0,
+    2.5,
+    3.5
+   ],
+   "collider": "mesh",
+   "behaviour": "solid",
+   "brief": "A section of layered cliff face: horizontal strata bands in two rock shades, flat back so it can sit against a wall.",
+   "status": "approved"
+  },
+  {
+   "id": "rock-arch",
+   "label": "Rock arch",
+   "group": "Rocks and nature",
+   "class": "large",
+   "size": [
+    6.0,
+    2.5,
+    4.5
+   ],
+   "collider": "mesh",
+   "behaviour": "solid",
+   "brief": "A natural stone arch the player can walk under: opening at least 3 m wide and 3 m tall, centred.",
+   "status": "approved"
+  },
+  {
+   "id": "mound-grass",
+   "label": "Grass mound",
+   "group": "Rocks and nature",
+   "class": "large",
+   "size": [
+    6.0,
+    6.0,
+    1.2
+   ],
+   "collider": "mesh",
+   "behaviour": "solid",
+   "brief": "A low rounded hill, grass on top fading to dirt at the edges. Gentle slope (under 30 degrees) so it can be walked over.",
+   "status": "approved"
+  },
+  {
+   "id": "ramp-dirt",
+   "label": "Dirt ramp",
+   "group": "Rocks and nature",
+   "class": "large",
+   "size": [
+    4.0,
+    6.0,
+    1.5
+   ],
+   "collider": "mesh",
+   "behaviour": "solid",
+   "brief": "A dirt slope rising from 0 at the front (+Y) to 1.5 m at the back, rounded sides, grass on the top edge.",
+   "status": "approved"
+  },
+  {
+   "id": "tree-round",
+   "label": "Round tree",
+   "group": "Rocks and nature",
+   "class": "medium",
+   "size": [
+    2.6,
+    2.6,
+    4.5
+   ],
+   "collider": "hull",
+   "behaviour": "solid",
+   "brief": "A toy-like tree: a straight brown trunk and a big chunky lumpy green crown made of 3 to 5 overlapping blobs.",
+   "status": "approved"
+  },
+  {
+   "id": "tree-pine",
+   "label": "Pine tree",
+   "group": "Rocks and nature",
+   "class": "medium",
+   "size": [
+    2.4,
+    2.4,
+    5.5
+   ],
+   "collider": "hull",
+   "behaviour": "solid",
+   "brief": "A toy pine: short trunk and three stacked green cones getting smaller upward, rounded tips.",
+   "status": "approved"
+  },
+  {
+   "id": "bush-round",
+   "label": "Round bush",
+   "group": "Rocks and nature",
+   "class": "small",
+   "size": [
+    1.3,
+    1.2,
+    0.9
+   ],
+   "collider": "hull",
+   "behaviour": "decor",
+   "brief": "A rounded green bush made of several overlapping blobs, two greens.",
+   "status": "approved"
+  },
+  {
+   "id": "stump",
+   "label": "Tree stump",
+   "group": "Rocks and nature",
+   "class": "small",
+   "size": [
+    0.8,
+    0.8,
+    0.5
+   ],
+   "collider": "hull",
+   "behaviour": "solid",
+   "brief": "A cut tree stump with rings on top (lighter wood) and bark sides, a few root bumps at the foot.",
+   "status": "approved"
+  },
+  {
+   "id": "log-fallen",
+   "label": "Fallen log",
+   "group": "Rocks and nature",
+   "class": "medium",
+   "size": [
+    3.5,
+    0.8,
+    0.7
+   ],
+   "collider": "hull",
+   "behaviour": "solid",
+   "brief": "A fallen log lying along X, bark sides, light cut ends with rings, one stubby branch.",
+   "status": "approved"
+  },
+  {
+   "id": "flower-bed",
+   "label": "Flower bed",
+   "group": "Rocks and nature",
+   "class": "small",
+   "size": [
+    1.6,
+    0.8,
+    0.5
+   ],
+   "collider": "box",
+   "behaviour": "solid",
+   "brief": "A raised wooden planter box with dirt and a row of round toy flowers (simple discs on stems) in orange, purple and cream.",
+   "status": "approved"
+  },
+  {
+   "id": "sandbag-wall",
+   "label": "Sandbag wall",
+   "group": "Ground and cover",
+   "class": "medium",
+   "size": [
+    2.4,
+    0.7,
+    1.1
+   ],
+   "collider": "box",
+   "behaviour": "solid",
+   "brief": "Three staggered rows of chunky pillow-shaped sandbags in khaki fabric. Cover height.",
+   "status": "approved"
+  },
+  {
+   "id": "barrier-concrete",
+   "label": "Concrete barrier",
+   "group": "Ground and cover",
+   "class": "medium",
+   "size": [
+    2.0,
+    0.6,
+    0.9
+   ],
+   "collider": "box",
+   "behaviour": "solid",
+   "brief": "A road barrier: wide base tapering to a narrow top, with an orange and cream stripe band along the side.",
+   "status": "approved"
+  },
+  {
+   "id": "block-cover",
+   "label": "Cover block",
+   "group": "Ground and cover",
+   "class": "medium",
+   "size": [
+    1.6,
+    0.8,
+    1.2
+   ],
+   "collider": "box",
+   "behaviour": "solid",
+   "brief": "A chunky concrete cover block with bevelled edges, a few chips on the corners, a painted lime band at the top.",
+   "status": "approved"
+  },
+  {
+   "id": "tank-trap",
+   "label": "Jack barrier",
+   "group": "Ground and cover",
+   "class": "small",
+   "size": [
+    1.4,
+    1.4,
+    1.1
+   ],
+   "collider": "hull",
+   "behaviour": "solid",
+   "brief": "A giant toy jack: three crossed bars with ball ends, painted purple with orange balls.",
+   "status": "approved"
+  },
+  {
+   "id": "ramp-concrete",
+   "label": "Concrete ramp",
+   "group": "Ground and cover",
+   "class": "medium",
+   "size": [
+    2.0,
+    4.0,
+    1.0
+   ],
+   "collider": "mesh",
+   "behaviour": "solid",
+   "brief": "A solid ramp rising from the front (+Y, height 0) to 1 m at the back, with hazard-striped side edges.",
+   "status": "approved"
+  },
+  {
+   "id": "stairs-short",
+   "label": "Short stairs",
+   "group": "Ground and cover",
+   "class": "medium",
+   "size": [
+    2.0,
+    2.4,
+    1.2
+   ],
+   "collider": "mesh",
+   "behaviour": "solid",
+   "brief": "Four concrete steps (0.3 m rise each) rising toward the back (-Y), with a low side wall on each side.",
+   "status": "approved"
+  },
+  {
+   "id": "platform-small",
+   "label": "Small platform",
+   "group": "Ground and cover",
+   "class": "medium",
+   "size": [
+    2.0,
+    2.0,
+    1.0
+   ],
+   "collider": "box",
+   "behaviour": "solid",
+   "brief": "A 2 x 2 m raised platform 1 m tall: steel frame legs, a metal deck plate top, a hazard edge (orange and ink stripes).",
+   "status": "approved"
+  },
+  {
+   "id": "platform-large",
+   "label": "Large platform",
+   "group": "Ground and cover",
+   "class": "large",
+   "size": [
+    4.0,
+    4.0,
+    1.5
+   ],
+   "collider": "mesh",
+   "behaviour": "solid",
+   "brief": "A 4 x 4 m raised platform 1.5 m high on four chunky pillars with cross braces, panelled deck.",
+   "status": "approved"
+  },
+  {
+   "id": "bollard",
+   "label": "Bollard",
+   "group": "Ground and cover",
+   "class": "small",
+   "size": [
+    0.3,
+    0.3,
+    0.9
+   ],
+   "collider": "hull",
+   "behaviour": "solid",
+   "brief": "A round street bollard with a domed top and two reflective orange bands.",
+   "status": "approved"
+  },
+  {
+   "id": "rubble-pile",
+   "label": "Rubble pile",
+   "group": "Ground and cover",
+   "class": "medium",
+   "size": [
+    2.5,
+    2.0,
+    0.9
+   ],
+   "collider": "mesh",
+   "behaviour": "solid",
+   "brief": "A heap of broken concrete chunks and a couple of bent rebar sticks, grey with dust.",
+   "status": "approved"
+  },
+  {
+   "id": "fence-panel",
+   "label": "Fence panel",
+   "group": "Ground and cover",
+   "class": "medium",
+   "size": [
+    3.0,
+    0.2,
+    2.0
+   ],
+   "collider": "box",
+   "behaviour": "solid",
+   "brief": "A mesh fence panel: two posts, top and bottom rails and a grid of thin bars between.",
+   "status": "approved"
+  },
+  {
+   "id": "wall-4m",
+   "label": "Wall 4 m",
+   "group": "Walls and structure",
+   "class": "medium",
+   "size": [
+    4.0,
+    0.4,
+    4.5
+   ],
+   "collider": "box",
+   "behaviour": "solid",
+   "brief": "A straight modular wall section, 4 m wide and 4.5 m tall: panelled factory wall, a darker skirting band at the bottom and a trim band at the top.",
+   "status": "approved"
+  },
+  {
+   "id": "wall-window",
+   "label": "Wall with window",
+   "group": "Walls and structure",
+   "class": "medium",
+   "size": [
+    4.0,
+    0.4,
+    4.5
+   ],
+   "collider": "mesh",
+   "behaviour": "solid",
+   "brief": "The 4 m wall with a 2 x 1.2 m window opening (bottom at 1.2 m), a chunky frame and a sill. The opening is open (no glass).",
+   "status": "approved"
+  },
+  {
+   "id": "wall-door",
+   "label": "Wall with doorway",
+   "group": "Walls and structure",
+   "class": "medium",
+   "size": [
+    4.0,
+    0.4,
+    4.5
+   ],
+   "collider": "mesh",
+   "behaviour": "solid",
+   "brief": "The 4 m wall with a 3 m wide, 3.5 m tall doorway centred, framed in a thick trim. Open, no door.",
+   "status": "approved"
+  },
+  {
+   "id": "wall-corner",
+   "label": "Wall corner",
+   "group": "Walls and structure",
+   "class": "medium",
+   "size": [
+    4.0,
+    4.0,
+    4.5
+   ],
+   "collider": "mesh",
+   "behaviour": "solid",
+   "brief": "An L-shaped corner: two 4 m wall runs meeting at a square corner column.",
+   "status": "approved"
+  },
+  {
+   "id": "wall-low",
+   "label": "Low wall",
+   "group": "Walls and structure",
+   "class": "medium",
+   "size": [
+    4.0,
+    0.4,
+    1.2
+   ],
+   "collider": "box",
+   "behaviour": "solid",
+   "brief": "A cover-height wall (1.2 m) with a cap stone on top.",
+   "status": "approved"
+  },
+  {
+   "id": "wall-broken",
+   "label": "Broken wall",
+   "group": "Walls and structure",
+   "class": "medium",
+   "size": [
+    4.0,
+    0.4,
+    3.5
+   ],
+   "collider": "mesh",
+   "behaviour": "solid",
+   "brief": "A 4 m wall with a jagged broken top (steps down from 3.5 m to 1.2 m) and a few loose chunks at the foot.",
+   "status": "approved"
+  },
+  {
+   "id": "pillar-square",
+   "label": "Square pillar",
+   "group": "Walls and structure",
+   "class": "medium",
+   "size": [
+    0.8,
+    0.8,
+    4.5
+   ],
+   "collider": "box",
+   "behaviour": "solid",
+   "brief": "A square column with a wider base and cap, panel seams.",
+   "status": "approved"
+  },
+  {
+   "id": "pillar-round",
+   "label": "Round pillar",
+   "group": "Walls and structure",
+   "class": "medium",
+   "size": [
+    0.8,
+    0.8,
+    4.5
+   ],
+   "collider": "hull",
+   "behaviour": "solid",
+   "brief": "A round column with a base ring and a cap ring, painted teal bands.",
+   "status": "approved"
+  },
+  {
+   "id": "stairs-tall",
+   "label": "Tall stairs",
+   "group": "Walls and structure",
+   "class": "large",
+   "size": [
+    2.0,
+    5.0,
+    3.0
+   ],
+   "collider": "mesh",
+   "behaviour": "solid",
+   "brief": "A straight flight of 10 steps rising 3 m toward the back (-Y), steel stringers on both sides and a handrail on both sides.",
+   "status": "approved"
+  },
+  {
+   "id": "railing",
+   "label": "Railing",
+   "group": "Walls and structure",
+   "class": "small",
+   "size": [
+    4.0,
+    0.1,
+    1.1
+   ],
+   "collider": "box",
+   "behaviour": "solid",
+   "brief": "A safety railing: three posts, a round top rail and a middle rail, painted orange.",
+   "status": "approved"
+  },
+  {
+   "id": "catwalk",
+   "label": "Catwalk",
+   "group": "Walls and structure",
+   "class": "large",
+   "size": [
+    4.0,
+    1.6,
+    3.0
+   ],
+   "collider": "mesh",
+   "behaviour": "solid",
+   "brief": "A 4 m long catwalk, deck at 3 m: grating deck plate, railings on both long sides, two pairs of legs with cross braces.",
+   "status": "approved"
+  },
+  {
+   "id": "ladder",
+   "label": "Ladder",
+   "group": "Walls and structure",
+   "class": "medium",
+   "size": [
+    0.6,
+    0.2,
+    4.0
+   ],
+   "collider": "box",
+   "behaviour": "decor",
+   "brief": "A steel wall ladder 4 m tall: two rails and rungs every 0.3 m, two wall brackets.",
+   "status": "approved"
+  },
+  {
+   "id": "roof-slope",
+   "label": "Sloped roof",
+   "group": "Walls and structure",
+   "class": "large",
+   "size": [
+    4.0,
+    4.0,
+    1.5
+   ],
+   "collider": "mesh",
+   "behaviour": "solid",
+   "brief": "A sloped roof section, high at the back (-Y): corrugated sheet look with a gutter along the low edge.",
+   "status": "approved"
+  },
+  {
+   "id": "awning",
+   "label": "Awning",
+   "group": "Walls and structure",
+   "class": "medium",
+   "size": [
+    3.0,
+    1.5,
+    1.0
+   ],
+   "collider": "mesh",
+   "behaviour": "decor",
+   "brief": "A striped fabric shop awning (orange and cream), sloping down toward the front, with two support arms. Meant to hang on a wall at about 3 m.",
+   "status": "approved"
+  },
+  {
+   "id": "door-frame",
+   "label": "Door frame",
+   "group": "Walls and structure",
+   "class": "medium",
+   "size": [
+    4.0,
+    0.5,
+    4.0
+   ],
+   "collider": "mesh",
+   "behaviour": "solid",
+   "brief": "A free-standing chunky door frame for a 3 x 3.5 m door: two posts and a header, hazard stripes on the posts, a small lamp above.",
+   "status": "approved"
+  },
+  {
+   "id": "shutter-door",
+   "label": "Roller shutter",
+   "group": "Walls and structure",
+   "class": "medium",
+   "size": [
+    4.0,
+    0.4,
+    4.0
+   ],
+   "collider": "box",
+   "behaviour": "solid",
+   "brief": "A closed roller shutter door: ribbed horizontal slats, a box housing at the top and side guide rails.",
+   "status": "approved"
+  },
+  {
+   "id": "arch-gate",
+   "label": "Big archway",
+   "group": "Walls and structure",
+   "class": "large",
+   "size": [
+    7.0,
+    1.2,
+    6.0
+   ],
+   "collider": "mesh",
+   "behaviour": "solid",
+   "brief": "A big rounded factory archway: thick pillars and a semicircular arch, an opening 5 m wide and 5 m tall, keystone in a bright colour.",
+   "status": "approved"
+  },
+  {
+   "id": "shed",
+   "label": "Small shed",
+   "group": "Buildings",
+   "class": "large",
+   "size": [
+    3.0,
+    3.0,
+    3.0
+   ],
+   "collider": "mesh",
+   "behaviour": "solid",
+   "brief": "A small shed: plank walls, a sloped roof, a closed door on the front (+Y) and one small window.",
+   "status": "approved"
+  },
+  {
+   "id": "booth",
+   "label": "Guard booth",
+   "group": "Buildings",
+   "class": "large",
+   "size": [
+    2.0,
+    2.0,
+    2.8
+   ],
+   "collider": "mesh",
+   "behaviour": "solid",
+   "brief": "A guard booth: windows on all four sides above waist height, a flat overhanging roof, a door on the front.",
+   "status": "approved"
+  },
+  {
+   "id": "kiosk",
+   "label": "Kiosk",
+   "group": "Buildings",
+   "class": "large",
+   "size": [
+    2.5,
+    2.0,
+    2.8
+   ],
+   "collider": "mesh",
+   "behaviour": "solid",
+   "brief": "A snack kiosk: a counter opening on the front with a striped awning, rounded roof edge, a blank sign board on top (no text).",
+   "status": "approved"
+  },
+  {
+   "id": "container",
+   "label": "Shipping container",
+   "group": "Buildings",
+   "class": "large",
+   "size": [
+    6.0,
+    2.4,
+    2.6
+   ],
+   "collider": "box",
+   "behaviour": "solid",
+   "brief": "A shipping container lying along X: corrugated sides, corner castings, closed double doors on one end with lock bars. Purple paint.",
+   "status": "approved"
+  },
+  {
+   "id": "container-open",
+   "label": "Open container",
+   "group": "Buildings",
+   "class": "large",
+   "size": [
+    6.0,
+    2.4,
+    2.6
+   ],
+   "collider": "mesh",
+   "behaviour": "solid",
+   "brief": "The same container with its end doors swung open and an empty hollow inside the player can enter (walls 0.1 m thick).",
+   "status": "approved"
+  },
+  {
+   "id": "house-block",
+   "label": "Toy block house",
+   "group": "Buildings",
+   "class": "large",
+   "size": [
+    6.0,
+    6.0,
+    6.0
+   ],
+   "collider": "mesh",
+   "behaviour": "solid",
+   "brief": "A chunky toy house: a cube body, a triangular pitched roof, a door and four windows (inset, not open), chimney.",
+   "status": "approved"
+  },
+  {
+   "id": "watchtower",
+   "label": "Watchtower",
+   "group": "Buildings",
+   "class": "large",
+   "size": [
+    3.0,
+    3.0,
+    8.0
+   ],
+   "collider": "mesh",
+   "behaviour": "solid",
+   "brief": "A tall watchtower: four legs with cross braces, a ladder up one side, a cabin with open window band and a roof at the top.",
+   "status": "approved"
+  },
+  {
+   "id": "silo",
+   "label": "Silo",
+   "group": "Buildings",
+   "class": "large",
+   "size": [
+    4.0,
+    4.0,
+    10.0
+   ],
+   "collider": "hull",
+   "behaviour": "solid",
+   "brief": "A tall round silo with a domed top, ring bands, a caged ladder up one side and a small hatch at the foot.",
+   "status": "approved"
+  },
+  {
+   "id": "bunker",
+   "label": "Bunker",
+   "group": "Buildings",
+   "class": "large",
+   "size": [
+    6.0,
+    5.0,
+    2.5
+   ],
+   "collider": "mesh",
+   "behaviour": "solid",
+   "brief": "A low concrete bunker with sloped sides, a wide firing slit on the front and a door on the side.",
+   "status": "approved"
+  },
+  {
+   "id": "warehouse",
+   "label": "Warehouse front",
+   "group": "Buildings",
+   "class": "large",
+   "size": [
+    12.0,
+    8.0,
+    7.0
+   ],
+   "collider": "mesh",
+   "behaviour": "solid",
+   "brief": "A warehouse block: panelled walls, a shallow pitched roof, a big shutter door and a person door on the front, high window strip.",
+   "status": "approved"
+  },
+  {
+   "id": "conveyor",
+   "label": "Conveyor",
+   "group": "Factory",
+   "class": "large",
+   "size": [
+    4.0,
+    1.2,
+    1.0
+   ],
+   "collider": "mesh",
+   "behaviour": "solid",
+   "brief": "A conveyor belt section along X: dark rubber belt on rollers, a steel frame on legs, side guards in orange.",
+   "status": "approved"
+  },
+  {
+   "id": "pipes-wall",
+   "label": "Wall pipes",
+   "group": "Factory",
+   "class": "medium",
+   "size": [
+    4.0,
+    0.5,
+    2.5
+   ],
+   "collider": "mesh",
+   "behaviour": "decor",
+   "brief": "A bundle of three parallel pipes running along X at different heights, with brackets to the back (-Y) and one pipe bending up.",
+   "status": "approved"
+  },
+  {
+   "id": "pipe-bend",
+   "label": "Pipe junction",
+   "group": "Factory",
+   "class": "medium",
+   "size": [
+    2.0,
+    2.0,
+    2.0
+   ],
+   "collider": "mesh",
+   "behaviour": "solid",
+   "brief": "A chunky pipe junction: pipes coming out of the floor, bending and joining a valve box, flanges at the joints.",
+   "status": "approved"
+  },
+  {
+   "id": "valve-wheel",
+   "label": "Valve wheel",
+   "group": "Factory",
+   "class": "small",
+   "size": [
+    0.8,
+    0.6,
+    1.3
+   ],
+   "collider": "hull",
+   "behaviour": "solid",
+   "brief": "A pipe standing up from the floor with a big round red valve wheel on the front.",
+   "status": "approved"
+  },
+  {
+   "id": "tank-horizontal",
+   "label": "Horizontal tank",
+   "group": "Factory",
+   "class": "large",
+   "size": [
+    4.0,
+    2.0,
+    2.4
+   ],
+   "collider": "hull",
+   "behaviour": "solid",
+   "brief": "A capsule-shaped tank lying along X on two saddle supports, with a hatch and a gauge.",
+   "status": "approved"
+  },
+  {
+   "id": "generator",
+   "label": "Generator",
+   "group": "Factory",
+   "class": "medium",
+   "size": [
+    2.0,
+    1.2,
+    1.4
+   ],
+   "collider": "box",
+   "behaviour": "solid",
+   "brief": "A boxy generator on skids: vented side panels, an exhaust pipe, a control panel with knobs and a glowing lime lamp.",
+   "status": "approved"
+  },
+  {
+   "id": "console",
+   "label": "Control console",
+   "group": "Factory",
+   "class": "medium",
+   "size": [
+    1.6,
+    0.8,
+    1.2
+   ],
+   "collider": "box",
+   "behaviour": "solid",
+   "brief": "A sloped control desk: a slanted top with rows of chunky buttons and two glowing screens (simple glowing panels, no text), levers.",
+   "status": "approved"
+  },
+  {
+   "id": "press-machine",
+   "label": "Big machine",
+   "group": "Factory",
+   "class": "large",
+   "size": [
+    3.0,
+    2.5,
+    4.0
+   ],
+   "collider": "mesh",
+   "behaviour": "solid",
+   "brief": "A big toy-factory machine: a heavy frame, a piston head over a bed, hoses, a warning stripe and glowing lamps.",
+   "status": "approved"
+  },
+  {
+   "id": "fan-unit",
+   "label": "Wall fan",
+   "group": "Factory",
+   "class": "medium",
+   "size": [
+    1.6,
+    0.5,
+    1.6
+   ],
+   "collider": "mesh",
+   "behaviour": "decor",
+   "brief": "A big square wall fan box with a round grille and four-blade fan behind it.",
+   "status": "approved"
+  },
+  {
+   "id": "chimney",
+   "label": "Chimney stack",
+   "group": "Factory",
+   "class": "large",
+   "size": [
+    1.6,
+    1.6,
+    8.0
+   ],
+   "collider": "hull",
+   "behaviour": "solid",
+   "brief": "A tall round chimney stack tapering a little, with orange and cream bands near the top and a ladder.",
+   "status": "approved"
+  },
+  {
+   "id": "scaffold",
+   "label": "Scaffold",
+   "group": "Factory",
+   "class": "large",
+   "size": [
+    3.0,
+    1.5,
+    4.0
+   ],
+   "collider": "mesh",
+   "behaviour": "solid",
+   "brief": "A scaffold tower: tubes and couplers, two plank decks (1.8 m and 3.6 m), cross braces.",
+   "status": "approved"
+  },
+  {
+   "id": "mould-machine",
+   "label": "Toy moulding machine",
+   "group": "Factory",
+   "class": "large",
+   "size": [
+    3.5,
+    1.8,
+    2.4
+   ],
+   "collider": "mesh",
+   "behaviour": "solid",
+   "brief": "A long machine with a hopper on top, a body with panels and lamps, and a chute dropping finished toy balls into a bin.",
+   "status": "approved"
+  },
+  {
+   "id": "pallet",
+   "label": "Pallet",
+   "group": "Factory",
+   "class": "small",
+   "size": [
+    1.2,
+    1.0,
+    0.15
+   ],
+   "collider": "box",
+   "behaviour": "solid",
+   "brief": "A wooden shipping pallet: top boards, three runners, bottom boards.",
+   "status": "approved"
+  },
+  {
+   "id": "pallet-load",
+   "label": "Loaded pallet",
+   "group": "Factory",
+   "class": "medium",
+   "size": [
+    1.2,
+    1.0,
+    1.3
+   ],
+   "collider": "box",
+   "behaviour": "solid",
+   "brief": "A pallet with a stack of shrink-wrapped cartons on it (pale translucent-looking wrap colour).",
+   "status": "approved"
+  },
+  {
+   "id": "barrel-rack",
+   "label": "Barrel rack",
+   "group": "Factory",
+   "class": "medium",
+   "size": [
+    2.4,
+    1.0,
+    1.9
+   ],
+   "collider": "mesh",
+   "behaviour": "solid",
+   "brief": "A steel rack holding four barrels on their sides, two levels.",
+   "status": "approved"
+  },
+  {
+   "id": "power-box",
+   "label": "Power box",
+   "group": "Factory",
+   "class": "small",
+   "size": [
+    0.8,
+    0.4,
+    1.4
+   ],
+   "collider": "box",
+   "behaviour": "solid",
+   "brief": "A standing electrical cabinet with two doors, vents, a warning plate (a plain triangle shape) and a conduit pipe into the floor.",
+   "status": "approved"
+  },
+  {
+   "id": "forklift",
+   "label": "Toy forklift",
+   "group": "Factory",
+   "class": "large",
+   "size": [
+    1.4,
+    2.8,
+    2.4
+   ],
+   "collider": "mesh",
+   "behaviour": "solid",
+   "brief": "A chunky toy forklift: body, cab cage, mast with forks at the front (+Y), big wheels.",
+   "status": "approved"
+  },
+  {
+   "id": "crate-small",
+   "label": "Small crate",
+   "group": "Crates and storage",
+   "class": "small",
+   "size": [
+    0.8,
+    0.8,
+    0.8
+   ],
+   "collider": "box",
+   "behaviour": "breakable",
+   "brief": "A chunky toy crate with a thickened frame on every edge and a diagonal brace on the front and back. Orange. (The worked example, built by Claude.)",
+   "status": "approved",
+   "hitPoints": 10
+  },
+  {
+   "id": "crate-large",
+   "label": "Large crate",
+   "group": "Crates and storage",
+   "class": "medium",
+   "size": [
+    1.4,
+    1.4,
+    1.4
+   ],
+   "collider": "box",
+   "behaviour": "breakable",
+   "brief": "A big toy crate with a thickened frame on every edge and an X brace on every side panel. Purple.",
+   "status": "approved",
+   "hitPoints": 20
+  },
+  {
+   "id": "crate-long",
+   "label": "Long crate",
+   "group": "Crates and storage",
+   "class": "medium",
+   "size": [
+    2.0,
+    0.9,
+    0.9
+   ],
+   "collider": "box",
+   "behaviour": "breakable",
+   "brief": "A long crate with a thick frame on every edge and plank lines on the panels. Lime.",
+   "status": "approved",
+   "hitPoints": 20
+  },
+  {
+   "id": "crate-stack",
+   "label": "Crate stack",
+   "group": "Crates and storage",
+   "class": "medium",
+   "size": [
+    2.0,
+    1.2,
+    1.6
+   ],
+   "collider": "mesh",
+   "behaviour": "solid",
+   "brief": "Three toy crates: two side by side and one on top, slightly turned, in three colours.",
+   "status": "approved"
+  },
+  {
+   "id": "carton",
+   "label": "Cardboard box",
+   "group": "Crates and storage",
+   "class": "small",
+   "size": [
+    0.6,
+    0.45,
+    0.45
+   ],
+   "collider": "box",
+   "behaviour": "breakable",
+   "brief": "A cardboard carton with flaps taped shut, tape strip across the top.",
+   "status": "approved",
+   "hitPoints": 10
+  },
+  {
+   "id": "barrel-plastic",
+   "label": "Plastic drum",
+   "group": "Crates and storage",
+   "class": "small",
+   "size": [
+    0.6,
+    0.6,
+    0.9
+   ],
+   "collider": "hull",
+   "behaviour": "solid",
+   "brief": "A plastic drum, teal, two ribs, a screw cap on top.",
+   "status": "approved"
+  },
+  {
+   "id": "barrel-metal",
+   "label": "Metal barrel",
+   "group": "Crates and storage",
+   "class": "small",
+   "size": [
+    0.6,
+    0.6,
+    0.9
+   ],
+   "collider": "hull",
+   "behaviour": "solid",
+   "brief": "A steel barrel with two rolling hoops and a rim, painted orange with a lighter band.",
+   "status": "approved"
+  },
+  {
+   "id": "barrel-group",
+   "label": "Barrel group",
+   "group": "Crates and storage",
+   "class": "medium",
+   "size": [
+    1.4,
+    1.4,
+    0.9
+   ],
+   "collider": "hull",
+   "behaviour": "solid",
+   "brief": "Three barrels standing together in a triangle, mixed colours.",
+   "status": "approved"
+  },
+  {
+   "id": "shelf",
+   "label": "Shelf unit",
+   "group": "Crates and storage",
+   "class": "medium",
+   "size": [
+    2.0,
+    0.6,
+    2.2
+   ],
+   "collider": "box",
+   "behaviour": "solid",
+   "brief": "A steel shelving unit with four shelves, uprights and some boxes on the shelves.",
+   "status": "approved"
+  },
+  {
+   "id": "lockers",
+   "label": "Lockers",
+   "group": "Crates and storage",
+   "class": "medium",
+   "size": [
+    1.8,
+    0.5,
+    1.9
+   ],
+   "collider": "box",
+   "behaviour": "solid",
+   "brief": "A row of four tall lockers with vent slots and handles, alternating purple and teal doors.",
+   "status": "approved"
+  },
+  {
+   "id": "dumpster",
+   "label": "Dumpster",
+   "group": "Crates and storage",
+   "class": "medium",
+   "size": [
+    2.0,
+    1.2,
+    1.3
+   ],
+   "collider": "box",
+   "behaviour": "solid",
+   "brief": "A big bin with a sloped lid in two halves, side pockets and small wheels. Lime-green paint.",
+   "status": "approved"
+  },
+  {
+   "id": "lamp-post",
+   "label": "Lamp post",
+   "group": "Street",
+   "class": "medium",
+   "size": [
+    0.8,
+    1.4,
+    4.5
+   ],
+   "collider": "hull",
+   "behaviour": "solid",
+   "brief": "A street lamp: a round post with a base, an arm curving to the front (+Y) and a glowing lamp head.",
+   "status": "approved"
+  },
+  {
+   "id": "wall-lamp",
+   "label": "Wall lamp",
+   "group": "Street",
+   "class": "small",
+   "size": [
+    0.4,
+    0.4,
+    0.5
+   ],
+   "collider": "box",
+   "behaviour": "decor",
+   "brief": "A caged bulkhead lamp on a wall plate, glowing warm cream. Back at -Y.",
+   "status": "approved"
+  },
+  {
+   "id": "sign-post",
+   "label": "Sign post",
+   "group": "Street",
+   "class": "small",
+   "size": [
+    0.8,
+    0.3,
+    2.4
+   ],
+   "collider": "hull",
+   "behaviour": "solid",
+   "brief": "A sign post with a blank round sign board (orange rim, cream face, a simple arrow shape, no words).",
+   "status": "approved"
+  },
+  {
+   "id": "bench",
+   "label": "Bench",
+   "group": "Street",
+   "class": "medium",
+   "size": [
+    1.8,
+    0.6,
+    0.85
+   ],
+   "collider": "box",
+   "behaviour": "solid",
+   "brief": "A park bench with slatted wooden seat and back, chunky metal side frames.",
+   "status": "approved"
+  },
+  {
+   "id": "bin",
+   "label": "Litter bin",
+   "group": "Street",
+   "class": "small",
+   "size": [
+    0.6,
+    0.6,
+    1.0
+   ],
+   "collider": "hull",
+   "behaviour": "solid",
+   "brief": "A round litter bin with a domed lid and an opening, purple.",
+   "status": "approved"
+  },
+  {
+   "id": "hydrant",
+   "label": "Hydrant",
+   "group": "Street",
+   "class": "small",
+   "size": [
+    0.5,
+    0.5,
+    0.8
+   ],
+   "collider": "hull",
+   "behaviour": "solid",
+   "brief": "A chunky toy fire hydrant with side caps and a dome top, red-free: purple body, orange caps.",
+   "status": "approved"
+  },
+  {
+   "id": "traffic-cone",
+   "label": "Traffic cone",
+   "group": "Street",
+   "class": "small",
+   "size": [
+    0.45,
+    0.45,
+    0.75
+   ],
+   "collider": "hull",
+   "behaviour": "solid",
+   "brief": "A traffic cone on a square base with two cream bands, orange.",
+   "status": "approved"
+  },
+  {
+   "id": "barrier-plastic",
+   "label": "Plastic barrier",
+   "group": "Street",
+   "class": "medium",
+   "size": [
+    1.8,
+    0.5,
+    1.0
+   ],
+   "collider": "box",
+   "behaviour": "solid",
+   "brief": "A hollow-looking plastic road barrier block with handle holes and a rounded top, orange and cream.",
+   "status": "approved"
+  },
+  {
+   "id": "vending",
+   "label": "Vending machine",
+   "group": "Street",
+   "class": "medium",
+   "size": [
+    1.0,
+    0.8,
+    1.9
+   ],
+   "collider": "box",
+   "behaviour": "solid",
+   "brief": "A generic snack machine: a glowing window with rows of coloured shapes, a coin panel and a flap at the bottom. No text or logos.",
+   "status": "approved"
+  },
+  {
+   "id": "planter",
+   "label": "Planter",
+   "group": "Street",
+   "class": "small",
+   "size": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "collider": "hull",
+   "behaviour": "solid",
+   "brief": "A round concrete planter with a round green bush in it.",
+   "status": "approved"
+  },
+  {
+   "id": "bus-shelter",
+   "label": "Shelter",
+   "group": "Street",
+   "class": "large",
+   "size": [
+    3.5,
+    1.6,
+    2.6
+   ],
+   "collider": "mesh",
+   "behaviour": "solid",
+   "brief": "A street shelter: back panel, two side panels, a flat roof, a bench inside.",
+   "status": "approved"
+  },
+  {
+   "id": "toy-block-a",
+   "label": "Giant toy block",
+   "group": "Toys",
+   "class": "medium",
+   "size": [
+    1.2,
+    1.2,
+    1.2
+   ],
+   "collider": "box",
+   "behaviour": "breakable",
+   "brief": "A giant wooden toy block: rounded edges, a raised simple shape (star, circle or triangle, no letters) on each face, a different colour per face.",
+   "status": "approved",
+   "hitPoints": 20
+  },
+  {
+   "id": "toy-ball",
+   "label": "Giant toy ball",
+   "group": "Toys",
+   "class": "medium",
+   "size": [
+    1.5,
+    1.5,
+    1.5
+   ],
+   "collider": "hull",
+   "behaviour": "solid",
+   "brief": "A giant toy ball with curved stripe segments in purple, orange, lime and cream.",
+   "status": "approved"
+  },
+  {
+   "id": "toy-rings",
+   "label": "Stacking rings",
+   "group": "Toys",
+   "class": "medium",
+   "size": [
+    1.4,
+    1.4,
+    2.2
+   ],
+   "collider": "hull",
+   "behaviour": "solid",
+   "brief": "A giant stacking-ring toy: a round base, a post, five rings getting smaller upward in bright colours, a ball on top.",
+   "status": "approved"
+  },
+  {
+   "id": "toy-car",
+   "label": "Giant toy car",
+   "group": "Toys",
+   "class": "large",
+   "size": [
+    2.2,
+    4.0,
+    1.6
+   ],
+   "collider": "mesh",
+   "behaviour": "solid",
+   "brief": "A giant chunky toy car: rounded body, big round wheels, windows as dark insets, simple bumpers. Front at +Y. No brand.",
+   "status": "approved"
+  },
+  {
+   "id": "toy-train",
+   "label": "Toy train engine",
+   "group": "Toys",
+   "class": "large",
+   "size": [
+    1.8,
+    4.5,
+    2.4
+   ],
+   "collider": "mesh",
+   "behaviour": "solid",
+   "brief": "A giant toy train engine: a boiler cylinder, a cab at the back, a funnel, big wheels and a cow catcher at the front (+Y).",
+   "status": "approved"
+  },
+  {
+   "id": "toy-robot",
+   "label": "Toy robot statue",
+   "group": "Toys",
+   "class": "medium",
+   "size": [
+    1.2,
+    0.8,
+    2.4
+   ],
+   "collider": "hull",
+   "behaviour": "solid",
+   "brief": "A friendly blocky wind-up toy robot standing still: box head with round eyes, box body, tube arms, a wind-up key on its back (-Y).",
+   "status": "approved"
+  },
+  {
+   "id": "toy-bricks",
+   "label": "Brick pile",
+   "group": "Toys",
+   "class": "medium",
+   "size": [
+    2.0,
+    1.6,
+    0.8
+   ],
+   "collider": "mesh",
+   "behaviour": "solid",
+   "brief": "A pile of giant plain building blocks (cuboids, cylinders, arches, triangles) in mixed toy colours. No studs.",
+   "status": "approved"
+  },
+  {
+   "id": "toy-duck",
+   "label": "Giant bath duck",
+   "group": "Toys",
+   "class": "medium",
+   "size": [
+    1.4,
+    1.8,
+    1.5
+   ],
+   "collider": "hull",
+   "behaviour": "solid",
+   "brief": "A giant toy duck: round body, round head, flat beak toward the front (+Y). Lime body, orange beak.",
+   "status": "approved"
+  },
+  {
+   "id": "toy-rocket",
+   "label": "Toy rocket",
+   "group": "Toys",
+   "class": "large",
+   "size": [
+    1.6,
+    1.6,
+    4.0
+   ],
+   "collider": "hull",
+   "behaviour": "solid",
+   "brief": "A giant toy rocket standing on three fins: round body, a nose cone, porthole windows, bright bands.",
+   "status": "approved"
+  }
+ ]
+}

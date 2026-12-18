@@ -1,0 +1,14 @@
+{
+ "id": "door-frame",
+ "tris": 2320,
+ "size_m": [
+  4.0,
+  0.57,
+  4.0
+ ],
+ "glb_bytes": 165640,
+ "texture": 1024,
+ "materials_before_bake": 7,
+ "seconds": 4.3,
+ "warnings": []
+}

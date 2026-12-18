@@ -1,0 +1,14 @@
+{
+ "id": "pallet",
+ "tris": 1188,
+ "size_m": [
+  1.2,
+  1.0,
+  0.15
+ ],
+ "glb_bytes": 77232,
+ "texture": 512,
+ "materials_before_bake": 2,
+ "seconds": 3.2,
+ "warnings": []
+}

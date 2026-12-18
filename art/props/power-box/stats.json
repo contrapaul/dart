@@ -1,0 +1,14 @@
+{
+ "id": "power-box",
+ "tris": 1936,
+ "size_m": [
+  0.8,
+  0.49,
+  1.4
+ ],
+ "glb_bytes": 90256,
+ "texture": 512,
+ "materials_before_bake": 5,
+ "seconds": 4.8,
+ "warnings": []
+}

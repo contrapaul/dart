@@ -1,0 +1,14 @@
+{
+ "id": "wall-low",
+ "tris": 1284,
+ "size_m": [
+  4.0,
+  0.4,
+  1.2
+ ],
+ "glb_bytes": 117484,
+ "texture": 1024,
+ "materials_before_bake": 6,
+ "seconds": 4.4,
+ "warnings": []
+}

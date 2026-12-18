@@ -1,0 +1,14 @@
+{
+ "id": "tree-round",
+ "tris": 1552,
+ "size_m": [
+  2.586,
+  2.604,
+  4.472
+ ],
+ "glb_bytes": 237820,
+ "texture": 1024,
+ "materials_before_bake": 2,
+ "seconds": 5.2,
+ "warnings": []
+}

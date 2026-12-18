@@ -1,0 +1,14 @@
+{
+ "id": "rock-arch",
+ "tris": 5114,
+ "size_m": [
+  5.966,
+  2.463,
+  4.507
+ ],
+ "glb_bytes": 368204,
+ "texture": 1024,
+ "materials_before_bake": 2,
+ "seconds": 5.0,
+ "warnings": []
+}

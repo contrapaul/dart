@@ -1,0 +1,14 @@
+{
+ "id": "press-machine",
+ "tris": 6152,
+ "size_m": [
+  3.0,
+  2.535,
+  4.0
+ ],
+ "glb_bytes": 350172,
+ "texture": 1024,
+ "materials_before_bake": 6,
+ "seconds": 4.9,
+ "warnings": []
+}

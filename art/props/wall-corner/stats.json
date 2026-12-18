@@ -1,0 +1,14 @@
+{
+ "id": "wall-corner",
+ "tris": 2912,
+ "size_m": [
+  4.0,
+  4.0,
+  4.5
+ ],
+ "glb_bytes": 184232,
+ "texture": 1024,
+ "materials_before_bake": 6,
+ "seconds": 5.5,
+ "warnings": []
+}

@@ -1,0 +1,14 @@
+{
+ "id": "pipes-wall",
+ "tris": 3916,
+ "size_m": [
+  4.0,
+  0.53,
+  2.5
+ ],
+ "glb_bytes": 254424,
+ "texture": 1024,
+ "materials_before_bake": 4,
+ "seconds": 4.7,
+ "warnings": []
+}

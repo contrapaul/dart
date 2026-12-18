@@ -1,0 +1,14 @@
+{
+ "id": "toy-block-a",
+ "tris": 2088,
+ "size_m": [
+  1.26,
+  1.26,
+  1.17
+ ],
+ "glb_bytes": 201172,
+ "texture": 1024,
+ "materials_before_bake": 7,
+ "seconds": 4.7,
+ "warnings": []
+}

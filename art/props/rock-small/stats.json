@@ -1,0 +1,14 @@
+{
+ "id": "rock-small",
+ "tris": 320,
+ "size_m": [
+  0.704,
+  0.607,
+  0.442
+ ],
+ "glb_bytes": 62212,
+ "texture": 512,
+ "materials_before_bake": 2,
+ "seconds": 22.9,
+ "warnings": []
+}

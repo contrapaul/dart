@@ -1,0 +1,14 @@
+{
+ "id": "shelf",
+ "tris": 2808,
+ "size_m": [
+  2.0,
+  0.6,
+  2.2
+ ],
+ "glb_bytes": 159976,
+ "texture": 1024,
+ "materials_before_bake": 7,
+ "seconds": 4.9,
+ "warnings": []
+}

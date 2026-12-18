@@ -1,0 +1,14 @@
+{
+ "id": "wall-lamp",
+ "tris": 1688,
+ "size_m": [
+  0.4,
+  0.4,
+  0.495
+ ],
+ "glb_bytes": 106724,
+ "texture": 512,
+ "materials_before_bake": 6,
+ "seconds": 4.9,
+ "warnings": []
+}

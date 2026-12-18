@@ -1,0 +1,14 @@
+{
+ "id": "kiosk",
+ "tris": 2616,
+ "size_m": [
+  2.5,
+  2.0,
+  2.8
+ ],
+ "glb_bytes": 170240,
+ "texture": 1024,
+ "materials_before_bake": 5,
+ "seconds": 4.9,
+ "warnings": []
+}

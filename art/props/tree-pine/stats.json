@@ -1,0 +1,14 @@
+{
+ "id": "tree-pine",
+ "tris": 3084,
+ "size_m": [
+  2.3,
+  2.3,
+  5.5
+ ],
+ "glb_bytes": 251408,
+ "texture": 1024,
+ "materials_before_bake": 5,
+ "seconds": 7.5,
+ "warnings": []
+}

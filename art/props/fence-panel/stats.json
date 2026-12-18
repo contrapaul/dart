@@ -1,0 +1,14 @@
+{
+ "id": "fence-panel",
+ "tris": 1712,
+ "size_m": [
+  3.0,
+  0.2,
+  2.0
+ ],
+ "glb_bytes": 138868,
+ "texture": 1024,
+ "materials_before_bake": 4,
+ "seconds": 3.5,
+ "warnings": []
+}

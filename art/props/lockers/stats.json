@@ -1,0 +1,14 @@
+{
+ "id": "lockers",
+ "tris": 1716,
+ "size_m": [
+  1.86,
+  0.538,
+  1.9
+ ],
+ "glb_bytes": 120644,
+ "texture": 1024,
+ "materials_before_bake": 7,
+ "seconds": 3.7,
+ "warnings": []
+}

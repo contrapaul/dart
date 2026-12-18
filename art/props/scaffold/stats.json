@@ -1,0 +1,14 @@
+{
+ "id": "scaffold",
+ "tris": 4488,
+ "size_m": [
+  3.0,
+  1.5,
+  4.0
+ ],
+ "glb_bytes": 294928,
+ "texture": 1024,
+ "materials_before_bake": 4,
+ "seconds": 3.5,
+ "warnings": []
+}

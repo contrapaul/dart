@@ -1,0 +1,14 @@
+{
+ "id": "bunker",
+ "tris": 2356,
+ "size_m": [
+  6.14,
+  5.1,
+  2.5
+ ],
+ "glb_bytes": 163664,
+ "texture": 1024,
+ "materials_before_bake": 4,
+ "seconds": 6.4,
+ "warnings": []
+}

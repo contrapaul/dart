@@ -1,0 +1,14 @@
+{
+ "id": "toy-bricks",
+ "tris": 1560,
+ "size_m": [
+  2.03,
+  1.575,
+  0.8
+ ],
+ "glb_bytes": 138968,
+ "texture": 1024,
+ "materials_before_bake": 4,
+ "seconds": 4.0,
+ "warnings": []
+}

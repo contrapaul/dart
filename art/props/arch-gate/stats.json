@@ -1,0 +1,14 @@
+{
+ "id": "arch-gate",
+ "tris": 2972,
+ "size_m": [
+  7.0,
+  1.2,
+  6.0
+ ],
+ "glb_bytes": 200404,
+ "texture": 1024,
+ "materials_before_bake": 5,
+ "seconds": 5.6,
+ "warnings": []
+}

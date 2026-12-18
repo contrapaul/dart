@@ -1,0 +1,14 @@
+{
+ "id": "bench",
+ "tris": 2228,
+ "size_m": [
+  1.8,
+  0.6,
+  0.85
+ ],
+ "glb_bytes": 173304,
+ "texture": 1024,
+ "materials_before_bake": 3,
+ "seconds": 4.2,
+ "warnings": []
+}

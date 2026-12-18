@@ -1,0 +1,14 @@
+{
+ "id": "crate-small",
+ "tris": 1620,
+ "size_m": [
+  0.8,
+  0.8,
+  0.8
+ ],
+ "glb_bytes": 72100,
+ "texture": 512,
+ "materials_before_bake": 2,
+ "seconds": 22.4,
+ "warnings": []
+}

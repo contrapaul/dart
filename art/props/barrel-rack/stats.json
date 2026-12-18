@@ -1,0 +1,14 @@
+{
+ "id": "barrel-rack",
+ "tris": 5740,
+ "size_m": [
+  2.4,
+  1.0,
+  1.9
+ ],
+ "glb_bytes": 325024,
+ "texture": 1024,
+ "materials_before_bake": 4,
+ "seconds": 4.2,
+ "warnings": []
+}

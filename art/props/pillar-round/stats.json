@@ -1,0 +1,14 @@
+{
+ "id": "pillar-round",
+ "tris": 2012,
+ "size_m": [
+  0.8,
+  0.8,
+  4.5
+ ],
+ "glb_bytes": 168700,
+ "texture": 1024,
+ "materials_before_bake": 6,
+ "seconds": 5.0,
+ "warnings": []
+}

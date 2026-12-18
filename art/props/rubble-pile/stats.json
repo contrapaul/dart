@@ -1,0 +1,14 @@
+{
+ "id": "rubble-pile",
+ "tris": 3932,
+ "size_m": [
+  2.469,
+  1.954,
+  0.968
+ ],
+ "glb_bytes": 279600,
+ "texture": 1024,
+ "materials_before_bake": 3,
+ "seconds": 6.8,
+ "warnings": []
+}

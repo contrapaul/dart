@@ -100,6 +100,34 @@ pushed, waiting on review; the suite there is 1344 tests, 2 skipped.
 
 ## Log
 
+### 2026-12-18: PROPS-01, a library of 100 models for the map builder (Claude Opus 5.5 with Qwen4 35B A3B)
+
+Asked (Paul): about 100 terrain, building and decor objects, textured, made
+through the Blender MCP by Qwen4 35B A3B on linuxaimachine (via Pi), with
+Claude orchestrating and reviewing, ready to place in the map builder.
+
+Built: `art/props/` (catalogue of 100, the shared `kit.py`, the builder's
+README, one `build.py` per model), `public/models/props/` (100 GLBs,
+thumbnails, `index.json`), the editor's File, Model library
+(`src/editor/model-library.ts`, `model-library-ui.ts`, tests in
+`tests/editor/model-library.test.ts`), and the run tools in
+`tools/blender/`. How it works and the numbers: `tasks/PROPS-01.md`.
+
+Decided: a picked library model is copied into the level as an ordinary
+model asset (a data: URL), the same as an imported file, so no level
+format change and nothing fetched in play; it starts with the catalogue's
+collider, behaviour and hit points. Textures are baked from procedural
+materials, so every model is one material and rebuilds from its script.
+Metalness is capped at 0.6 (no environment map without a sky).
+
+Machine setup, outside the repo: `~/.pi/agent/bin/blender-mcp-bridge.mjs`
+(a small stdio MCP server for the MCP for Blender addon; the addon's own
+server checkout had gone from a temp folder) and the worker folders
+`~/.pi/agent/props-workers/w9876` to `w9881`.
+
+Unverified: each model walked against in play (a few were placed and
+seen); hit points and looks are start values for Paul.
+
 ### 2026-12-17: a dart hurts a Foamer once (Claude Opus 5.5)
 
 Asked (Paul): fix the double damage found in the entry below first.

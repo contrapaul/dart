@@ -1,0 +1,14 @@
+{
+ "id": "hydrant",
+ "tris": 1616,
+ "size_m": [
+  0.5,
+  0.525,
+  0.8
+ ],
+ "glb_bytes": 110428,
+ "texture": 512,
+ "materials_before_bake": 4,
+ "seconds": 4.7,
+ "warnings": []
+}

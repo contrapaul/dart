@@ -1,0 +1,14 @@
+{
+ "id": "vending",
+ "tris": 3756,
+ "size_m": [
+  1.02,
+  0.835,
+  1.9
+ ],
+ "glb_bytes": 205436,
+ "texture": 1024,
+ "materials_before_bake": 9,
+ "seconds": 5.2,
+ "warnings": []
+}

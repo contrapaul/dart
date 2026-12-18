@@ -1,0 +1,14 @@
+{
+ "id": "barrel-plastic",
+ "tris": 1240,
+ "size_m": [
+  0.58,
+  0.58,
+  0.9
+ ],
+ "glb_bytes": 80824,
+ "texture": 512,
+ "materials_before_bake": 4,
+ "seconds": 3.5,
+ "warnings": []
+}

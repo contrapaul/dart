@@ -1,0 +1,14 @@
+{
+ "id": "pillar-square",
+ "tris": 1536,
+ "size_m": [
+  0.8,
+  0.8,
+  4.5
+ ],
+ "glb_bytes": 113480,
+ "texture": 1024,
+ "materials_before_bake": 6,
+ "seconds": 4.2,
+ "warnings": []
+}

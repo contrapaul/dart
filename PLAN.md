@@ -713,6 +713,7 @@ All twelve answered 2026-10-29.
 
 | Date | Decision | Section |
 |---|---|---|
+| 2026-12-18 | PROPS-01: the map builder has a Model library of 100 textured models (terrain, walls and structure, buildings, factory, street, storage, toys), built in Blender by Qwen4 35B A3B through the Blender MCP and reviewed by Claude from renders. A pick copies the GLB into the level like an imported model and gives it the catalogue's collider, behaviour and hit points. Sources: `art/props/`; looks, names and hit points are start values for Paul. | 8.2, 9 |
 | 2026-12-17 | One dart hurts a Foamer once, of every type (Paul). It used to bounce in its own hole and do its damage again. The damage numbers are as they were, for Paul to tune. | 5 |
 | 2026-12-17 | Deaths and hits (Paul): a downed Foamer is a ragdoll of limited ball joints pushed from where the shot landed. A dart shot of `hitKnock.minDamage` or more knocks a living Foamer back a little. Between `catastrophic.chunkAt` and `popAt` part of it is blown off and the rest goes limp; only at `popAt` (now 4, one number for darts and explosions) does all of it burst. Finishers and presses still burst it whole. All tunable per type in the editor. | 5 |
 | 2026-12-17 | B09 has a model of its own (twin rails, coil clamps), a draft until Paul approves it. | 5.2 |

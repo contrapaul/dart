@@ -1,0 +1,1211 @@
+{
+ "dart": "dart-props",
+ "version": 1,
+ "entries": [
+  {
+   "id": "rock-small",
+   "label": "Small rock",
+   "group": "Rocks and nature",
+   "size": [
+    0.7,
+    0.6,
+    0.45
+   ],
+   "collider": "hull",
+   "behaviour": "solid"
+  },
+  {
+   "id": "rock-medium",
+   "label": "Medium rock",
+   "group": "Rocks and nature",
+   "size": [
+    1.6,
+    1.3,
+    1.0
+   ],
+   "collider": "hull",
+   "behaviour": "solid"
+  },
+  {
+   "id": "rock-large",
+   "label": "Large boulder",
+   "group": "Rocks and nature",
+   "size": [
+    3.2,
+    2.6,
+    2.4
+   ],
+   "collider": "hull",
+   "behaviour": "solid"
+  },
+  {
+   "id": "rock-cluster",
+   "label": "Rock cluster",
+   "group": "Rocks and nature",
+   "size": [
+    3.0,
+    2.2,
+    1.2
+   ],
+   "collider": "mesh",
+   "behaviour": "solid"
+  },
+  {
+   "id": "cliff-chunk",
+   "label": "Cliff chunk",
+   "group": "Rocks and nature",
+   "size": [
+    4.0,
+    2.5,
+    3.5
+   ],
+   "collider": "mesh",
+   "behaviour": "solid"
+  },
+  {
+   "id": "rock-arch",
+   "label": "Rock arch",
+   "group": "Rocks and nature",
+   "size": [
+    6.0,
+    2.5,
+    4.5
+   ],
+   "collider": "mesh",
+   "behaviour": "solid"
+  },
+  {
+   "id": "mound-grass",
+   "label": "Grass mound",
+   "group": "Rocks and nature",
+   "size": [
+    6.0,
+    6.0,
+    1.2
+   ],
+   "collider": "mesh",
+   "behaviour": "solid"
+  },
+  {
+   "id": "ramp-dirt",
+   "label": "Dirt ramp",
+   "group": "Rocks and nature",
+   "size": [
+    4.0,
+    6.0,
+    1.5
+   ],
+   "collider": "mesh",
+   "behaviour": "solid"
+  },
+  {
+   "id": "tree-round",
+   "label": "Round tree",
+   "group": "Rocks and nature",
+   "size": [
+    2.6,
+    2.6,
+    4.5
+   ],
+   "collider": "hull",
+   "behaviour": "solid"
+  },
+  {
+   "id": "tree-pine",
+   "label": "Pine tree",
+   "group": "Rocks and nature",
+   "size": [
+    2.4,
+    2.4,
+    5.5
+   ],
+   "collider": "hull",
+   "behaviour": "solid"
+  },
+  {
+   "id": "bush-round",
+   "label": "Round bush",
+   "group": "Rocks and nature",
+   "size": [
+    1.3,
+    1.2,
+    0.9
+   ],
+   "collider": "hull",
+   "behaviour": "decor"
+  },
+  {
+   "id": "stump",
+   "label": "Tree stump",
+   "group": "Rocks and nature",
+   "size": [
+    0.8,
+    0.8,
+    0.5
+   ],
+   "collider": "hull",
+   "behaviour": "solid"
+  },
+  {
+   "id": "log-fallen",
+   "label": "Fallen log",
+   "group": "Rocks and nature",
+   "size": [
+    3.5,
+    0.8,
+    0.7
+   ],
+   "collider": "hull",
+   "behaviour": "solid"
+  },
+  {
+   "id": "flower-bed",
+   "label": "Flower bed",
+   "group": "Rocks and nature",
+   "size": [
+    1.6,
+    0.8,
+    0.5
+   ],
+   "collider": "box",
+   "behaviour": "solid"
+  },
+  {
+   "id": "sandbag-wall",
+   "label": "Sandbag wall",
+   "group": "Ground and cover",
+   "size": [
+    2.4,
+    0.7,
+    1.1
+   ],
+   "collider": "box",
+   "behaviour": "solid"
+  },
+  {
+   "id": "barrier-concrete",
+   "label": "Concrete barrier",
+   "group": "Ground and cover",
+   "size": [
+    2.0,
+    0.6,
+    0.9
+   ],
+   "collider": "box",
+   "behaviour": "solid"
+  },
+  {
+   "id": "block-cover",
+   "label": "Cover block",
+   "group": "Ground and cover",
+   "size": [
+    1.6,
+    0.8,
+    1.2
+   ],
+   "collider": "box",
+   "behaviour": "solid"
+  },
+  {
+   "id": "tank-trap",
+   "label": "Jack barrier",
+   "group": "Ground and cover",
+   "size": [
+    1.4,
+    1.4,
+    1.1
+   ],
+   "collider": "hull",
+   "behaviour": "solid"
+  },
+  {
+   "id": "ramp-concrete",
+   "label": "Concrete ramp",
+   "group": "Ground and cover",
+   "size": [
+    2.0,
+    4.0,
+    1.0
+   ],
+   "collider": "mesh",
+   "behaviour": "solid"
+  },
+  {
+   "id": "stairs-short",
+   "label": "Short stairs",
+   "group": "Ground and cover",
+   "size": [
+    2.0,
+    2.4,
+    1.2
+   ],
+   "collider": "mesh",
+   "behaviour": "solid"
+  },
+  {
+   "id": "platform-small",
+   "label": "Small platform",
+   "group": "Ground and cover",
+   "size": [
+    2.0,
+    2.0,
+    1.0
+   ],
+   "collider": "box",
+   "behaviour": "solid"
+  },
+  {
+   "id": "platform-large",
+   "label": "Large platform",
+   "group": "Ground and cover",
+   "size": [
+    4.0,
+    4.0,
+    1.5
+   ],
+   "collider": "mesh",
+   "behaviour": "solid"
+  },
+  {
+   "id": "bollard",
+   "label": "Bollard",
+   "group": "Ground and cover",
+   "size": [
+    0.3,
+    0.3,
+    0.9
+   ],
+   "collider": "hull",
+   "behaviour": "solid"
+  },
+  {
+   "id": "rubble-pile",
+   "label": "Rubble pile",
+   "group": "Ground and cover",
+   "size": [
+    2.5,
+    2.0,
+    0.9
+   ],
+   "collider": "mesh",
+   "behaviour": "solid"
+  },
+  {
+   "id": "fence-panel",
+   "label": "Fence panel",
+   "group": "Ground and cover",
+   "size": [
+    3.0,
+    0.2,
+    2.0
+   ],
+   "collider": "box",
+   "behaviour": "solid"
+  },
+  {
+   "id": "wall-4m",
+   "label": "Wall 4 m",
+   "group": "Walls and structure",
+   "size": [
+    4.0,
+    0.4,
+    4.5
+   ],
+   "collider": "box",
+   "behaviour": "solid"
+  },
+  {
+   "id": "wall-window",
+   "label": "Wall with window",
+   "group": "Walls and structure",
+   "size": [
+    4.0,
+    0.4,
+    4.5
+   ],
+   "collider": "mesh",
+   "behaviour": "solid"
+  },
+  {
+   "id": "wall-door",
+   "label": "Wall with doorway",
+   "group": "Walls and structure",
+   "size": [
+    4.0,
+    0.4,
+    4.5
+   ],
+   "collider": "mesh",
+   "behaviour": "solid"
+  },
+  {
+   "id": "wall-corner",
+   "label": "Wall corner",
+   "group": "Walls and structure",
+   "size": [
+    4.0,
+    4.0,
+    4.5
+   ],
+   "collider": "mesh",
+   "behaviour": "solid"
+  },
+  {
+   "id": "wall-low",
+   "label": "Low wall",
+   "group": "Walls and structure",
+   "size": [
+    4.0,
+    0.4,
+    1.2
+   ],
+   "collider": "box",
+   "behaviour": "solid"
+  },
+  {
+   "id": "wall-broken",
+   "label": "Broken wall",
+   "group": "Walls and structure",
+   "size": [
+    4.0,
+    0.4,
+    3.5
+   ],
+   "collider": "mesh",
+   "behaviour": "solid"
+  },
+  {
+   "id": "pillar-square",
+   "label": "Square pillar",
+   "group": "Walls and structure",
+   "size": [
+    0.8,
+    0.8,
+    4.5
+   ],
+   "collider": "box",
+   "behaviour": "solid"
+  },
+  {
+   "id": "pillar-round",
+   "label": "Round pillar",
+   "group": "Walls and structure",
+   "size": [
+    0.8,
+    0.8,
+    4.5
+   ],
+   "collider": "hull",
+   "behaviour": "solid"
+  },
+  {
+   "id": "stairs-tall",
+   "label": "Tall stairs",
+   "group": "Walls and structure",
+   "size": [
+    2.0,
+    5.0,
+    3.0
+   ],
+   "collider": "mesh",
+   "behaviour": "solid"
+  },
+  {
+   "id": "railing",
+   "label": "Railing",
+   "group": "Walls and structure",
+   "size": [
+    4.0,
+    0.1,
+    1.1
+   ],
+   "collider": "box",
+   "behaviour": "solid"
+  },
+  {
+   "id": "catwalk",
+   "label": "Catwalk",
+   "group": "Walls and structure",
+   "size": [
+    4.0,
+    1.6,
+    3.0
+   ],
+   "collider": "mesh",
+   "behaviour": "solid"
+  },
+  {
+   "id": "ladder",
+   "label": "Ladder",
+   "group": "Walls and structure",
+   "size": [
+    0.6,
+    0.2,
+    4.0
+   ],
+   "collider": "box",
+   "behaviour": "decor"
+  },
+  {
+   "id": "roof-slope",
+   "label": "Sloped roof",
+   "group": "Walls and structure",
+   "size": [
+    4.0,
+    4.0,
+    1.5
+   ],
+   "collider": "mesh",
+   "behaviour": "solid"
+  },
+  {
+   "id": "awning",
+   "label": "Awning",
+   "group": "Walls and structure",
+   "size": [
+    3.0,
+    1.5,
+    1.0
+   ],
+   "collider": "mesh",
+   "behaviour": "decor"
+  },
+  {
+   "id": "door-frame",
+   "label": "Door frame",
+   "group": "Walls and structure",
+   "size": [
+    4.0,
+    0.5,
+    4.0
+   ],
+   "collider": "mesh",
+   "behaviour": "solid"
+  },
+  {
+   "id": "shutter-door",
+   "label": "Roller shutter",
+   "group": "Walls and structure",
+   "size": [
+    4.0,
+    0.4,
+    4.0
+   ],
+   "collider": "box",
+   "behaviour": "solid"
+  },
+  {
+   "id": "arch-gate",
+   "label": "Big archway",
+   "group": "Walls and structure",
+   "size": [
+    7.0,
+    1.2,
+    6.0
+   ],
+   "collider": "mesh",
+   "behaviour": "solid"
+  },
+  {
+   "id": "shed",
+   "label": "Small shed",
+   "group": "Buildings",
+   "size": [
+    3.0,
+    3.0,
+    3.0
+   ],
+   "collider": "mesh",
+   "behaviour": "solid"
+  },
+  {
+   "id": "booth",
+   "label": "Guard booth",
+   "group": "Buildings",
+   "size": [
+    2.0,
+    2.0,
+    2.8
+   ],
+   "collider": "mesh",
+   "behaviour": "solid"
+  },
+  {
+   "id": "kiosk",
+   "label": "Kiosk",
+   "group": "Buildings",
+   "size": [
+    2.5,
+    2.0,
+    2.8
+   ],
+   "collider": "mesh",
+   "behaviour": "solid"
+  },
+  {
+   "id": "container",
+   "label": "Shipping container",
+   "group": "Buildings",
+   "size": [
+    6.0,
+    2.4,
+    2.6
+   ],
+   "collider": "box",
+   "behaviour": "solid"
+  },
+  {
+   "id": "container-open",
+   "label": "Open container",
+   "group": "Buildings",
+   "size": [
+    6.0,
+    2.4,
+    2.6
+   ],
+   "collider": "mesh",
+   "behaviour": "solid"
+  },
+  {
+   "id": "house-block",
+   "label": "Toy block house",
+   "group": "Buildings",
+   "size": [
+    6.0,
+    6.0,
+    6.0
+   ],
+   "collider": "mesh",
+   "behaviour": "solid"
+  },
+  {
+   "id": "watchtower",
+   "label": "Watchtower",
+   "group": "Buildings",
+   "size": [
+    3.0,
+    3.0,
+    8.0
+   ],
+   "collider": "mesh",
+   "behaviour": "solid"
+  },
+  {
+   "id": "silo",
+   "label": "Silo",
+   "group": "Buildings",
+   "size": [
+    4.0,
+    4.0,
+    10.0
+   ],
+   "collider": "hull",
+   "behaviour": "solid"
+  },
+  {
+   "id": "bunker",
+   "label": "Bunker",
+   "group": "Buildings",
+   "size": [
+    6.0,
+    5.0,
+    2.5
+   ],
+   "collider": "mesh",
+   "behaviour": "solid"
+  },
+  {
+   "id": "warehouse",
+   "label": "Warehouse front",
+   "group": "Buildings",
+   "size": [
+    12.0,
+    8.0,
+    7.0
+   ],
+   "collider": "mesh",
+   "behaviour": "solid"
+  },
+  {
+   "id": "conveyor",
+   "label": "Conveyor",
+   "group": "Factory",
+   "size": [
+    4.0,
+    1.2,
+    1.0
+   ],
+   "collider": "mesh",
+   "behaviour": "solid"
+  },
+  {
+   "id": "pipes-wall",
+   "label": "Wall pipes",
+   "group": "Factory",
+   "size": [
+    4.0,
+    0.5,
+    2.5
+   ],
+   "collider": "mesh",
+   "behaviour": "decor"
+  },
+  {
+   "id": "pipe-bend",
+   "label": "Pipe junction",
+   "group": "Factory",
+   "size": [
+    2.0,
+    2.0,
+    2.0
+   ],
+   "collider": "mesh",
+   "behaviour": "solid"
+  },
+  {
+   "id": "valve-wheel",
+   "label": "Valve wheel",
+   "group": "Factory",
+   "size": [
+    0.8,
+    0.6,
+    1.3
+   ],
+   "collider": "hull",
+   "behaviour": "solid"
+  },
+  {
+   "id": "tank-horizontal",
+   "label": "Horizontal tank",
+   "group": "Factory",
+   "size": [
+    4.0,
+    2.0,
+    2.4
+   ],
+   "collider": "hull",
+   "behaviour": "solid"
+  },
+  {
+   "id": "generator",
+   "label": "Generator",
+   "group": "Factory",
+   "size": [
+    2.0,
+    1.2,
+    1.4
+   ],
+   "collider": "box",
+   "behaviour": "solid"
+  },
+  {
+   "id": "console",
+   "label": "Control console",
+   "group": "Factory",
+   "size": [
+    1.6,
+    0.8,
+    1.2
+   ],
+   "collider": "box",
+   "behaviour": "solid"
+  },
+  {
+   "id": "press-machine",
+   "label": "Big machine",
+   "group": "Factory",
+   "size": [
+    3.0,
+    2.5,
+    4.0
+   ],
+   "collider": "mesh",
+   "behaviour": "solid"
+  },
+  {
+   "id": "fan-unit",
+   "label": "Wall fan",
+   "group": "Factory",
+   "size": [
+    1.6,
+    0.5,
+    1.6
+   ],
+   "collider": "mesh",
+   "behaviour": "decor"
+  },
+  {
+   "id": "chimney",
+   "label": "Chimney stack",
+   "group": "Factory",
+   "size": [
+    1.6,
+    1.6,
+    8.0
+   ],
+   "collider": "hull",
+   "behaviour": "solid"
+  },
+  {
+   "id": "scaffold",
+   "label": "Scaffold",
+   "group": "Factory",
+   "size": [
+    3.0,
+    1.5,
+    4.0
+   ],
+   "collider": "mesh",
+   "behaviour": "solid"
+  },
+  {
+   "id": "mould-machine",
+   "label": "Toy moulding machine",
+   "group": "Factory",
+   "size": [
+    3.5,
+    1.8,
+    2.4
+   ],
+   "collider": "mesh",
+   "behaviour": "solid"
+  },
+  {
+   "id": "pallet",
+   "label": "Pallet",
+   "group": "Factory",
+   "size": [
+    1.2,
+    1.0,
+    0.15
+   ],
+   "collider": "box",
+   "behaviour": "solid"
+  },
+  {
+   "id": "pallet-load",
+   "label": "Loaded pallet",
+   "group": "Factory",
+   "size": [
+    1.2,
+    1.0,
+    1.3
+   ],
+   "collider": "box",
+   "behaviour": "solid"
+  },
+  {
+   "id": "barrel-rack",
+   "label": "Barrel rack",
+   "group": "Factory",
+   "size": [
+    2.4,
+    1.0,
+    1.9
+   ],
+   "collider": "mesh",
+   "behaviour": "solid"
+  },
+  {
+   "id": "power-box",
+   "label": "Power box",
+   "group": "Factory",
+   "size": [
+    0.8,
+    0.4,
+    1.4
+   ],
+   "collider": "box",
+   "behaviour": "solid"
+  },
+  {
+   "id": "forklift",
+   "label": "Toy forklift",
+   "group": "Factory",
+   "size": [
+    1.4,
+    2.8,
+    2.4
+   ],
+   "collider": "mesh",
+   "behaviour": "solid"
+  },
+  {
+   "id": "crate-small",
+   "label": "Small crate",
+   "group": "Crates and storage",
+   "size": [
+    0.8,
+    0.8,
+    0.8
+   ],
+   "collider": "box",
+   "behaviour": "breakable",
+   "hitPoints": 10
+  },
+  {
+   "id": "crate-large",
+   "label": "Large crate",
+   "group": "Crates and storage",
+   "size": [
+    1.4,
+    1.4,
+    1.4
+   ],
+   "collider": "box",
+   "behaviour": "breakable",
+   "hitPoints": 20
+  },
+  {
+   "id": "crate-long",
+   "label": "Long crate",
+   "group": "Crates and storage",
+   "size": [
+    2.0,
+    0.9,
+    0.9
+   ],
+   "collider": "box",
+   "behaviour": "breakable",
+   "hitPoints": 20
+  },
+  {
+   "id": "crate-stack",
+   "label": "Crate stack",
+   "group": "Crates and storage",
+   "size": [
+    2.0,
+    1.2,
+    1.6
+   ],
+   "collider": "mesh",
+   "behaviour": "solid"
+  },
+  {
+   "id": "carton",
+   "label": "Cardboard box",
+   "group": "Crates and storage",
+   "size": [
+    0.6,
+    0.45,
+    0.45
+   ],
+   "collider": "box",
+   "behaviour": "breakable",
+   "hitPoints": 10
+  },
+  {
+   "id": "barrel-plastic",
+   "label": "Plastic drum",
+   "group": "Crates and storage",
+   "size": [
+    0.6,
+    0.6,
+    0.9
+   ],
+   "collider": "hull",
+   "behaviour": "solid"
+  },
+  {
+   "id": "barrel-metal",
+   "label": "Metal barrel",
+   "group": "Crates and storage",
+   "size": [
+    0.6,
+    0.6,
+    0.9
+   ],
+   "collider": "hull",
+   "behaviour": "solid"
+  },
+  {
+   "id": "barrel-group",
+   "label": "Barrel group",
+   "group": "Crates and storage",
+   "size": [
+    1.4,
+    1.4,
+    0.9
+   ],
+   "collider": "hull",
+   "behaviour": "solid"
+  },
+  {
+   "id": "shelf",
+   "label": "Shelf unit",
+   "group": "Crates and storage",
+   "size": [
+    2.0,
+    0.6,
+    2.2
+   ],
+   "collider": "box",
+   "behaviour": "solid"
+  },
+  {
+   "id": "lockers",
+   "label": "Lockers",
+   "group": "Crates and storage",
+   "size": [
+    1.8,
+    0.5,
+    1.9
+   ],
+   "collider": "box",
+   "behaviour": "solid"
+  },
+  {
+   "id": "dumpster",
+   "label": "Dumpster",
+   "group": "Crates and storage",
+   "size": [
+    2.0,
+    1.2,
+    1.3
+   ],
+   "collider": "box",
+   "behaviour": "solid"
+  },
+  {
+   "id": "lamp-post",
+   "label": "Lamp post",
+   "group": "Street",
+   "size": [
+    0.8,
+    1.4,
+    4.5
+   ],
+   "collider": "hull",
+   "behaviour": "solid"
+  },
+  {
+   "id": "wall-lamp",
+   "label": "Wall lamp",
+   "group": "Street",
+   "size": [
+    0.4,
+    0.4,
+    0.5
+   ],
+   "collider": "box",
+   "behaviour": "decor"
+  },
+  {
+   "id": "sign-post",
+   "label": "Sign post",
+   "group": "Street",
+   "size": [
+    0.8,
+    0.3,
+    2.4
+   ],
+   "collider": "hull",
+   "behaviour": "solid"
+  },
+  {
+   "id": "bench",
+   "label": "Bench",
+   "group": "Street",
+   "size": [
+    1.8,
+    0.6,
+    0.85
+   ],
+   "collider": "box",
+   "behaviour": "solid"
+  },
+  {
+   "id": "bin",
+   "label": "Litter bin",
+   "group": "Street",
+   "size": [
+    0.6,
+    0.6,
+    1.0
+   ],
+   "collider": "hull",
+   "behaviour": "solid"
+  },
+  {
+   "id": "hydrant",
+   "label": "Hydrant",
+   "group": "Street",
+   "size": [
+    0.5,
+    0.5,
+    0.8
+   ],
+   "collider": "hull",
+   "behaviour": "solid"
+  },
+  {
+   "id": "traffic-cone",
+   "label": "Traffic cone",
+   "group": "Street",
+   "size": [
+    0.45,
+    0.45,
+    0.75
+   ],
+   "collider": "hull",
+   "behaviour": "solid"
+  },
+  {
+   "id": "barrier-plastic",
+   "label": "Plastic barrier",
+   "group": "Street",
+   "size": [
+    1.8,
+    0.5,
+    1.0
+   ],
+   "collider": "box",
+   "behaviour": "solid"
+  },
+  {
+   "id": "vending",
+   "label": "Vending machine",
+   "group": "Street",
+   "size": [
+    1.0,
+    0.8,
+    1.9
+   ],
+   "collider": "box",
+   "behaviour": "solid"
+  },
+  {
+   "id": "planter",
+   "label": "Planter",
+   "group": "Street",
+   "size": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "collider": "hull",
+   "behaviour": "solid"
+  },
+  {
+   "id": "bus-shelter",
+   "label": "Shelter",
+   "group": "Street",
+   "size": [
+    3.5,
+    1.6,
+    2.6
+   ],
+   "collider": "mesh",
+   "behaviour": "solid"
+  },
+  {
+   "id": "toy-block-a",
+   "label": "Giant toy block",
+   "group": "Toys",
+   "size": [
+    1.2,
+    1.2,
+    1.2
+   ],
+   "collider": "box",
+   "behaviour": "breakable",
+   "hitPoints": 20
+  },
+  {
+   "id": "toy-ball",
+   "label": "Giant toy ball",
+   "group": "Toys",
+   "size": [
+    1.5,
+    1.5,
+    1.5
+   ],
+   "collider": "hull",
+   "behaviour": "solid"
+  },
+  {
+   "id": "toy-rings",
+   "label": "Stacking rings",
+   "group": "Toys",
+   "size": [
+    1.4,
+    1.4,
+    2.2
+   ],
+   "collider": "hull",
+   "behaviour": "solid"
+  },
+  {
+   "id": "toy-car",
+   "label": "Giant toy car",
+   "group": "Toys",
+   "size": [
+    2.2,
+    4.0,
+    1.6
+   ],
+   "collider": "mesh",
+   "behaviour": "solid"
+  },
+  {
+   "id": "toy-train",
+   "label": "Toy train engine",
+   "group": "Toys",
+   "size": [
+    1.8,
+    4.5,
+    2.4
+   ],
+   "collider": "mesh",
+   "behaviour": "solid"
+  },
+  {
+   "id": "toy-robot",
+   "label": "Toy robot statue",
+   "group": "Toys",
+   "size": [
+    1.2,
+    0.8,
+    2.4
+   ],
+   "collider": "hull",
+   "behaviour": "solid"
+  },
+  {
+   "id": "toy-bricks",
+   "label": "Brick pile",
+   "group": "Toys",
+   "size": [
+    2.0,
+    1.6,
+    0.8
+   ],
+   "collider": "mesh",
+   "behaviour": "solid"
+  },
+  {
+   "id": "toy-duck",
+   "label": "Giant bath duck",
+   "group": "Toys",
+   "size": [
+    1.4,
+    1.8,
+    1.5
+   ],
+   "collider": "hull",
+   "behaviour": "solid"
+  },
+  {
+   "id": "toy-rocket",
+   "label": "Toy rocket",
+   "group": "Toys",
+   "size": [
+    1.6,
+    1.6,
+    4.0
+   ],
+   "collider": "hull",
+   "behaviour": "solid"
+  }
+ ]
+}

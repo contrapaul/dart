@@ -1,0 +1,14 @@
+{
+ "id": "mould-machine",
+ "tris": 7492,
+ "size_m": [
+  3.5,
+  1.8,
+  2.398
+ ],
+ "glb_bytes": 336892,
+ "texture": 1024,
+ "materials_before_bake": 8,
+ "seconds": 4.7,
+ "warnings": []
+}

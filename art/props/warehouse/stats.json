@@ -1,0 +1,14 @@
+{
+ "id": "warehouse",
+ "tris": 3428,
+ "size_m": [
+  12.7,
+  8.35,
+  6.99
+ ],
+ "glb_bytes": 214940,
+ "texture": 1024,
+ "materials_before_bake": 7,
+ "seconds": 5.7,
+ "warnings": []
+}

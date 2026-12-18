@@ -1,0 +1,14 @@
+{
+ "id": "chimney",
+ "tris": 3992,
+ "size_m": [
+  1.6,
+  1.62,
+  8.0
+ ],
+ "glb_bytes": 272528,
+ "texture": 1024,
+ "materials_before_bake": 4,
+ "seconds": 5.9,
+ "warnings": []
+}

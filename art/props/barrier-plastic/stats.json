@@ -1,0 +1,14 @@
+{
+ "id": "barrier-plastic",
+ "tris": 2038,
+ "size_m": [
+  1.8,
+  0.5,
+  1.0
+ ],
+ "glb_bytes": 161236,
+ "texture": 1024,
+ "materials_before_bake": 4,
+ "seconds": 4.8,
+ "warnings": []
+}

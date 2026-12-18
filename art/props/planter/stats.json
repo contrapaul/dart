@@ -1,0 +1,14 @@
+{
+ "id": "planter",
+ "tris": 1832,
+ "size_m": [
+  1.0,
+  1.0,
+  1.0
+ ],
+ "glb_bytes": 105888,
+ "texture": 512,
+ "materials_before_bake": 5,
+ "seconds": 4.3,
+ "warnings": []
+}

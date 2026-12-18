@@ -1,0 +1,14 @@
+{
+ "id": "ramp-concrete",
+ "tris": 1680,
+ "size_m": [
+  2.0,
+  4.064,
+  1.119
+ ],
+ "glb_bytes": 159284,
+ "texture": 1024,
+ "materials_before_bake": 4,
+ "seconds": 3.9,
+ "warnings": []
+}

@@ -1,0 +1,14 @@
+{
+ "id": "platform-small",
+ "tris": 3044,
+ "size_m": [
+  2.0,
+  2.0,
+  1.0
+ ],
+ "glb_bytes": 197340,
+ "texture": 1024,
+ "materials_before_bake": 4,
+ "seconds": 3.8,
+ "warnings": []
+}

@@ -1,0 +1,14 @@
+{
+ "id": "stump",
+ "tris": 1396,
+ "size_m": [
+  0.759,
+  0.783,
+  0.503
+ ],
+ "glb_bytes": 86412,
+ "texture": 512,
+ "materials_before_bake": 3,
+ "seconds": 4.8,
+ "warnings": []
+}

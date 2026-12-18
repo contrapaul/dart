@@ -1,0 +1,14 @@
+{
+ "id": "booth",
+ "tris": 3388,
+ "size_m": [
+  2.36,
+  2.36,
+  2.9
+ ],
+ "glb_bytes": 219772,
+ "texture": 1024,
+ "materials_before_bake": 8,
+ "seconds": 5.5,
+ "warnings": []
+}
