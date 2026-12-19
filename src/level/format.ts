@@ -492,8 +492,12 @@ export interface PhysicsObject {
 export interface ModelAsset {
   id: string;
   name: string;
-  /** "data:model/gltf-binary;base64,...". */
-  data: string;
+  /** "data:model/gltf-binary;base64,...": an imported GLB, inside the file. */
+  data?: string;
+  /** LVL-REF: a Model library entry's id instead of data. The game loads
+   *  it from /models/props/ on our own domain, so the file carries no bytes
+   *  and it does not count toward the size cap. */
+  library?: string;
 }
 
 /** R3-04: an uploaded texture (a png or jpg), kept inside the level file as

@@ -3,6 +3,8 @@ import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import type RAPIER from "@dimforge/rapier3d-compat";
 import type { Rapier } from "../physics/world";
 import { surfaceMaterial } from "../render/surfaces";
+import { fetchModel } from "../weapons/model-fetch";
+import { LIBRARY_ID } from "./validate";
 import type { Level, ModelAsset, PlacedModel, Vec3 } from "./format";
 
 // ED-35: imported GLB models. A model asset is a GLB kept inside the level
@@ -43,6 +45,23 @@ function unsupportedExtension(buffer: ArrayBuffer): string | null {
   return null;
 }
 
+/** PROPS-01: where the Model library's GLBs are served, on this site. */
+export const LIBRARY_BASE = "/models/props/";
+
+/** What makes an asset's bytes: its data, or its library id. Two assets
+ *  with the same source share one load. */
+function sourceOf(asset: ModelAsset): string {
+  return asset.library !== undefined ? `library:${asset.library}` : asset.data ?? "";
+}
+
+/** The asset's GLB bytes: from the data: URL, or fetched from the library
+ *  (the gzipped copy in the built game, as the blasters are). */
+async function assetBytes(asset: ModelAsset): Promise<ArrayBuffer> {
+  if (asset.library === undefined) return dataUrlBytes(asset.data ?? "");
+  if (!LIBRARY_ID.test(asset.library)) throw new Error(`${asset.name}: ${asset.library} is not a library id`);
+  return fetchModel(`${LIBRARY_BASE}${asset.library}.glb`, import.meta.env.PROD);
+}
+
 interface Cached {
   data: string;
   scene: Promise<THREE.Group>;
@@ -50,8 +69,8 @@ interface Cached {
 
 const cache = new Map<string, Cached>();
 
-function loadScene(asset: ModelAsset): Promise<THREE.Group> {
-  const buffer = dataUrlBytes(asset.data);
+async function loadScene(asset: ModelAsset): Promise<THREE.Group> {
+  const buffer = await assetBytes(asset);
   const needs = unsupportedExtension(buffer);
   if (needs) {
     return Promise.reject(new Error(`${asset.name}: ${needs} is not supported. Export the model without it.`));
@@ -73,10 +92,11 @@ function loadScene(asset: ModelAsset): Promise<THREE.Group> {
  *  and the same bytes gives the same scene; new bytes for an id reload it,
  *  so an edited file does not show the old model. */
 export function loadModelAsset(asset: ModelAsset): Promise<THREE.Group> {
+  const source = sourceOf(asset);
   const hit = cache.get(asset.id);
-  if (hit && hit.data === asset.data) return hit.scene;
+  if (hit && hit.data === source) return hit.scene;
   const scene = loadScene(asset);
-  cache.set(asset.id, { data: asset.data, scene });
+  cache.set(asset.id, { data: source, scene });
   // A failed load is not cached: a fixed file with the same id must load.
   scene.catch(() => {
     if (cache.get(asset.id)?.scene === scene) cache.delete(asset.id);

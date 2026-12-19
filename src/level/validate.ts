@@ -14,6 +14,10 @@ import renderData from "../../data/render.json";
 import playerData from "../../data/player.json";
 import { isPropKind } from "./props";
 
+/** LVL-REF: a library model id is a plain id (letters, digits, dashes), so
+ *  it cannot point outside the library folder. */
+export const LIBRARY_ID = /^[a-z0-9][a-z0-9-]*$/;
+
 // Checks a level file against design/levels/BLOCKOUT.md section 5. Rule 7
 // (secrets) is for a thing LVL-01 does not load yet; the dart type names of
 // an ammo pickup (rule 8) are checked here too. The validator is plain
@@ -689,7 +693,11 @@ function editorParts(level: Level, errors: string[], warnings: string[], shell: 
   for (const a of assets) {
     if (typeof a.id !== "string" || !a.id || assetIds.has(a.id)) errors.push(`model asset ${a.id}: id missing or used twice`);
     assetIds.add(a.id);
-    if (typeof a.data !== "string" || !a.data.startsWith("data:")) errors.push(`model asset ${a.id}: data must be a data: URL`);
+    // LVL-REF: a library asset carries no bytes, so it is not counted.
+    if (a.library !== undefined) {
+      if (typeof a.library !== "string" || !LIBRARY_ID.test(a.library)) errors.push(`model asset ${a.id}: library must be a library model id`);
+      if (a.data !== undefined) errors.push(`model asset ${a.id}: has both data and a library id`);
+    } else if (typeof a.data !== "string" || !a.data.startsWith("data:")) errors.push(`model asset ${a.id}: data must be a data: URL`);
     else assetBytes += a.data.length * 0.75;
   }
   if (assetBytes > editorData.models.maxTotalBytes) {

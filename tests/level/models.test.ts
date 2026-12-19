@@ -1,4 +1,4 @@
-import { beforeAll, describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it, vi } from "vitest";
 import * as THREE from "three";
 import RAPIER from "@dimforge/rapier3d-compat";
 import { GLTFExporter } from "three/examples/jsm/exporters/GLTFExporter.js";
@@ -114,7 +114,7 @@ describe("a GLB model asset", () => {
 
   it("reads the bytes back from the data: URL", async () => {
     const asset = await cubeAsset();
-    const bytes = dataUrlBytes(asset.data);
+    const bytes = dataUrlBytes(asset.data!);
     expect(new DataView(bytes).getUint32(0, true)).toBe(0x46546c67);
   });
 
@@ -123,6 +123,26 @@ describe("a GLB model asset", () => {
     const first = await loadModelAsset(asset);
     const second = await loadModelAsset(asset);
     expect(second).toBe(first);
+  });
+
+  it("LVL-REF: loads a library asset from the site's own library, once", async () => {
+    const cube = await cubeAsset("libcube");
+    const bytes = dataUrlBytes(cube.data!);
+    const urls: string[] = [];
+    vi.stubGlobal("fetch", async (url: string) => {
+      urls.push(url);
+      return new Response(bytes.slice(0));
+    });
+    try {
+      const asset: ModelAsset = { id: "lib", name: "Cube", library: "test-cube" };
+      const first = await loadModelAsset(asset);
+      const second = await loadModelAsset({ ...asset });
+      expect(second).toBe(first);
+      expect(modelBounds(first).max.toArray()).toEqual([0.5, 0.5, 0.5]);
+      expect(urls).toEqual(["/models/props/test-cube.glb"]);
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 
   it("refuses a GLB that needs Draco, with a plain message", async () => {

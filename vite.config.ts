@@ -1,5 +1,6 @@
 import { resolve } from "node:path";
 import { defineConfig } from "vite";
+import { levelsDisk } from "./tools/levels-disk";
 
 const rapierShim = resolve(import.meta.dirname, "src/physics/rapier-shim.ts");
 const rapier3d = resolve(import.meta.dirname, "node_modules/@dimforge/rapier3d/rapier.js");
@@ -12,6 +13,9 @@ const rapier3d = resolve(import.meta.dirname, "node_modules/@dimforge/rapier3d/r
 // package.json has no "main" or "exports" field, so Node (Vitest's SSR
 // consumer) cannot resolve the bare name on its own.
 export default defineConfig({
+  // LVL-DISK: under `npm run dev` only, the editor opens and saves levels
+  // as folders in levels/.
+  plugins: [levelsDisk(import.meta.dirname)],
   resolve: {
     alias: [
       { find: "@dimforge/rapier3d-compat", replacement: rapierShim },
@@ -26,8 +30,8 @@ export default defineConfig({
     exclude: ["@dimforge/rapier3d"],
   },
   // The helper agents' worktrees live in .swarm/; their edits must not
-  // reload the dev server's pages.
-  server: { watch: { ignored: ["**/.swarm/**"] } },
+  // reload the dev server's pages. Nor must the editor's own saves to levels/.
+  server: { watch: { ignored: ["**/.swarm/**", resolve(import.meta.dirname, "levels") + "/**"] } },
   build: {
     rollupOptions: {
       input: {

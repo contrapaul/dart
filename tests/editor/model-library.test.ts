@@ -35,16 +35,22 @@ describe("the library's groups", () => {
 });
 
 describe("a library model in a level", () => {
-  it("is copied in under its own id, numbered on when that id is taken", () => {
-    const a = libraryAsset(ENTRIES[1]!, "AAAA", []);
-    expect(a).toEqual({ id: "crate-small", name: "Small crate", data: "data:model/gltf-binary;base64,AAAA" });
-    expect(libraryAsset(ENTRIES[1]!, "AAAA", ["crate-small"]).id).toBe("crate-small-2");
+  it("is added by reference under its own id, numbered on when that id is taken", () => {
+    // LVL-REF: no bytes in the level file, only the library id.
+    const a = libraryAsset(ENTRIES[1]!, []);
+    expect(a).toEqual({ id: "crate-small", name: "Small crate", library: "crate-small" });
+    expect(libraryAsset(ENTRIES[1]!, ["crate-small"])).toEqual({ id: "crate-small-2", name: "Small crate", library: "crate-small" });
   });
 
-  it("is found again, so a second pick reuses the copy", () => {
-    const assets: ModelAsset[] = [{ id: "crate-small-2", name: "Small crate", data: "" }];
+  it("is found again, so a second pick reuses the reference", () => {
+    const assets: ModelAsset[] = [{ id: "crate-small-2", name: "Small crate", library: "crate-small" }];
     expect(libraryAssetIn(assets, ENTRIES[1]!)?.id).toBe("crate-small-2");
     expect(libraryAssetIn([{ id: "crate-small", name: "my crate.glb", data: "" }], ENTRIES[1]!)).toBeUndefined();
+  });
+
+  it("an old level's embedded copy is still found, so a pick reuses it", () => {
+    const assets: ModelAsset[] = [{ id: "crate-small-2", name: "Small crate", data: "data:x" }];
+    expect(libraryAssetIn(assets, ENTRIES[1]!)?.id).toBe("crate-small-2");
   });
 
   it("places with the catalogue's collider and behaviour; an imported file gets none", () => {

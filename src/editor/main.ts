@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import type { Level, Button, LevelDoor, LevelLight, PhysicsObject, Pickup, PlacedFoamer, PlacedModel, Prim, PrimShape, Prop, Trigger, Vec3 } from "../level/format";
+import type { Level, Button, LevelDoor, LevelLight, ModelAsset, PhysicsObject, Pickup, PlacedFoamer, PlacedModel, Prim, PrimShape, Prop, Trigger, Vec3 } from "../level/format";
 import {
   EDITOR, ENTRY_KINDS, LevelDoc, GRID, LIMITS, makePrim, newLevel, PALETTE, snapPrim, snapVec3, ROTATE_STEP, type EntryKind,
   type IdEntry,
@@ -13,11 +13,11 @@ import {
 } from "./inspector-parts";
 import { EXIT_ID, START_ID, markerFor, setMarkerLevel } from "./markers";
 import {
-  buildModelFields, modelAssetOf, modelAt, modelFileProblem, modelGhost, removeUnusedAssets,
+  assetIdFromName, buildModelFields, modelAssetOf, modelAt, modelFileProblem, modelGhost, removeUnusedAssets,
   unusedAssetIds, voxelCapProblem,
 } from "./models-editor";
 import { libraryAsset, libraryAssetIn, libraryDefaults, type LibraryEntry } from "./model-library";
-import { buildLibrary, libraryEntries, libraryModelBase64 } from "./model-library-ui";
+import { buildLibrary, libraryEntries } from "./model-library-ui";
 import { loadModelAsset } from "../level/models";
 import { AMMO_TYPES, BLASTERS, MARKERS, MIN_SIZE, RIGS, dragPatch, foamerColour, pickupColour, makeDoor, makeFoamer, makePickup, makeProp, makeSpawn, makeZone, rigLabel } from "./parts";
 import { buildPaintPanel, PAINT_BRUSH, paintHint, type PaintSettings } from "./paint-tool";
@@ -37,6 +37,8 @@ import { applyLink, firstLinkKey, newTrigger, triggerIds } from "./trigger-parts
 import { triggerSummary } from "./trigger-text";
 import { buildLevelFields } from "./sky";
 import { deleteLevel, listLevels, pictureDue, putLevel } from "./store";
+import { diskAvailable, listDiskLevels, readDiskLevel, writeDiskLevel } from "./disk";
+import { DISK_ID } from "../level/disk-format";
 import { TunePanel } from "./blaster-tune";
 import { modelDragPatch } from "./model-drag";
 import { lightDragPatch } from "./light-drag";
@@ -2669,7 +2671,9 @@ async function saveNow(): Promise<string | null> {
     const picture = pictureDue(lastPictureAt, Date.now()) ? view.levelPicture() || undefined : undefined;
     if (picture) lastPictureAt = Date.now();
     savedKey = await putLevel(doc.level, savedKey ?? undefined, picture);
-    status.textContent = "Saved";
+    // LVL-DISK: a level on disk is written there on every save as well.
+    if (diskId) await writeDiskLevel(diskId, doc.level);
+    status.textContent = diskId ? `Saved, and to levels/${diskId}` : "Saved";
     return savedKey;
   } catch (e) {
     status.textContent = `Not saved: ${(e as Error).message}`;
@@ -2682,10 +2686,14 @@ async function saveNow(): Promise<string | null> {
  *  change, so opening the editor or pressing New leaves no empty level. */
 let opening = false;
 
-function load(level: Level, key: string | null) {
+/** LVL-DISK: the levels/ folder this level is saved to, or null. */
+let diskId: string | null = null;
+
+function load(level: Level, key: string | null, disk: string | null = null) {
   selected.clear();
   view.clearHidden();
   savedKey = key;
+  diskId = disk;
   extraProblems = [];
   modelWarnings.clear();
   opening = true;
@@ -3169,6 +3177,77 @@ $("exportBtn").addEventListener("click", () => {
   URL.revokeObjectURL(url);
 });
 
+// LVL-DISK: levels as folders in levels/, under `npm run dev` only.
+if (diskAvailable) {
+  $("openDiskBtn").hidden = false;
+  $("saveDiskBtn").hidden = false;
+}
+
+$("openDiskBtn").addEventListener("click", () => {
+  void dialog("Open from disk", (body) => {
+    const list = document.createElement("div");
+    list.textContent = "Reading levels/...";
+    body.append(list);
+    listDiskLevels().then((levels) => {
+      list.replaceChildren();
+      if (!levels.length) list.textContent = "No level folders in levels/ yet. Save to disk makes one.";
+      for (const l of levels.sort((a, b) => b.saved - a.saved)) {
+        const open = document.createElement("button");
+        open.type = "button";
+        open.textContent = `${l.name || "[Paul]"} (levels/${l.id})`;
+        open.addEventListener("click", () => {
+          readDiskLevel(l.id).then((level) => {
+            load(level, null, l.id);
+            updateTopBar();
+            $("dialogs").hidden = true;
+            status.textContent = `Opened levels/${l.id}.`;
+          }).catch((e: unknown) => {
+            status.textContent = `Not opened: ${(e as Error).message}`;
+          });
+        });
+        list.append(open);
+      }
+    }).catch((e: unknown) => {
+      list.textContent = `levels/ did not load: ${(e as Error).message}`;
+    });
+  });
+});
+
+$("saveDiskBtn").addEventListener("click", () => {
+  if (diskId) {
+    void saveNow();
+    return;
+  }
+  void dialog("Save to disk", (body) => {
+    const note = document.createElement("p");
+    note.className = "hint";
+    note.textContent = "The folder in levels/ (letters, digits and dashes). Later saves go there too.";
+    const name = document.createElement("input");
+    name.className = "asset-name";
+    name.value = assetIdFromName(doc.level.meta.name || "level");
+    const save = document.createElement("button");
+    save.type = "button";
+    save.textContent = "Save";
+    save.addEventListener("click", () => {
+      const id = name.value.trim();
+      if (!DISK_ID.test(id)) {
+        note.textContent = `${id || "An empty name"} is not a folder name: use letters, digits and dashes.`;
+        return;
+      }
+      void listDiskLevels().then((levels) => {
+        if (levels.some((l) => l.id === id)) {
+          note.textContent = `levels/${id} is taken. Open it from disk, or pick another name.`;
+          return;
+        }
+        diskId = id;
+        $("dialogs").hidden = true;
+        void saveNow();
+      });
+    });
+    body.append(note, name, save);
+  });
+});
+
 $("importBtn").addEventListener("click", () => $<HTMLInputElement>("importFile").click());
 $<HTMLInputElement>("importFile").addEventListener("change", () => {
   const input = $<HTMLInputElement>("importFile");
@@ -3220,8 +3299,8 @@ $<HTMLInputElement>("importModelFile").addEventListener("change", () => {
   });
 });
 
-// PROPS-01: the model library. A pick copies the model into the level as
-// an ordinary asset (or reuses the copy already there) and arms it.
+// PROPS-01: the model library. A pick adds a reference to the model
+// (LVL-REF), or reuses the one already there, and arms it.
 $("libraryBtn").addEventListener("click", () => {
   void dialog("Model library", (body) => {
     const wait = document.createElement("p");
@@ -3238,12 +3317,8 @@ $("libraryBtn").addEventListener("click", () => {
           return;
         }
         status.textContent = `Loading ${entry.label}...`;
-        libraryModelBase64(entry).then((base64) => {
-          const taken = (doc.level.modelAssets ?? []).map((a) => a.id);
-          return importAsset(libraryAsset(entry, base64, taken));
-        }).catch((e: unknown) => {
-          status.textContent = (e as Error).message;
-        });
+        const taken = (doc.level.modelAssets ?? []).map((a) => a.id);
+        void importAsset(libraryAsset(entry, taken));
       });
     }).catch((e: unknown) => {
       wait.textContent = `The library did not load: ${(e as Error).message}`;
@@ -3253,7 +3328,7 @@ $("libraryBtn").addEventListener("click", () => {
 
 /** Adds an imported asset to the level once the loader has taken it, arms
  *  it, and says so. A failed load removes nothing, since nothing was added. */
-async function importAsset(asset: { id: string; name: string; data: string }) {
+async function importAsset(asset: ModelAsset) {
   try {
     await loadModelAsset(asset);
   } catch (e) {

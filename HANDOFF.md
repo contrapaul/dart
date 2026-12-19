@@ -100,6 +100,50 @@ pushed, waiting on review; the suite there is 1344 tests, 2 skipped.
 
 ## Log
 
+### 2026-12-19: LVL-REF and LVL-DISK, library models by reference and levels on disk (Claude Opus 5.5)
+
+Asked: Paul found the 12 MB level cap limiting. The write-up is
+`docs/plan/PLAN-LEVEL-SIZE.md` (the cap, a city street measured at 20 MB
+of level file and about 540 MB of texture memory, a desktop app weighed
+and not recommended, and Paul's idea: an offline editor with a build
+step). Paul said start the first two cards.
+
+Built:
+
+- LVL-REF (`tasks/LVL-REF.md`): `ModelAsset.library`, a Model library id
+  in place of `data`. The Model library dialog adds a reference, not a
+  copy; the game and editor load it from `/models/props/<id>.glb` (the
+  `.glb.gz` in the built site), once per id. The validator counts only
+  embedded `data` toward the cap and refuses a library id that is not
+  plain. Old levels with embedded library copies still load, and a pick
+  reuses that copy. Imported GLBs are unchanged (embedded, capped).
+- LVL-DISK (`tasks/LVL-DISK.md`): under `npm run dev` only, File has
+  "Open from disk" and "Save to disk". A level on disk is `levels/<id>/`
+  in the repo: `level.json`, and each imported GLB as
+  `models/<name>.glb` (the JSON names it with `file`). Once on disk,
+  every autosave writes there too (and still to the browser).
+  `src/level/disk-format.ts` (pure, tested) splits and joins;
+  `tools/levels-disk.ts` is the Vite plugin (`apply: "serve"`) with
+  `GET /__levels`, `GET` and `PUT /__levels/<id>`. A save removes model
+  files the level no longer uses from that folder.
+
+Decided: export keeps library references (the library ships with the
+game), and Help's Export line says so; whether to embed them is still
+Paul's question 2 in the plan.
+
+Checked: `npm run check` green (278 files, 2159 passed, 2 skipped, no
+em dashes, no remote fetches). In the dev editor: placed the game arcade
+from the library and an imported rock GLB, saved to disk (`level.json`
+1.8 KB, the rock file byte for byte the source), reopened in a fresh
+page, Problems clean, Play loads with no console errors. In the built
+site (`wrangler dev`): the disk buttons are hidden and a library pick
+fetches `city-phone-box.glb.gz`.
+
+Not done or not verified: the live site after a push; the arena page
+(`arena.html?level=local:`) with a library model (it uses the same
+`buildModels` path); no `levels/` folder is committed yet (the test one
+was deleted). Next cards: LVL-BAKE, LVL-LOAD (plan section 5).
+
 ### 2026-12-18: CITY-01, 55 city structures for the earth levels (Claude Opus 5.5 with Qwen4 35B A3B)
 
 Asked (Paul): a set of structures for the earth levels, set in the hero's

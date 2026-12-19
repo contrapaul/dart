@@ -144,7 +144,7 @@ export const HELP: HelpSection[] = [
     rows: [
       ["Autosave", "Every change is saved in this browser half a second after you stop."],
       ["Open", "Opens a saved level, or a built in level as a copy."],
-      ["Export", "Writes one file, name.dart.json, with everything in it."],
+      ["Export", "Writes one file, name.dart.json, with everything in it. Models from the Model library are linked, not copied: every copy of the game has them."],
       ["Import", "Opens one of those files."],
     ],
     text: [

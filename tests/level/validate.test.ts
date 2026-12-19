@@ -312,3 +312,33 @@ describe("HP-01: a health pickup needs a positive amount", () => {
     }
   });
 });
+
+describe("LVL-REF: library models by reference", () => {
+  const big = `data:model/gltf-binary;base64,${"A".repeat(4_000_000)}`;
+
+  it("a library asset carries no bytes and does not count toward the cap", () => {
+    const level = broken((l) => {
+      l.modelAssets = Array.from({ length: 40 }, (_, i) => ({ id: `lib${i}`, name: "Arcade", library: "city-arcade" }));
+    });
+    expect(errorsOf(level).filter((e) => e.includes("model"))).toEqual([]);
+  });
+
+  it("embedded assets still count toward the cap", () => {
+    const level = broken((l) => {
+      l.modelAssets = Array.from({ length: 5 }, (_, i) => ({ id: `m${i}`, name: "big.glb", data: big }));
+    });
+    expect(errorsOf(level).some((e) => e.includes("over the limit"))).toBe(true);
+  });
+
+  it("a library id must be a plain id, and an asset needs data or a library id", () => {
+    const level = broken((l) => {
+      l.modelAssets = [
+        { id: "a", name: "x", library: "../secret" },
+        { id: "b", name: "y" },
+      ];
+    });
+    const errors = errorsOf(level);
+    expect(errors.some((e) => e.includes("model asset a") && e.includes("library"))).toBe(true);
+    expect(errors.some((e) => e.includes("model asset b"))).toBe(true);
+  });
+});

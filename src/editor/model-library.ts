@@ -3,12 +3,13 @@ import { assetIdFromName } from "./models-editor";
 
 // PROPS-01: the model library. Ready-made GLBs built in Blender from
 // art/props (see art/props/README.md) are served with the game under
-// /models/props/, listed in /models/props/index.json. Picking one copies
-// it into the level as an ordinary model asset (a data: URL), exactly as an
-// imported file, so a level still carries everything it needs and nothing
-// is fetched in play. Pure parts here; the dialog is in model-library-ui.ts.
+// /models/props/, listed in /models/props/index.json. LVL-REF: picking one
+// adds a reference to it (its library id), not a copy, so the level file
+// stays small and the game loads the model from this site in play. Old
+// levels with an embedded copy keep it. Pure parts here; the dialog is in
+// model-library-ui.ts.
 
-export const LIBRARY_BASE = "/models/props/";
+export { LIBRARY_BASE } from "../level/models";
 
 export interface LibraryEntry {
   id: string;
@@ -43,20 +44,19 @@ export function libraryGroups(entries: LibraryEntry[], search = ""): [string, Li
   return [...groups];
 }
 
-/** The level asset a library entry already is in this level, if any. Its
- *  name is the entry's label and its id starts with the entry's id. */
+/** The level asset a library entry already is in this level, if any: a
+ *  reference to it, or an old embedded copy (its name is the entry's label
+ *  and its id starts with the entry's id). */
 export function libraryAssetIn(assets: ModelAsset[], entry: LibraryEntry): ModelAsset | undefined {
-  return assets.find((a) => a.name === entry.label && (a.id === entry.id || a.id.startsWith(`${entry.id}-`)));
+  return assets.find((a) => a.library === entry.id)
+    ?? assets.find((a) => a.library === undefined && a.name === entry.label && (a.id === entry.id || a.id.startsWith(`${entry.id}-`)));
 }
 
-/** A new level asset for an entry: its id is the entry's id (numbered on if
- *  that is taken by something else), its name the entry's label. */
-export function libraryAsset(entry: LibraryEntry, base64: string, taken: Iterable<string>): ModelAsset {
-  return {
-    id: assetIdFromName(entry.id, taken),
-    name: entry.label,
-    data: `data:model/gltf-binary;base64,${base64}`,
-  };
+/** A new level asset for an entry: a reference by its library id. Its id
+ *  is the entry's id (numbered on if that is taken by something else), its
+ *  name the entry's label. */
+export function libraryAsset(entry: LibraryEntry, taken: Iterable<string>): ModelAsset {
+  return { id: assetIdFromName(entry.id, taken), name: entry.label, library: entry.id };
 }
 
 /** The defaults a placed copy of a library model takes (collider,
