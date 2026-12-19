@@ -1,0 +1,14 @@
+{
+ "id": "planet-factory-hall",
+ "tris": 16224,
+ "size_m": [
+  16.08,
+  12.16,
+  8.995
+ ],
+ "glb_bytes": 1280696,
+ "texture": 2048,
+ "materials_before_bake": 9,
+ "seconds": 5.5,
+ "warnings": []
+}

@@ -1,0 +1,14 @@
+{
+ "id": "planet-beacon",
+ "tris": 1944,
+ "size_m": [
+  0.6,
+  0.6,
+  2.5
+ ],
+ "glb_bytes": 118400,
+ "texture": 512,
+ "materials_before_bake": 6,
+ "seconds": 4.2,
+ "warnings": []
+}

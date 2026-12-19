@@ -1,0 +1,14 @@
+{
+ "id": "planet-vat-large",
+ "tris": 17736,
+ "size_m": [
+  7.17,
+  7.198,
+  5.932
+ ],
+ "glb_bytes": 1205716,
+ "texture": 2048,
+ "materials_before_bake": 9,
+ "seconds": 5.5,
+ "warnings": []
+}

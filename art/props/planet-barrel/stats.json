@@ -1,0 +1,14 @@
+{
+ "id": "planet-barrel",
+ "tris": 1960,
+ "size_m": [
+  0.8,
+  0.8,
+  1.067
+ ],
+ "glb_bytes": 128768,
+ "texture": 512,
+ "materials_before_bake": 5,
+ "seconds": 3.5,
+ "warnings": []
+}

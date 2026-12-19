@@ -1,0 +1,14 @@
+{
+ "id": "planet-silos",
+ "tris": 11052,
+ "size_m": [
+  8.0,
+  6.0,
+  10.0
+ ],
+ "glb_bytes": 992908,
+ "texture": 2048,
+ "materials_before_bake": 8,
+ "seconds": 5.4,
+ "warnings": []
+}

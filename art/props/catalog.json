@@ -2330,6 +2330,831 @@
    "behaviour": "solid",
    "brief": "A small 1990s city car lying on its roof, wheels up, windows broken, with a purple foam blob on its underside. Same look as city-car-small (built on it with k.base and turned over).",
    "status": "approved"
+  },
+  {
+   "id": "planet-ground-4m",
+   "label": "Planet ground slab",
+   "group": "Planet ground",
+   "class": "medium",
+   "size": [
+    4,
+    4,
+    0.5
+   ],
+   "collider": "box",
+   "behaviour": "solid",
+   "brief": "A 4 x 4 m slab of plum rock ground, 0.5 m thick, top at z 0.5, exactly this size so it tiles on the grid. A rocky top with a few low lumps and thin glowing lime cracks (narrow glow boxes set just into the top). Edges slightly bevelled.",
+   "status": "approved"
+  },
+  {
+   "id": "planet-ground-raised",
+   "label": "Raised rock platform",
+   "group": "Planet ground",
+   "class": "medium",
+   "size": [
+    4,
+    4,
+    1.5
+   ],
+   "collider": "box",
+   "behaviour": "solid",
+   "brief": "A 4 x 4 m block of plum rock 1.5 m high with a flat walkable top, exactly this size so it tiles. Rocky sides with darker bands of strata, a few lumps along the foot, one thin glowing lime crack down one side.",
+   "status": "approved"
+  },
+  {
+   "id": "planet-ramp-4m",
+   "label": "Rock ramp",
+   "group": "Planet ground",
+   "class": "medium",
+   "size": [
+    4,
+    4,
+    1.5
+   ],
+   "collider": "mesh",
+   "behaviour": "solid",
+   "brief": "A 4 x 4 m ramp of plum rock rising from z 0 at -Y to 1.5 m at +Y, to meet a Raised rock platform. Walkable top with a rough rock material, rocky side faces, a metal edge strip along both top edges.",
+   "status": "approved"
+  },
+  {
+   "id": "planet-rock-small",
+   "label": "Small planet rock",
+   "group": "Planet ground",
+   "class": "small",
+   "size": [
+    1.2,
+    1.0,
+    0.8
+   ],
+   "collider": "hull",
+   "behaviour": "solid",
+   "brief": "A rounded plum rock lump with darker patches and a small cluster of glowing lime foam bubbles growing in one crack.",
+   "status": "approved"
+  },
+  {
+   "id": "planet-rock-large",
+   "label": "Large planet rock",
+   "group": "Planet ground",
+   "class": "medium",
+   "size": [
+    3.5,
+    3.0,
+    2.5
+   ],
+   "collider": "hull",
+   "behaviour": "solid",
+   "brief": "A big rounded plum rock made of several merged lumps, darker patches, a lighter top, and a patch of glowing mint foam bubbles on one side near the foot.",
+   "status": "approved"
+  },
+  {
+   "id": "planet-rock-spire",
+   "label": "Rock column",
+   "group": "Planet ground",
+   "class": "medium",
+   "size": [
+    2.0,
+    2.0,
+    6.0
+   ],
+   "collider": "hull",
+   "behaviour": "solid",
+   "brief": "A tall stack of rounded plum rock lumps, each a little smaller going up, ending in a rounded top (no point). A ring of glowing lime bubbles at its foot.",
+   "status": "approved"
+  },
+  {
+   "id": "planet-cliff-4m",
+   "label": "Cliff wall",
+   "group": "Planet ground",
+   "class": "large",
+   "size": [
+    4,
+    2.5,
+    6
+   ],
+   "collider": "mesh",
+   "behaviour": "solid",
+   "brief": "A 4 m wide, 6 m high cliff face of plum rock for the edges of a level: a flat-ish back, a lumpy front with ledges and strata bands, exactly 4 m wide so pieces line up. Two thin glowing lime cracks run down the front.",
+   "status": "approved"
+  },
+  {
+   "id": "planet-cliff-corner",
+   "label": "Cliff corner",
+   "group": "Planet ground",
+   "class": "large",
+   "size": [
+    4,
+    4,
+    6
+   ],
+   "collider": "mesh",
+   "behaviour": "solid",
+   "brief": "An outside corner piece for the Cliff wall: two 4 m faces meeting at a rounded corner (front faces +Y and +X), the same plum rock, ledges and strata, 6 m high.",
+   "status": "approved"
+  },
+  {
+   "id": "planet-bubble-cluster",
+   "label": "Glowing bubble cluster",
+   "group": "Planet ground",
+   "class": "small",
+   "size": [
+    1.5,
+    1.5,
+    1.2
+   ],
+   "collider": "hull",
+   "behaviour": "decor",
+   "brief": "A cluster of round foam bubbles of different sizes (0.2 to 0.6 m) growing out of a low plum rock base, glowing lime and mint. Looks like giant soap bubbles, friendly.",
+   "status": "approved"
+  },
+  {
+   "id": "planet-vent",
+   "label": "Ground vent",
+   "group": "Planet ground",
+   "class": "small",
+   "size": [
+    1.6,
+    1.6,
+    0.8
+   ],
+   "collider": "hull",
+   "behaviour": "solid",
+   "brief": "A low round rock mound with a metal-rimmed hole in the top that glows mint inside, three foam puffs (spheres in pale mint foam) rising above it in a short stack.",
+   "status": "approved"
+  },
+  {
+   "id": "planet-sludge-straight",
+   "label": "Sludge river",
+   "group": "Planet sludge",
+   "class": "large",
+   "size": [
+    4,
+    4,
+    1.0
+   ],
+   "collider": "mesh",
+   "behaviour": "solid",
+   "brief": "Reference for the Planet ground and Planet sludge groups. A 4 x 4 m straight piece of river: a channel 2.4 m wide along Y between two plum rock banks, glowing lime sludge 0.6 m below the bank top, metal edge rails on the banks. Exactly 4 m long so pieces join end to end.",
+   "status": "approved"
+  },
+  {
+   "id": "planet-sludge-corner",
+   "label": "Sludge river corner",
+   "group": "Planet sludge",
+   "class": "large",
+   "size": [
+    4,
+    4,
+    1.0
+   ],
+   "collider": "mesh",
+   "behaviour": "solid",
+   "brief": "A 4 x 4 m corner piece for the Sludge river: the same channel turns 90 degrees from the -Y edge to the +X edge, centred on the tile edges so it lines up with Sludge river pieces. Same banks, rails and lime sludge.",
+   "status": "approved"
+  },
+  {
+   "id": "planet-sludge-end",
+   "label": "Sludge outflow",
+   "group": "Planet sludge",
+   "class": "large",
+   "size": [
+    4,
+    4,
+    2.5
+   ],
+   "collider": "mesh",
+   "behaviour": "solid",
+   "brief": "The start of a sludge river: a 4 x 4 m river piece whose -Y end is closed by a rock bank, with a fat metal pipe (0.9 m across) coming out of the bank and pouring a glowing lime stream down into the channel. The +Y end is open to join a Sludge river.",
+   "status": "approved"
+  },
+  {
+   "id": "planet-sludge-pool",
+   "label": "Sludge pool",
+   "group": "Planet sludge",
+   "class": "large",
+   "size": [
+    8,
+    8,
+    1.0
+   ],
+   "collider": "mesh",
+   "behaviour": "solid",
+   "brief": "A round sludge pool 8 m across: a ring of plum rock banks and metal rail around a glowing lime pool, openings 2.4 m wide in the middle of the +Y and -Y sides to join Sludge river pieces. A few foam bubbles on the surface.",
+   "status": "approved"
+  },
+  {
+   "id": "planet-sludge-fall",
+   "label": "Sludge fall",
+   "group": "Planet sludge",
+   "class": "large",
+   "size": [
+    4,
+    4,
+    3.0
+   ],
+   "collider": "mesh",
+   "behaviour": "solid",
+   "brief": "A 4 x 4 m river piece that steps down: the channel at the -Y end is 2 m higher than at the +Y end, the sludge pours over a rounded metal lip in a glowing curtain into the lower part. Rock banks follow the step.",
+   "status": "approved"
+  },
+  {
+   "id": "planet-sludge-bridge",
+   "label": "Grate bridge",
+   "group": "Planet sludge",
+   "class": "medium",
+   "size": [
+    3.0,
+    5.0,
+    1.4
+   ],
+   "collider": "mesh",
+   "behaviour": "solid",
+   "brief": "A walkable metal grate bridge 5 m long (along Y) and 3 m wide to cross a Sludge river: a deck of grate panels, chunky side rails 1 m high with purple top bars, two crossbeams underneath, lime hazard stripes at both ends.",
+   "status": "approved"
+  },
+  {
+   "id": "planet-sludge-puddle",
+   "label": "Sludge puddle",
+   "group": "Planet sludge",
+   "class": "small",
+   "size": [
+    3.0,
+    2.0,
+    0.2
+   ],
+   "collider": "box",
+   "behaviour": "decor",
+   "brief": "A low irregular puddle of glowing mint sludge with a thin rock rim and two small foam bubbles. Lies flat on the ground.",
+   "status": "approved"
+  },
+  {
+   "id": "planet-vat-large",
+   "label": "Large processing vat",
+   "group": "Planet factory",
+   "class": "xl",
+   "size": [
+    7,
+    7,
+    6
+   ],
+   "collider": "mesh",
+   "behaviour": "solid",
+   "brief": "A huge round vat 6 m across and 5 m high on a riveted base ring: gunmetal panel walls with purple bands, a rim with railings, glowing lime sludge just below the rim with foam bubbles rising, a ladder up one side, two fat pipes running into its side. The main machine of the planet.",
+   "status": "approved"
+  },
+  {
+   "id": "planet-vat-small",
+   "label": "Small processing vat",
+   "group": "Planet factory",
+   "class": "large",
+   "size": [
+    3.5,
+    3.5,
+    3.5
+   ],
+   "collider": "mesh",
+   "behaviour": "solid",
+   "brief": "A round vat 3 m across on four stubby legs: gunmetal panels, riveted bands, glowing mint sludge at the top under a ring rail, a valve wheel and an outlet pipe at the foot.",
+   "status": "approved"
+  },
+  {
+   "id": "planet-vat-mixer",
+   "label": "Mixing vat",
+   "group": "Planet factory",
+   "class": "large",
+   "size": [
+    4.5,
+    4.5,
+    5.0
+   ],
+   "collider": "mesh",
+   "behaviour": "solid",
+   "brief": "An open vat 4 m across with a motor housing on a bridge across the top driving a big paddle down into glowing lime sludge; purple and lime foam lumps on the surface. Gunmetal panels, riveted bands, a teal motor.",
+   "status": "approved"
+  },
+  {
+   "id": "planet-tank-tower",
+   "label": "Tank tower",
+   "group": "Planet factory",
+   "class": "large",
+   "size": [
+    4,
+    4,
+    9
+   ],
+   "collider": "mesh",
+   "behaviour": "solid",
+   "brief": "A tall round storage tank (3 m across, 4 m high) on four braced legs 4 m high, with a domed top, a ladder, a glowing lime level window down its side and a pipe dropping to the ground.",
+   "status": "approved"
+  },
+  {
+   "id": "planet-pipe-straight",
+   "label": "Big pipe",
+   "group": "Planet factory",
+   "class": "medium",
+   "size": [
+    4,
+    1.6,
+    2.6
+   ],
+   "collider": "mesh",
+   "behaviour": "solid",
+   "brief": "A fat gunmetal pipe 1 m across, exactly 4 m long along X, on two chunky saddle supports so its centre is 2 m up; flanged rings at both ends and a lime glow band in the middle. Pieces join end to end.",
+   "status": "approved"
+  },
+  {
+   "id": "planet-pipe-elbow",
+   "label": "Big pipe elbow",
+   "group": "Planet factory",
+   "class": "medium",
+   "size": [
+    2.5,
+    2.5,
+    2.6
+   ],
+   "collider": "mesh",
+   "behaviour": "solid",
+   "brief": "A 90 degree bend for the Big pipe: 1 m across, centre 2 m up, ends at the -X edge and the +Y edge so it lines up with Big pipe pieces, flanged ends, one saddle support under the bend.",
+   "status": "approved"
+  },
+  {
+   "id": "planet-pipe-valve",
+   "label": "Pipe valve junction",
+   "group": "Planet factory",
+   "class": "medium",
+   "size": [
+    3,
+    3,
+    3.5
+   ],
+   "collider": "mesh",
+   "behaviour": "solid",
+   "brief": "A Big pipe junction: a round valve body 1.6 m across with pipe stubs on four sides (1 m across, centre 2 m up), a big purple valve wheel on top and a lime glow gauge window.",
+   "status": "approved"
+  },
+  {
+   "id": "planet-chimney",
+   "label": "Chimney stack",
+   "group": "Planet factory",
+   "class": "large",
+   "size": [
+    3,
+    3,
+    13.7
+   ],
+   "collider": "mesh",
+   "behaviour": "solid",
+   "brief": "A tall round chimney 2 m across tapering slightly, 12 m high, on a square riveted base; glowing mint rings every 3 m, a ladder, and three pale foam puffs (spheres) rising from the top.",
+   "status": "approved"
+  },
+  {
+   "id": "planet-factory-hall",
+   "label": "Factory hall",
+   "group": "Planet factory",
+   "class": "xl",
+   "size": [
+    16,
+    12,
+    9
+   ],
+   "collider": "mesh",
+   "behaviour": "solid",
+   "brief": "A big factory building: gunmetal panel walls on a plum rock foot, a curved roof, a large opening 4 m wide and 4.5 m high in the front with a half-raised roller door and lime hazard stripes round it, rows of glowing mint windows high up, pipes and vents on the roof. A closed shell (the player walks round it).",
+   "status": "approved"
+  },
+  {
+   "id": "planet-factory-tower",
+   "label": "Factory tower",
+   "group": "Planet factory",
+   "class": "xl",
+   "size": [
+    8,
+    8,
+    16
+   ],
+   "collider": "mesh",
+   "behaviour": "solid",
+   "brief": "A tall factory block: a square gunmetal tower on a wider base, stepped back twice going up, rows of glowing lime windows, pipes running up one side, a domed top with a lamp mast. A closed shell.",
+   "status": "approved"
+  },
+  {
+   "id": "planet-wall-4m",
+   "label": "Factory wall",
+   "group": "Planet factory",
+   "class": "medium",
+   "size": [
+    4,
+    0.6,
+    4
+   ],
+   "collider": "box",
+   "behaviour": "solid",
+   "brief": "Reference for the Planet factory and Planet decor groups. A 4 m wide, 4 m high, 0.6 m thick factory wall: gunmetal panels on a plum rock foot, riveted bands, a purple cap, a lime hazard stripe band near the foot, and one sludge lamp. Exactly 4 m wide so walls line up.",
+   "status": "approved"
+  },
+  {
+   "id": "planet-wall-gate",
+   "label": "Factory wall gateway",
+   "group": "Planet factory",
+   "class": "medium",
+   "size": [
+    4,
+    0.6,
+    4.5
+   ],
+   "collider": "mesh",
+   "behaviour": "solid",
+   "brief": "A Factory wall piece with an opening 3 m wide and 3.5 m high, the frame edged in lime hazard stripes, a raised shutter rolled up at the top, two sludge lamps either side. Matches planet-wall-4m. The opening stays clear to the floor.",
+   "status": "approved"
+  },
+  {
+   "id": "planet-wall-pillar",
+   "label": "Factory wall pillar",
+   "group": "Planet factory",
+   "class": "small",
+   "size": [
+    0.9,
+    0.9,
+    4.6
+   ],
+   "collider": "box",
+   "behaviour": "solid",
+   "brief": "A square pillar to finish or join Factory walls: plum rock foot, gunmetal body with riveted bands, a purple cap and a round lamp on top glowing mint.",
+   "status": "approved"
+  },
+  {
+   "id": "planet-gantry",
+   "label": "Gantry walkway",
+   "group": "Planet factory",
+   "class": "large",
+   "size": [
+    4,
+    2,
+    3.5
+   ],
+   "collider": "mesh",
+   "behaviour": "solid",
+   "brief": "A raised metal walkway 4 m long along X and 2 m wide, its grate deck 3 m up on four braced legs, chunky rails 1 m high with purple top bars on both long sides, open at both ends so pieces join.",
+   "status": "approved"
+  },
+  {
+   "id": "planet-gantry-stairs",
+   "label": "Gantry stairs",
+   "group": "Planet factory",
+   "class": "large",
+   "size": [
+    2,
+    6,
+    4.4
+   ],
+   "collider": "mesh",
+   "behaviour": "solid",
+   "brief": "Metal stairs rising 3 m over 6 m along Y (low end at -Y) to meet a Gantry walkway: grate treads, steps at most 0.4 m, chunky side rails with purple top bars, lime hazard stripes on the first and last step.",
+   "status": "approved"
+  },
+  {
+   "id": "planet-platform",
+   "label": "Catwalk platform",
+   "group": "Planet factory",
+   "class": "large",
+   "size": [
+    4,
+    4,
+    4.6
+   ],
+   "collider": "mesh",
+   "behaviour": "solid",
+   "brief": "A 4 x 4 m grate platform 3 m up on four braced legs, rails on three sides (open at -Y for Gantry stairs), a lamp post on one corner glowing lime.",
+   "status": "approved"
+  },
+  {
+   "id": "planet-conveyor",
+   "label": "Foam conveyor",
+   "group": "Planet factory",
+   "class": "medium",
+   "size": [
+    4,
+    1.6,
+    1.4
+   ],
+   "collider": "mesh",
+   "behaviour": "solid",
+   "brief": "A 4 m long conveyor belt along X at 1 m height on short legs: a dark rubber belt between gunmetal side frames with rollers, carrying four round lumps of raw purple and lime foam. Pieces join end to end.",
+   "status": "approved"
+  },
+  {
+   "id": "planet-hopper",
+   "label": "Foam hopper",
+   "group": "Planet factory",
+   "class": "large",
+   "size": [
+    3,
+    3,
+    4.5
+   ],
+   "collider": "mesh",
+   "behaviour": "solid",
+   "brief": "A big funnel hopper on four legs: a square gunmetal funnel on top full of purple foam lumps, narrowing down to a chute 1.2 m above the ground where a Foam conveyor would run under it. Riveted bands, lime stripes.",
+   "status": "approved"
+  },
+  {
+   "id": "planet-press",
+   "label": "Foam mould press",
+   "group": "Planet factory",
+   "class": "large",
+   "size": [
+    3.5,
+    3,
+    5
+   ],
+   "collider": "mesh",
+   "behaviour": "solid",
+   "brief": "A big stamping press: a heavy gunmetal frame with two columns, a teal press head lifted above a base mould with a rounded hollow holding a purple foam lump, pistons on both sides, a lime glow status lamp. Machine, not scary.",
+   "status": "approved"
+  },
+  {
+   "id": "planet-foam-pod",
+   "label": "Foam pod",
+   "group": "Planet factory",
+   "class": "medium",
+   "size": [
+    1.6,
+    2.15,
+    3.0
+   ],
+   "collider": "hull",
+   "behaviour": "solid",
+   "brief": "An upright capsule 1.2 m across and 2.6 m high on a round metal base: rounded metal caps top and bottom joined by four thick posts, and inside a glowing mint core with a round purple foam lump floating in it (no figure, no face). Cables run into the base.",
+   "status": "approved"
+  },
+  {
+   "id": "planet-pod-rack",
+   "label": "Foam pod rack",
+   "group": "Planet factory",
+   "class": "large",
+   "size": [
+    5,
+    2,
+    3.5
+   ],
+   "collider": "mesh",
+   "behaviour": "solid",
+   "brief": "Three Foam pods in a row on a shared riveted base with a pipe running along the back and a gantry rail over the top. Same pod look as planet-foam-pod.",
+   "status": "approved"
+  },
+  {
+   "id": "planet-crane",
+   "label": "Sludge crane",
+   "group": "Planet factory",
+   "class": "large",
+   "size": [
+    6,
+    2,
+    7
+   ],
+   "collider": "mesh",
+   "behaviour": "solid",
+   "brief": "A gantry crane: two braced legs 6 m apart and a beam on top, a trolley on the beam lowering a round bucket of glowing lime sludge on thick cables. Lime hazard stripes on the beam.",
+   "status": "approved"
+  },
+  {
+   "id": "planet-power-coil",
+   "label": "Power coil",
+   "group": "Planet factory",
+   "class": "large",
+   "size": [
+    3,
+    3,
+    5
+   ],
+   "collider": "mesh",
+   "behaviour": "solid",
+   "brief": "A tall generator: a gunmetal base with vents, a stack of fat glowing mint coil rings round a central column, a domed top cap with a lamp, thick cables running from the base. Hums, never sparks.",
+   "status": "approved"
+  },
+  {
+   "id": "planet-control-desk",
+   "label": "Control desk",
+   "group": "Planet factory",
+   "class": "medium",
+   "size": [
+    2.5,
+    1.2,
+    1.6
+   ],
+   "collider": "box",
+   "behaviour": "solid",
+   "brief": "A sloped control console: a gunmetal desk with rounded corners, glowing screens in lime and mint showing only coloured shapes and bars, big round buttons in purple and teal, a few levers. No letters or numbers.",
+   "status": "approved"
+  },
+  {
+   "id": "planet-silos",
+   "label": "Silo group",
+   "group": "Planet factory",
+   "class": "xl",
+   "size": [
+    8,
+    6,
+    10
+   ],
+   "collider": "mesh",
+   "behaviour": "solid",
+   "brief": "Three tall round silos of different heights (10, 8, 7 m) side by side, joined by a walkway and pipes near the top; domed tops, gunmetal panels, purple bands, glowing level windows.",
+   "status": "approved"
+  },
+  {
+   "id": "planet-tunnel",
+   "label": "Tunnel entrance",
+   "group": "Planet factory",
+   "class": "large",
+   "size": [
+    7,
+    4,
+    6
+   ],
+   "collider": "mesh",
+   "behaviour": "solid",
+   "brief": "An entrance into a rock face: a plum rock mass with a rounded opening 4 m wide and 4.5 m high (a round-topped industrial portal, not a pointed arch), lined with a thick gunmetal frame with rivets and lime hazard stripes, a lamp either side. The opening stays clear to the floor and goes 2 m deep to a dark back.",
+   "status": "approved"
+  },
+  {
+   "id": "planet-barrel",
+   "label": "Sludge barrel",
+   "group": "Planet decor",
+   "class": "small",
+   "size": [
+    0.8,
+    0.8,
+    1.1
+   ],
+   "collider": "hull",
+   "behaviour": "solid",
+   "brief": "A metal barrel with two ribs, gunmetal with a purple band, a lid half open showing glowing lime sludge inside.",
+   "status": "approved"
+  },
+  {
+   "id": "planet-crate",
+   "label": "Factory crate",
+   "group": "Planet decor",
+   "class": "small",
+   "size": [
+    1.2,
+    1.2,
+    1.2
+   ],
+   "collider": "box",
+   "behaviour": "solid",
+   "brief": "A riveted gunmetal crate with a thick frame and recessed panels, a lime hazard stripe band and a small round lamp glowing mint on top. Matches the planet-wall-4m look.",
+   "status": "approved"
+  },
+  {
+   "id": "planet-lamp",
+   "label": "Factory lamp post",
+   "group": "Planet decor",
+   "class": "small",
+   "size": [
+    0.8,
+    1.2,
+    3.5
+   ],
+   "collider": "hull",
+   "behaviour": "solid",
+   "brief": "A chunky industrial lamp post: a square rock foot, a gunmetal post with riveted bands, an arm reaching forward to a round lamp cage with a glowing lime globe.",
+   "status": "approved"
+  },
+  {
+   "id": "planet-floor-grate",
+   "label": "Floor grate",
+   "group": "Planet decor",
+   "class": "medium",
+   "size": [
+    4,
+    4,
+    0.3
+   ],
+   "collider": "box",
+   "behaviour": "solid",
+   "brief": "A 4 x 4 m floor panel 0.3 m thick, exactly this size so it tiles: a metal frame with a grid of grate bars, glowing mint sludge visible below the bars (a glow plane under them), a lime stripe border.",
+   "status": "approved"
+  },
+  {
+   "id": "planet-valve-station",
+   "label": "Valve station",
+   "group": "Planet decor",
+   "class": "small",
+   "size": [
+    1.5,
+    1.0,
+    1.8
+   ],
+   "collider": "hull",
+   "behaviour": "solid",
+   "brief": "Three short pipes rising from the ground into a box manifold, each with a round valve wheel (purple, teal, lime) and a small glowing gauge.",
+   "status": "approved"
+  },
+  {
+   "id": "planet-cables",
+   "label": "Cable bundle",
+   "group": "Planet decor",
+   "class": "small",
+   "size": [
+    3,
+    1.2,
+    0.6
+   ],
+   "collider": "mesh",
+   "behaviour": "decor",
+   "brief": "A bundle of three or four thick rubber cables (teal, purple, black) snaking along the ground, held by two metal clamps, ending in a chunky plug.",
+   "status": "approved"
+  },
+  {
+   "id": "planet-beacon",
+   "label": "Warning beacon",
+   "group": "Planet decor",
+   "class": "small",
+   "size": [
+    0.6,
+    0.6,
+    2.5
+   ],
+   "collider": "hull",
+   "behaviour": "solid",
+   "brief": "A post with a round beacon light on top glowing mint behind a cage of four bars, a lime hazard stripe base.",
+   "status": "approved"
+  },
+  {
+   "id": "planet-foam-heap",
+   "label": "Raw foam heap",
+   "group": "Planet decor",
+   "class": "medium",
+   "size": [
+    3,
+    3,
+    1.6
+   ],
+   "collider": "hull",
+   "behaviour": "solid",
+   "brief": "A heap of round raw foam lumps (purple and lime, different sizes) piled on the ground, as if spilled from a hopper. Soft and bubbly.",
+   "status": "approved"
+  },
+  {
+   "id": "planet-signal-post",
+   "label": "Shape signs",
+   "group": "Planet decor",
+   "class": "small",
+   "size": [
+    1.2,
+    0.4,
+    2.8
+   ],
+   "collider": "hull",
+   "behaviour": "solid",
+   "brief": "A post with three sign plates showing only shapes (an arrow, a circle, a triangle), glowing lime and mint edges. No letters, numbers or symbols with meaning.",
+   "status": "approved"
+  },
+  {
+   "id": "planet-generator",
+   "label": "Small generator",
+   "group": "Planet decor",
+   "class": "medium",
+   "size": [
+    2.0,
+    1.4,
+    2.1
+   ],
+   "collider": "box",
+   "behaviour": "solid",
+   "brief": "A boxy gunmetal generator on skids with vents, a teal motor end, a glowing mint gauge window, a short exhaust stack with a pale foam puff on top, and a cable coming out.",
+   "status": "approved"
+  },
+  {
+   "id": "planet-scrap-heap",
+   "label": "Scrap heap",
+   "group": "Planet decor",
+   "class": "medium",
+   "size": [
+    3,
+    3,
+    1.5
+   ],
+   "collider": "hull",
+   "behaviour": "solid",
+   "brief": "A heap of old machine parts: bent pipe pieces, a broken valve wheel, panels, a barrel on its side, rounded and toy-like, in gunmetal and purple with one glowing lime puddle.",
+   "status": "approved"
+  },
+  {
+   "id": "planet-pipe-small",
+   "label": "Small pipe run",
+   "group": "Planet decor",
+   "class": "small",
+   "size": [
+    4,
+    0.6,
+    1.2
+   ],
+   "collider": "mesh",
+   "behaviour": "decor",
+   "brief": "Three small pipes (0.15 m across) running side by side along X at 0.8 m, on two little stands, each with a coloured band (purple, teal, lime). Exactly 4 m long so runs join.",
+   "status": "approved"
   }
  ]
 }

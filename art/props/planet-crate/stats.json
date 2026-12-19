@@ -1,0 +1,14 @@
+{
+ "id": "planet-crate",
+ "tris": 1340,
+ "size_m": [
+  1.12,
+  1.2,
+  1.212
+ ],
+ "glb_bytes": 91072,
+ "texture": 512,
+ "materials_before_bake": 6,
+ "seconds": 4.3,
+ "warnings": []
+}

@@ -1,0 +1,14 @@
+{
+ "id": "planet-signal-post",
+ "tris": 1068,
+ "size_m": [
+  1.0,
+  0.4,
+  2.8
+ ],
+ "glb_bytes": 95956,
+ "texture": 512,
+ "materials_before_bake": 5,
+ "seconds": 4.0,
+ "warnings": []
+}

@@ -1,0 +1,14 @@
+{
+ "id": "planet-control-desk",
+ "tris": 4640,
+ "size_m": [
+  2.5,
+  1.2,
+  1.581
+ ],
+ "glb_bytes": 251140,
+ "texture": 1024,
+ "materials_before_bake": 9,
+ "seconds": 3.8,
+ "warnings": []
+}

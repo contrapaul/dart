@@ -1,0 +1,14 @@
+{
+ "id": "planet-tank-tower",
+ "tris": 6752,
+ "size_m": [
+  4.0,
+  4.0,
+  8.95
+ ],
+ "glb_bytes": 436788,
+ "texture": 1024,
+ "materials_before_bake": 8,
+ "seconds": 3.7,
+ "warnings": []
+}

@@ -1,0 +1,14 @@
+{
+ "id": "planet-sludge-corner",
+ "tris": 2524,
+ "size_m": [
+  4.025,
+  4.025,
+  1.13
+ ],
+ "glb_bytes": 217384,
+ "texture": 1024,
+ "materials_before_bake": 6,
+ "seconds": 3.7,
+ "warnings": []
+}

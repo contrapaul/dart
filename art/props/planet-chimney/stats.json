@@ -1,0 +1,14 @@
+{
+ "id": "planet-chimney",
+ "tris": 7020,
+ "size_m": [
+  3.11,
+  3.02,
+  13.688
+ ],
+ "glb_bytes": 413088,
+ "texture": 1024,
+ "materials_before_bake": 8,
+ "seconds": 4.1,
+ "warnings": []
+}

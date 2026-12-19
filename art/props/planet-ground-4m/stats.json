@@ -1,0 +1,14 @@
+{
+ "id": "planet-ground-4m",
+ "tris": 1524,
+ "size_m": [
+  4.0,
+  4.0,
+  0.557
+ ],
+ "glb_bytes": 166480,
+ "texture": 1024,
+ "materials_before_bake": 3,
+ "seconds": 3.7,
+ "warnings": []
+}

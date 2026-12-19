@@ -1,0 +1,14 @@
+{
+ "id": "planet-bubble-cluster",
+ "tris": 1936,
+ "size_m": [
+  1.376,
+  1.353,
+  1.15
+ ],
+ "glb_bytes": 122916,
+ "texture": 512,
+ "materials_before_bake": 6,
+ "seconds": 3.5,
+ "warnings": []
+}

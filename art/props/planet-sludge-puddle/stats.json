@@ -1,0 +1,14 @@
+{
+ "id": "planet-sludge-puddle",
+ "tris": 788,
+ "size_m": [
+  2.8,
+  1.847,
+  0.267
+ ],
+ "glb_bytes": 73688,
+ "texture": 512,
+ "materials_before_bake": 3,
+ "seconds": 3.0,
+ "warnings": []
+}

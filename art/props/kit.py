@@ -60,6 +60,12 @@ WALL_MINT, WALL_SKY, WALL_PEACH, WALL_LILAC, WALL_CREAM = "#bfe8d2", "#bcdcf2", 
 ROOF_RED, ROOF_BLUE, ROOF_GREEN, ROOF_TERRA = "#d6474d", "#3e6fc2", "#3f9b6c", "#c4683f"
 ASPHALT, ASPHALT_L = "#4a4a52", "#6b6b73"
 GLASS = "#5b8fb8"
+# The Foamer planet (PLANET-01): an industrial world that makes Foamers.
+# Darker than the toy box, never red or orange like lava: plum rock, gunmetal
+# with a violet cast, and glowing lime and mint foam sludge.
+PL_ROCK, PL_ROCK_D, PL_ROCK_L = "#4d4360", "#30293f", "#75688c"
+PL_METAL, PL_METAL_D, PL_METAL_L = "#555b70", "#363b4b", "#7d859b"
+SLUDGE, SLUDGE_MINT = "#a6ff4d", "#3de8c0"
 
 SIZE_CLASSES = {
     # tris budget, base colour texture size (normal and ORM are half), GLB cap in bytes

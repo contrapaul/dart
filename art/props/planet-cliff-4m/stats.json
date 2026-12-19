@@ -1,0 +1,14 @@
+{
+ "id": "planet-cliff-4m",
+ "tris": 1642,
+ "size_m": [
+  4.0,
+  2.529,
+  6.0
+ ],
+ "glb_bytes": 191752,
+ "texture": 1024,
+ "materials_before_bake": 4,
+ "seconds": 4.2,
+ "warnings": []
+}

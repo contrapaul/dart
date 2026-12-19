@@ -1,0 +1,14 @@
+{
+ "id": "planet-generator",
+ "tris": 4164,
+ "size_m": [
+  2.001,
+  1.345,
+  2.084
+ ],
+ "glb_bytes": 237524,
+ "texture": 1024,
+ "materials_before_bake": 8,
+ "seconds": 3.8,
+ "warnings": []
+}

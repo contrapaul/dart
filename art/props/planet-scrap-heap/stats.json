@@ -1,0 +1,14 @@
+{
+ "id": "planet-scrap-heap",
+ "tris": 5100,
+ "size_m": [
+  3.0,
+  3.0,
+  1.467
+ ],
+ "glb_bytes": 328232,
+ "texture": 1024,
+ "materials_before_bake": 7,
+ "seconds": 4.2,
+ "warnings": []
+}

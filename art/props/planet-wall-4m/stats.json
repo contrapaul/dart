@@ -1,0 +1,14 @@
+{
+ "id": "planet-wall-4m",
+ "tris": 2404,
+ "size_m": [
+  4.0,
+  0.635,
+  4.0
+ ],
+ "glb_bytes": 200952,
+ "texture": 1024,
+ "materials_before_bake": 7,
+ "seconds": 4.0,
+ "warnings": []
+}

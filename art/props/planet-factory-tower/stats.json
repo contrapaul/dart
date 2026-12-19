@@ -1,0 +1,14 @@
+{
+ "id": "planet-factory-tower",
+ "tris": 6612,
+ "size_m": [
+  8.0,
+  8.0,
+  16.0
+ ],
+ "glb_bytes": 993056,
+ "texture": 2048,
+ "materials_before_bake": 8,
+ "seconds": 5.2,
+ "warnings": []
+}

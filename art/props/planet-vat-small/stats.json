@@ -1,0 +1,14 @@
+{
+ "id": "planet-vat-small",
+ "tris": 8904,
+ "size_m": [
+  3.22,
+  3.358,
+  3.492
+ ],
+ "glb_bytes": 457040,
+ "texture": 1024,
+ "materials_before_bake": 9,
+ "seconds": 4.5,
+ "warnings": []
+}

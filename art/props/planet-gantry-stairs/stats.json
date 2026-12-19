@@ -1,0 +1,14 @@
+{
+ "id": "planet-gantry-stairs",
+ "tris": 2304,
+ "size_m": [
+  2.16,
+  6.111,
+  4.398
+ ],
+ "glb_bytes": 159720,
+ "texture": 1024,
+ "materials_before_bake": 4,
+ "seconds": 3.0,
+ "warnings": []
+}

@@ -1,0 +1,14 @@
+{
+ "id": "planet-vent",
+ "tris": 1800,
+ "size_m": [
+  1.56,
+  1.56,
+  0.79
+ ],
+ "glb_bytes": 124404,
+ "texture": 512,
+ "materials_before_bake": 7,
+ "seconds": 4.3,
+ "warnings": []
+}

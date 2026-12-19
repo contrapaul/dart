@@ -1,0 +1,14 @@
+{
+ "id": "planet-ground-raised",
+ "tris": 2472,
+ "size_m": [
+  4.035,
+  4.039,
+  1.5
+ ],
+ "glb_bytes": 234772,
+ "texture": 1024,
+ "materials_before_bake": 4,
+ "seconds": 3.8,
+ "warnings": []
+}

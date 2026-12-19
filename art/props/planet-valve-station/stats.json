@@ -1,0 +1,14 @@
+{
+ "id": "planet-valve-station",
+ "tris": 1968,
+ "size_m": [
+  1.5,
+  1.0,
+  1.803
+ ],
+ "glb_bytes": 127344,
+ "texture": 512,
+ "materials_before_bake": 9,
+ "seconds": 3.5,
+ "warnings": []
+}

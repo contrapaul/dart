@@ -1,0 +1,14 @@
+{
+ "id": "planet-lamp",
+ "tris": 1736,
+ "size_m": [
+  0.8,
+  1.2,
+  3.48
+ ],
+ "glb_bytes": 112736,
+ "texture": 512,
+ "materials_before_bake": 6,
+ "seconds": 6.0,
+ "warnings": []
+}

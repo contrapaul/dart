@@ -1,0 +1,14 @@
+{
+ "id": "planet-sludge-pool",
+ "tris": 4144,
+ "size_m": [
+  8.0,
+  7.616,
+  1.045
+ ],
+ "glb_bytes": 298636,
+ "texture": 1024,
+ "materials_before_bake": 7,
+ "seconds": 4.7,
+ "warnings": []
+}

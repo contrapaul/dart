@@ -1,0 +1,14 @@
+{
+ "id": "planet-pipe-valve",
+ "tris": 3412,
+ "size_m": [
+  2.98,
+  2.98,
+  3.436
+ ],
+ "glb_bytes": 271632,
+ "texture": 1024,
+ "materials_before_bake": 7,
+ "seconds": 3.9,
+ "warnings": []
+}

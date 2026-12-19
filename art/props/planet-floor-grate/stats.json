@@ -1,0 +1,14 @@
+{
+ "id": "planet-floor-grate",
+ "tris": 2848,
+ "size_m": [
+  4.0,
+  4.0,
+  0.3
+ ],
+ "glb_bytes": 178404,
+ "texture": 1024,
+ "materials_before_bake": 5,
+ "seconds": 3.3,
+ "warnings": []
+}

@@ -1,0 +1,14 @@
+{
+ "id": "planet-crane",
+ "tris": 4716,
+ "size_m": [
+  6.0,
+  1.945,
+  6.97
+ ],
+ "glb_bytes": 302836,
+ "texture": 1024,
+ "materials_before_bake": 8,
+ "seconds": 3.4,
+ "warnings": []
+}

@@ -1,0 +1,14 @@
+{
+ "id": "planet-power-coil",
+ "tris": 9244,
+ "size_m": [
+  3.0,
+  3.0,
+  5.0
+ ],
+ "glb_bytes": 508300,
+ "texture": 1024,
+ "materials_before_bake": 9,
+ "seconds": 4.5,
+ "warnings": []
+}

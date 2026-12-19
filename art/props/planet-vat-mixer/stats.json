@@ -1,0 +1,14 @@
+{
+ "id": "planet-vat-mixer",
+ "tris": 9752,
+ "size_m": [
+  4.5,
+  4.5,
+  5.0
+ ],
+ "glb_bytes": 529440,
+ "texture": 1024,
+ "materials_before_bake": 11,
+ "seconds": 4.4,
+ "warnings": []
+}

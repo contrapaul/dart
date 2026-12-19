@@ -1,0 +1,14 @@
+{
+ "id": "planet-pipe-elbow",
+ "tris": 4316,
+ "size_m": [
+  2.42,
+  2.42,
+  2.65
+ ],
+ "glb_bytes": 301788,
+ "texture": 1024,
+ "materials_before_bake": 8,
+ "seconds": 4.1,
+ "warnings": []
+}

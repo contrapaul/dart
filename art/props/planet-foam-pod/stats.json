@@ -1,0 +1,16 @@
+{
+ "id": "planet-foam-pod",
+ "tris": 5464,
+ "size_m": [
+  1.6,
+  2.152,
+  3.0
+ ],
+ "glb_bytes": 345952,
+ "texture": 1024,
+ "materials_before_bake": 8,
+ "seconds": 4.3,
+ "warnings": [
+  "y size 2.15 m, the catalogue asks about 1.6 m"
+ ]
+}

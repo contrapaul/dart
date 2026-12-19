@@ -1,0 +1,14 @@
+{
+ "id": "planet-ramp-4m",
+ "tris": 4360,
+ "size_m": [
+  4.03,
+  4.031,
+  1.546
+ ],
+ "glb_bytes": 261236,
+ "texture": 1024,
+ "materials_before_bake": 4,
+ "seconds": 4.3,
+ "warnings": []
+}

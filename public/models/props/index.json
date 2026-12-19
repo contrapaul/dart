@@ -1866,6 +1866,666 @@
    ],
    "collider": "hull",
    "behaviour": "solid"
+  },
+  {
+   "id": "planet-ground-4m",
+   "label": "Planet ground slab",
+   "group": "Planet ground",
+   "size": [
+    4,
+    4,
+    0.5
+   ],
+   "collider": "box",
+   "behaviour": "solid"
+  },
+  {
+   "id": "planet-ground-raised",
+   "label": "Raised rock platform",
+   "group": "Planet ground",
+   "size": [
+    4,
+    4,
+    1.5
+   ],
+   "collider": "box",
+   "behaviour": "solid"
+  },
+  {
+   "id": "planet-ramp-4m",
+   "label": "Rock ramp",
+   "group": "Planet ground",
+   "size": [
+    4,
+    4,
+    1.5
+   ],
+   "collider": "mesh",
+   "behaviour": "solid"
+  },
+  {
+   "id": "planet-rock-small",
+   "label": "Small planet rock",
+   "group": "Planet ground",
+   "size": [
+    1.2,
+    1.0,
+    0.8
+   ],
+   "collider": "hull",
+   "behaviour": "solid"
+  },
+  {
+   "id": "planet-rock-large",
+   "label": "Large planet rock",
+   "group": "Planet ground",
+   "size": [
+    3.5,
+    3.0,
+    2.5
+   ],
+   "collider": "hull",
+   "behaviour": "solid"
+  },
+  {
+   "id": "planet-rock-spire",
+   "label": "Rock column",
+   "group": "Planet ground",
+   "size": [
+    2.0,
+    2.0,
+    6.0
+   ],
+   "collider": "hull",
+   "behaviour": "solid"
+  },
+  {
+   "id": "planet-cliff-4m",
+   "label": "Cliff wall",
+   "group": "Planet ground",
+   "size": [
+    4,
+    2.5,
+    6
+   ],
+   "collider": "mesh",
+   "behaviour": "solid"
+  },
+  {
+   "id": "planet-cliff-corner",
+   "label": "Cliff corner",
+   "group": "Planet ground",
+   "size": [
+    4,
+    4,
+    6
+   ],
+   "collider": "mesh",
+   "behaviour": "solid"
+  },
+  {
+   "id": "planet-bubble-cluster",
+   "label": "Glowing bubble cluster",
+   "group": "Planet ground",
+   "size": [
+    1.5,
+    1.5,
+    1.2
+   ],
+   "collider": "hull",
+   "behaviour": "decor"
+  },
+  {
+   "id": "planet-vent",
+   "label": "Ground vent",
+   "group": "Planet ground",
+   "size": [
+    1.6,
+    1.6,
+    0.8
+   ],
+   "collider": "hull",
+   "behaviour": "solid"
+  },
+  {
+   "id": "planet-sludge-straight",
+   "label": "Sludge river",
+   "group": "Planet sludge",
+   "size": [
+    4,
+    4,
+    1.0
+   ],
+   "collider": "mesh",
+   "behaviour": "solid"
+  },
+  {
+   "id": "planet-sludge-corner",
+   "label": "Sludge river corner",
+   "group": "Planet sludge",
+   "size": [
+    4,
+    4,
+    1.0
+   ],
+   "collider": "mesh",
+   "behaviour": "solid"
+  },
+  {
+   "id": "planet-sludge-end",
+   "label": "Sludge outflow",
+   "group": "Planet sludge",
+   "size": [
+    4,
+    4,
+    2.5
+   ],
+   "collider": "mesh",
+   "behaviour": "solid"
+  },
+  {
+   "id": "planet-sludge-pool",
+   "label": "Sludge pool",
+   "group": "Planet sludge",
+   "size": [
+    8,
+    8,
+    1.0
+   ],
+   "collider": "mesh",
+   "behaviour": "solid"
+  },
+  {
+   "id": "planet-sludge-fall",
+   "label": "Sludge fall",
+   "group": "Planet sludge",
+   "size": [
+    4,
+    4,
+    3.0
+   ],
+   "collider": "mesh",
+   "behaviour": "solid"
+  },
+  {
+   "id": "planet-sludge-bridge",
+   "label": "Grate bridge",
+   "group": "Planet sludge",
+   "size": [
+    3.0,
+    5.0,
+    1.4
+   ],
+   "collider": "mesh",
+   "behaviour": "solid"
+  },
+  {
+   "id": "planet-sludge-puddle",
+   "label": "Sludge puddle",
+   "group": "Planet sludge",
+   "size": [
+    3.0,
+    2.0,
+    0.2
+   ],
+   "collider": "box",
+   "behaviour": "decor"
+  },
+  {
+   "id": "planet-vat-large",
+   "label": "Large processing vat",
+   "group": "Planet factory",
+   "size": [
+    7,
+    7,
+    6
+   ],
+   "collider": "mesh",
+   "behaviour": "solid"
+  },
+  {
+   "id": "planet-vat-small",
+   "label": "Small processing vat",
+   "group": "Planet factory",
+   "size": [
+    3.5,
+    3.5,
+    3.5
+   ],
+   "collider": "mesh",
+   "behaviour": "solid"
+  },
+  {
+   "id": "planet-vat-mixer",
+   "label": "Mixing vat",
+   "group": "Planet factory",
+   "size": [
+    4.5,
+    4.5,
+    5.0
+   ],
+   "collider": "mesh",
+   "behaviour": "solid"
+  },
+  {
+   "id": "planet-tank-tower",
+   "label": "Tank tower",
+   "group": "Planet factory",
+   "size": [
+    4,
+    4,
+    9
+   ],
+   "collider": "mesh",
+   "behaviour": "solid"
+  },
+  {
+   "id": "planet-pipe-straight",
+   "label": "Big pipe",
+   "group": "Planet factory",
+   "size": [
+    4,
+    1.6,
+    2.6
+   ],
+   "collider": "mesh",
+   "behaviour": "solid"
+  },
+  {
+   "id": "planet-pipe-elbow",
+   "label": "Big pipe elbow",
+   "group": "Planet factory",
+   "size": [
+    2.5,
+    2.5,
+    2.6
+   ],
+   "collider": "mesh",
+   "behaviour": "solid"
+  },
+  {
+   "id": "planet-pipe-valve",
+   "label": "Pipe valve junction",
+   "group": "Planet factory",
+   "size": [
+    3,
+    3,
+    3.5
+   ],
+   "collider": "mesh",
+   "behaviour": "solid"
+  },
+  {
+   "id": "planet-chimney",
+   "label": "Chimney stack",
+   "group": "Planet factory",
+   "size": [
+    3,
+    3,
+    13.7
+   ],
+   "collider": "mesh",
+   "behaviour": "solid"
+  },
+  {
+   "id": "planet-factory-hall",
+   "label": "Factory hall",
+   "group": "Planet factory",
+   "size": [
+    16,
+    12,
+    9
+   ],
+   "collider": "mesh",
+   "behaviour": "solid"
+  },
+  {
+   "id": "planet-factory-tower",
+   "label": "Factory tower",
+   "group": "Planet factory",
+   "size": [
+    8,
+    8,
+    16
+   ],
+   "collider": "mesh",
+   "behaviour": "solid"
+  },
+  {
+   "id": "planet-wall-4m",
+   "label": "Factory wall",
+   "group": "Planet factory",
+   "size": [
+    4,
+    0.6,
+    4
+   ],
+   "collider": "box",
+   "behaviour": "solid"
+  },
+  {
+   "id": "planet-wall-gate",
+   "label": "Factory wall gateway",
+   "group": "Planet factory",
+   "size": [
+    4,
+    0.6,
+    4.5
+   ],
+   "collider": "mesh",
+   "behaviour": "solid"
+  },
+  {
+   "id": "planet-wall-pillar",
+   "label": "Factory wall pillar",
+   "group": "Planet factory",
+   "size": [
+    0.9,
+    0.9,
+    4.6
+   ],
+   "collider": "box",
+   "behaviour": "solid"
+  },
+  {
+   "id": "planet-gantry",
+   "label": "Gantry walkway",
+   "group": "Planet factory",
+   "size": [
+    4,
+    2,
+    3.5
+   ],
+   "collider": "mesh",
+   "behaviour": "solid"
+  },
+  {
+   "id": "planet-gantry-stairs",
+   "label": "Gantry stairs",
+   "group": "Planet factory",
+   "size": [
+    2,
+    6,
+    4.4
+   ],
+   "collider": "mesh",
+   "behaviour": "solid"
+  },
+  {
+   "id": "planet-platform",
+   "label": "Catwalk platform",
+   "group": "Planet factory",
+   "size": [
+    4,
+    4,
+    4.6
+   ],
+   "collider": "mesh",
+   "behaviour": "solid"
+  },
+  {
+   "id": "planet-conveyor",
+   "label": "Foam conveyor",
+   "group": "Planet factory",
+   "size": [
+    4,
+    1.6,
+    1.4
+   ],
+   "collider": "mesh",
+   "behaviour": "solid"
+  },
+  {
+   "id": "planet-hopper",
+   "label": "Foam hopper",
+   "group": "Planet factory",
+   "size": [
+    3,
+    3,
+    4.5
+   ],
+   "collider": "mesh",
+   "behaviour": "solid"
+  },
+  {
+   "id": "planet-press",
+   "label": "Foam mould press",
+   "group": "Planet factory",
+   "size": [
+    3.5,
+    3,
+    5
+   ],
+   "collider": "mesh",
+   "behaviour": "solid"
+  },
+  {
+   "id": "planet-foam-pod",
+   "label": "Foam pod",
+   "group": "Planet factory",
+   "size": [
+    1.6,
+    2.15,
+    3.0
+   ],
+   "collider": "hull",
+   "behaviour": "solid"
+  },
+  {
+   "id": "planet-pod-rack",
+   "label": "Foam pod rack",
+   "group": "Planet factory",
+   "size": [
+    5,
+    2,
+    3.5
+   ],
+   "collider": "mesh",
+   "behaviour": "solid"
+  },
+  {
+   "id": "planet-crane",
+   "label": "Sludge crane",
+   "group": "Planet factory",
+   "size": [
+    6,
+    2,
+    7
+   ],
+   "collider": "mesh",
+   "behaviour": "solid"
+  },
+  {
+   "id": "planet-power-coil",
+   "label": "Power coil",
+   "group": "Planet factory",
+   "size": [
+    3,
+    3,
+    5
+   ],
+   "collider": "mesh",
+   "behaviour": "solid"
+  },
+  {
+   "id": "planet-control-desk",
+   "label": "Control desk",
+   "group": "Planet factory",
+   "size": [
+    2.5,
+    1.2,
+    1.6
+   ],
+   "collider": "box",
+   "behaviour": "solid"
+  },
+  {
+   "id": "planet-silos",
+   "label": "Silo group",
+   "group": "Planet factory",
+   "size": [
+    8,
+    6,
+    10
+   ],
+   "collider": "mesh",
+   "behaviour": "solid"
+  },
+  {
+   "id": "planet-tunnel",
+   "label": "Tunnel entrance",
+   "group": "Planet factory",
+   "size": [
+    7,
+    4,
+    6
+   ],
+   "collider": "mesh",
+   "behaviour": "solid"
+  },
+  {
+   "id": "planet-barrel",
+   "label": "Sludge barrel",
+   "group": "Planet decor",
+   "size": [
+    0.8,
+    0.8,
+    1.1
+   ],
+   "collider": "hull",
+   "behaviour": "solid"
+  },
+  {
+   "id": "planet-crate",
+   "label": "Factory crate",
+   "group": "Planet decor",
+   "size": [
+    1.2,
+    1.2,
+    1.2
+   ],
+   "collider": "box",
+   "behaviour": "solid"
+  },
+  {
+   "id": "planet-lamp",
+   "label": "Factory lamp post",
+   "group": "Planet decor",
+   "size": [
+    0.8,
+    1.2,
+    3.5
+   ],
+   "collider": "hull",
+   "behaviour": "solid"
+  },
+  {
+   "id": "planet-floor-grate",
+   "label": "Floor grate",
+   "group": "Planet decor",
+   "size": [
+    4,
+    4,
+    0.3
+   ],
+   "collider": "box",
+   "behaviour": "solid"
+  },
+  {
+   "id": "planet-valve-station",
+   "label": "Valve station",
+   "group": "Planet decor",
+   "size": [
+    1.5,
+    1.0,
+    1.8
+   ],
+   "collider": "hull",
+   "behaviour": "solid"
+  },
+  {
+   "id": "planet-cables",
+   "label": "Cable bundle",
+   "group": "Planet decor",
+   "size": [
+    3,
+    1.2,
+    0.6
+   ],
+   "collider": "mesh",
+   "behaviour": "decor"
+  },
+  {
+   "id": "planet-beacon",
+   "label": "Warning beacon",
+   "group": "Planet decor",
+   "size": [
+    0.6,
+    0.6,
+    2.5
+   ],
+   "collider": "hull",
+   "behaviour": "solid"
+  },
+  {
+   "id": "planet-foam-heap",
+   "label": "Raw foam heap",
+   "group": "Planet decor",
+   "size": [
+    3,
+    3,
+    1.6
+   ],
+   "collider": "hull",
+   "behaviour": "solid"
+  },
+  {
+   "id": "planet-signal-post",
+   "label": "Shape signs",
+   "group": "Planet decor",
+   "size": [
+    1.2,
+    0.4,
+    2.8
+   ],
+   "collider": "hull",
+   "behaviour": "solid"
+  },
+  {
+   "id": "planet-generator",
+   "label": "Small generator",
+   "group": "Planet decor",
+   "size": [
+    2.0,
+    1.4,
+    2.1
+   ],
+   "collider": "box",
+   "behaviour": "solid"
+  },
+  {
+   "id": "planet-scrap-heap",
+   "label": "Scrap heap",
+   "group": "Planet decor",
+   "size": [
+    3,
+    3,
+    1.5
+   ],
+   "collider": "hull",
+   "behaviour": "solid"
+  },
+  {
+   "id": "planet-pipe-small",
+   "label": "Small pipe run",
+   "group": "Planet decor",
+   "size": [
+    4,
+    0.6,
+    1.2
+   ],
+   "collider": "mesh",
+   "behaviour": "decor"
   }
  ]
 }

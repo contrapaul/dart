@@ -1,0 +1,14 @@
+{
+ "id": "planet-pipe-straight",
+ "tris": 4372,
+ "size_m": [
+  4.0,
+  1.6,
+  2.6
+ ],
+ "glb_bytes": 292572,
+ "texture": 1024,
+ "materials_before_bake": 8,
+ "seconds": 4.4,
+ "warnings": []
+}

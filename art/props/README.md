@@ -232,3 +232,46 @@ playful wreckage, never scary: no fire, no burnt black, no people.
 |---|---|---|
 | City homes, City shops | `city-house-small` | mint render, red rooftile hip roof, cream frames, recessed windows |
 | City invasion and `-damaged` | `city-house-small-damaged` | built on the pristine model with k.base, a broken corner, purple foam |
+
+## The Foamer planet (groups Planet ground, Planet sludge, Planet factory, Planet decor)
+
+The last levels take place on the Foamers' home planet: an industrial
+world where new Foamers are made. Glowing rivers of foam sludge run
+between plum rocks and fill huge vats; big round tanks, fat pipes, chimney
+stacks and conveyors process it. It is darker than the city and the toy
+box, but it must never be scary or look like a hell: it is a giant toy
+factory at night, chunky and rounded, lit by its own glowing sludge.
+
+- Rock and ground: `k.PL_ROCK`, `k.PL_ROCK_D`, `k.PL_ROCK_L` (rock or
+  dirt kind, `colour2` the darker shade).
+- Metal: `k.PL_METAL`, `k.PL_METAL_D`, `k.PL_METAL_L` (painted or panel
+  kind, `wear` about 0.3). Bolts, rims and bands `k.PL_METAL_L` or
+  `k.STEEL_D`.
+- Sludge: a flat glowing surface, `k.mat(..., k.SLUDGE, "glow", glow=2)`
+  or `k.SLUDGE_MINT`. Sludge sits a little below the rim that holds it.
+  Bubbles on it are `k.foam_growth` or small `k.sphere`s in the same glow.
+- Accents: `k.PURPLE`, `k.TEAL` bands and trims; hazard stripes are the
+  `stripes` kind in `k.LIME` (its `colour2` default is ink). Lamps are
+  `glow` in `k.SLUDGE`, `k.SLUDGE_MINT` or `k.CORE`.
+- Raw foam (in vats, on belts, in pods): `k.PURPLE` or `k.LIME` foam
+  kind, made with `k.foam_growth` or spheres, never flat shapes.
+
+Never: red, orange or yellow glow, flames, lava, fire, smoke clouds,
+skulls, bones, horns, spikes, claws, teeth, faces, eyes, chains with
+anything hanging from them, cages, pointed gothic arches, pentagrams or
+any symbol, anything that looks like a body or a Foamer. Shapes stay
+round and friendly: domes, cylinders, rounded boxes, fat pipes. Crystals
+and spires are rounded at the tip.
+Never stack round lumps or balls on top of each other, and never put a
+ball on top of a post or pillar: a stack like that reads as a figure (a
+snowman, a head on a body). A tall rock is upright pillars fused side by
+side with blunt, sliced tops (see `planet-rock-spire`); a puff of steam is
+one wide flattened cloud. Two dots, lamps or holes side by side above a
+line or slot read as a face: space bolts and lamps in rows of three or
+more, or singly.
+
+| Group | Reference | Its style |
+|---|---|---|
+| Rock faces (cliffs, platforms) | `planet-cliff-4m` | many overlapping boxes at small random angles, sliced flat at the edges; never `k.rock` lumps for a big face (they read as pillows) and never straight stacked slabs |
+| Planet ground, Planet sludge | `planet-sludge-straight` | plum rock banks, a glowing lime sludge channel, metal edge rails |
+| Planet factory, Planet decor | `planet-wall-4m` | gunmetal panels on a plum rock foot, riveted bands, purple trim, lime hazard stripes, sludge lamps |

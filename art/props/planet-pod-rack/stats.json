@@ -1,0 +1,14 @@
+{
+ "id": "planet-pod-rack",
+ "tris": 13860,
+ "size_m": [
+  5.0,
+  2.0,
+  3.5
+ ],
+ "glb_bytes": 680296,
+ "texture": 1024,
+ "materials_before_bake": 10,
+ "seconds": 3.5,
+ "warnings": []
+}

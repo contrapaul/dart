@@ -1,0 +1,14 @@
+{
+ "id": "planet-sludge-bridge",
+ "tris": 5680,
+ "size_m": [
+  2.98,
+  5.02,
+  1.4
+ ],
+ "glb_bytes": 293944,
+ "texture": 1024,
+ "materials_before_bake": 6,
+ "seconds": 3.0,
+ "warnings": []
+}

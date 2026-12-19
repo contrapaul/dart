@@ -1,0 +1,14 @@
+{
+ "id": "planet-tunnel",
+ "tris": 3636,
+ "size_m": [
+  7.0,
+  3.861,
+  6.0
+ ],
+ "glb_bytes": 258628,
+ "texture": 1024,
+ "materials_before_bake": 8,
+ "seconds": 4.4,
+ "warnings": []
+}

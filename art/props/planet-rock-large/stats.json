@@ -1,0 +1,14 @@
+{
+ "id": "planet-rock-large",
+ "tris": 4096,
+ "size_m": [
+  3.529,
+  3.343,
+  2.387
+ ],
+ "glb_bytes": 327740,
+ "texture": 1024,
+ "materials_before_bake": 5,
+ "seconds": 4.1,
+ "warnings": []
+}

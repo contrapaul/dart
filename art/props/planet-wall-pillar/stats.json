@@ -1,0 +1,14 @@
+{
+ "id": "planet-wall-pillar",
+ "tris": 1976,
+ "size_m": [
+  0.9,
+  0.9,
+  4.596
+ ],
+ "glb_bytes": 111240,
+ "texture": 512,
+ "materials_before_bake": 7,
+ "seconds": 4.3,
+ "warnings": []
+}

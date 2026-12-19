@@ -1,0 +1,14 @@
+{
+ "id": "planet-sludge-end",
+ "tris": 4920,
+ "size_m": [
+  4.0,
+  4.0,
+  2.5
+ ],
+ "glb_bytes": 310568,
+ "texture": 1024,
+ "materials_before_bake": 9,
+ "seconds": 4.4,
+ "warnings": []
+}

@@ -1,0 +1,14 @@
+{
+ "id": "planet-sludge-straight",
+ "tris": 2240,
+ "size_m": [
+  4.0,
+  4.0,
+  1.13
+ ],
+ "glb_bytes": 211912,
+ "texture": 1024,
+ "materials_before_bake": 6,
+ "seconds": 8.7,
+ "warnings": []
+}

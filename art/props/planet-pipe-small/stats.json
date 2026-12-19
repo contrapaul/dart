@@ -1,0 +1,14 @@
+{
+ "id": "planet-pipe-small",
+ "tris": 1828,
+ "size_m": [
+  4.0,
+  0.62,
+  1.15
+ ],
+ "glb_bytes": 112756,
+ "texture": 512,
+ "materials_before_bake": 7,
+ "seconds": 2.1,
+ "warnings": []
+}

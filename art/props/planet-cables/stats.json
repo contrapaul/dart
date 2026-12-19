@@ -1,0 +1,14 @@
+{
+ "id": "planet-cables",
+ "tris": 1796,
+ "size_m": [
+  3.038,
+  1.2,
+  0.55
+ ],
+ "glb_bytes": 100980,
+ "texture": 512,
+ "materials_before_bake": 5,
+ "seconds": 2.7,
+ "warnings": []
+}

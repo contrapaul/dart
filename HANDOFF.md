@@ -100,6 +100,37 @@ pushed, waiting on review; the suite there is 1344 tests, 2 skipped.
 
 ## Log
 
+### 2026-12-19: PLANET-01, 55 models for the Foamer planet (Claude Opus 5.5 with Muse Glimmer 1.5)
+
+Asked (Paul): use Muse Glimmer 1.5 on the DGX Spark, through Pi, to build
+terrain, structures and decor for the Foamers' homeworld: an industrial
+hell where new Foamers are made, glowing rivers of sludge filling vats,
+darker but never scary and never DOOM's hell levels.
+
+Built: 55 models in four new library groups (Planet ground, Planet sludge,
+Planet factory, Planet decor), rows `planet-*` in `art/props/catalog.json`,
+the PROPS-01 pipeline on four Blenders with Pi provider `dgx-spark-glimmer`.
+The library now lists 210 models. Card with results: `tasks/PLANET-01.md`.
+
+- Kit: a planet palette (`PL_ROCK*`, `PL_METAL*`, `SLUDGE`, `SLUDGE_MINT`):
+  plum rock, gunmetal, lime and mint glow, purple trim.
+- README: "The Foamer planet" section with the never-list (no red, orange
+  or yellow glow, flames, lava, skulls, spikes, faces, eyes, cages, gothic
+  arches, symbols or body shapes) and working rules learnt here: no ball on
+  a post or stacked round lumps, two lamps side by side read as eyes (use
+  rows of three or singles), tall rock is fused pillars with sliced tops,
+  rock faces are faceted blocks (the `planet-cliff-4m` method).
+
+Decided: Glimmer builds the machines; Claude writes the big rock faces and
+anything it failed twice. 31 approved as Glimmer built them, 15 fixed by
+Claude, 9 written by Claude. 8 of 67 Glimmer runs ended on a malformed tool
+call and were requeued.
+
+Checked: all 55 rebuild headless, preflight green (2159 passed, 2
+skipped), `npm run build` passes, the dev editor lists and places them.
+Not checked: a lit planet level (none exists yet) and the live site.
+Not committed.
+
 ### 2026-12-19: LVL-REF and LVL-DISK, library models by reference and levels on disk (Claude Opus 5.5)
 
 Asked: Paul found the 12 MB level cap limiting. The write-up is

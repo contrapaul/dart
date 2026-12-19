@@ -1,0 +1,14 @@
+{
+ "id": "planet-foam-heap",
+ "tris": 4808,
+ "size_m": [
+  2.92,
+  2.849,
+  1.582
+ ],
+ "glb_bytes": 372412,
+ "texture": 1024,
+ "materials_before_bake": 7,
+ "seconds": 3.9,
+ "warnings": []
+}

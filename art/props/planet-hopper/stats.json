@@ -1,0 +1,14 @@
+{
+ "id": "planet-hopper",
+ "tris": 9440,
+ "size_m": [
+  3.25,
+  3.25,
+  4.667
+ ],
+ "glb_bytes": 467604,
+ "texture": 1024,
+ "materials_before_bake": 8,
+ "seconds": 3.6,
+ "warnings": []
+}

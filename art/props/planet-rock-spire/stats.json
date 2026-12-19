@@ -1,0 +1,14 @@
+{
+ "id": "planet-rock-spire",
+ "tris": 5014,
+ "size_m": [
+  2.223,
+  2.044,
+  6.088
+ ],
+ "glb_bytes": 314148,
+ "texture": 1024,
+ "materials_before_bake": 4,
+ "seconds": 3.2,
+ "warnings": []
+}

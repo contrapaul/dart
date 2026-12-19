@@ -1,0 +1,14 @@
+{
+ "id": "planet-sludge-fall",
+ "tris": 5768,
+ "size_m": [
+  4.0,
+  4.0,
+  3.0
+ ],
+ "glb_bytes": 367340,
+ "texture": 1024,
+ "materials_before_bake": 8,
+ "seconds": 4.0,
+ "warnings": []
+}

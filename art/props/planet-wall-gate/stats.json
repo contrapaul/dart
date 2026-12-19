@@ -1,0 +1,14 @@
+{
+ "id": "planet-wall-gate",
+ "tris": 5476,
+ "size_m": [
+  4.0,
+  0.704,
+  4.5
+ ],
+ "glb_bytes": 357920,
+ "texture": 1024,
+ "materials_before_bake": 9,
+ "seconds": 3.4,
+ "warnings": []
+}
